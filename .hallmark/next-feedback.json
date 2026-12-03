@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 5,
+  "triggerReason": "unexpected-behavior",
+  "title": "Stylesheet edits were absent from served CSS until development server restart",
+  "setup": {
+    "mode": "development",
+    "bundler": "turbopack",
+    "relevantFeatures": [
+      "CSS imports",
+      "Tailwind CSS integration"
+    ]
+  },
+  "steps": [
+    "Start a Next.js development server with Turbopack and Tailwind CSS on Windows.",
+    "Add and edit rules in the global stylesheet and an imported stylesheet while the server is running.",
+    "Refresh the page and inspect the served stylesheet, then restart the same development server."
+  ],
+  "observed": [
+    "Updated component markup appeared, while new CSS rules were absent from the served stylesheet.",
+    "The styling appeared after restarting the development server."
+  ],
+  "expected": "Edits to either stylesheet should be reflected by the running development server after refresh.",
+  "comparison": "Restarting the development server restored the expected styles without changing the rules.",
+  "frequency": "reproduced",
+  "outcome": "worked-around",
+  "nextVersion": "16.4.6",
+  "agent": "Codex"
+}

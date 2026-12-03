@@ -1,0 +1,195 @@
+import { z } from 'zod';
+
+export const interests = [
+  'art',
+  'books',
+  'coffee',
+  'cooking',
+  'design',
+  'games',
+  'gardening',
+  'music',
+  'pets',
+  'travel',
+  'wellness',
+  'tech',
+] as const;
+export const recipients = ['friend', 'colleague', 'partner', 'sibling', 'parent', 'child'] as const;
+export const occasions = [
+  'secret-santa',
+  'birthday',
+  'just-because',
+  'housewarming',
+  'anniversary',
+] as const;
+export const languages = ['en', 'hi', 'ta'] as const;
+export type Language = (typeof languages)[number];
+export const languageNames = { en: 'English', hi: 'हिन्दी', ta: 'தமிழ்' };
+export const contributionLabels = {
+  gifted: 'I gifted this',
+  found: 'I found this',
+  made: 'I made this',
+};
+export function todayInIndia() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+export function label(value: string) {
+  return value.replaceAll('-', ' ').replace(/^./, (c) => c.toUpperCase());
+}
+export function safeNext(value: unknown): string {
+  return typeof value === 'string' &&
+    value.startsWith('/') &&
+    !value.startsWith('//') &&
+    !/[\\\u0000-\u0020\u007f]/.test(value) &&
+    !/^\/(?:auth\/|sign-in(?:[/?#]|$))/.test(value)
+    ? value
+    : '/';
+}
+export const sellerUrl = z
+  .string()
+  .trim()
+  .max(2048)
+  .url()
+  .refine((value) => {
+    try {
+      const u = new URL(value);
+      return (
+        ['https:', 'http:'].includes(u.protocol) &&
+        !u.username &&
+        !u.password &&
+        u.hostname.includes('.') &&
+        !/^(localhost|127\.|0\.|169\.254\.|10\.|192\.168\.)/.test(u.hostname)
+      );
+    } catch {
+      return false;
+    }
+  }, 'Use a public http or https shop link.');
+export function sourceFor(url: string, supplied: string) {
+  const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+  if (
+    ['amazon.in', 'amazon.com', 'amzn.in', 'amzn.to'].some(
+      (d) => host === d || host.endsWith('.' + d),
+    )
+  )
+    return 'Amazon';
+  if (
+    ['flipkart.com', 'fkrt.it', 'dl.flipkart.com'].some((d) => host === d || host.endsWith('.' + d))
+  )
+    return 'Flipkart';
+  if (['meesho.com', 'meesho.in'].some((d) => host === d || host.endsWith('.' + d)))
+    return 'Meesho';
+  return supplied.trim();
+}
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((v) => v || null);
+export const giftInput = z
+  .object({
+    submission_key: z.uuid(),
+    contribution_type: z.enum(['gifted', 'found', 'made']),
+    title: z.string().trim().min(3).max(100),
+    description: z.string().trim().min(20).max(1500),
+    original_language: z.enum(languages),
+    price: z
+      .string()
+      .trim()
+      .regex(/^(?:\d{1,7}(?:\.\d{1,2})?)?$/, 'Use a price with up to two decimal places.')
+      .transform((v) => (v === '' ? null : Math.round(Number(v) * 100)))
+      .refine((v) => v === null || v <= 100000000, 'Maximum price is ₹10,00,000.'),
+    price_recorded_at: z.iso
+      .date()
+      .refine((v) => v <= todayInIndia(), 'Choose today or an earlier date.'),
+    source_name: z.string().trim().min(2).max(80),
+    source_url: sellerUrl,
+    photo_path: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/),
+    recipient: z.union([z.enum(recipients), z.literal('')]).transform((v) => v || null),
+    occasion: z.union([z.enum(occasions), z.literal('')]).transform((v) => v || null),
+    interests: z
+      .array(z.enum(interests))
+      .min(1)
+      .max(5)
+      .transform((v) => [...new Set(v)]),
+    reaction: optionalText(500),
+    commercial_disclosure: optionalText(300),
+  })
+  .transform(({ price, ...v }) => ({
+    ...v,
+    price_paise: price,
+    source_name: sourceFor(v.source_url, v.source_name),
+    reaction: v.contribution_type === 'gifted' ? v.reaction : null,
+    price_context: ({ gifted: 'paid', found: 'seen', made: 'maker' } as const)[v.contribution_type],
+  }));
+
+const cursorSchema = z
+  .object({
+    r: z.number().int().min(-2147483648).max(2147483647),
+    t: z.iso.datetime({ offset: true }),
+    i: z.uuid(),
+  })
+  .strict();
+export function decodeCursor(value: string) {
+  try {
+    return cursorSchema.parse(JSON.parse(atob(value.replaceAll('-', '+').replaceAll('_', '/'))));
+  } catch {
+    return null;
+  }
+}
+export function encodeCursor(gift: { curated_rank: number; created_at: string; id: string }) {
+  return btoa(JSON.stringify({ r: gift.curated_rank, t: gift.created_at, i: gift.id }))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/=+$/, '');
+}
+export const filtersSchema = z.object({
+  q: z.string().trim().max(100).catch(''),
+  budget: z.enum(['500', '1000', '2000', '']).catch(''),
+  recipient: z.union([z.enum(recipients), z.literal('')]).catch(''),
+  interest: z.union([z.enum(interests), z.literal('')]).catch(''),
+  occasion: z.union([z.enum(occasions), z.literal('')]).catch(''),
+  page: z.coerce.number().int().min(1).max(1000).catch(1),
+  cursor: z
+    .string()
+    .max(400)
+    .regex(/^[A-Za-z0-9_-]*$/)
+    .refine((v) => !v || Boolean(decodeCursor(v)))
+    .catch(''),
+  direction: z.enum(['next', 'previous']).catch('next'),
+});
+export type Filters = z.infer<typeof filtersSchema>;
+export function parseFilters(input: Record<string, string | string[] | undefined>): Filters {
+  return filtersSchema.parse(input);
+}
+export function filterUrl(filters: Partial<Filters>, base = '/discover') {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters))
+    if (value && !(key === 'page' && value === 1) && !(key === 'direction' && !filters.cursor))
+      params.set(key, String(value));
+  return base + (params.size ? '?' + params : '');
+}
+export function formatPrice(gift: { price_paise: number | null; price_context: string }) {
+  if (gift.price_paise === null) return 'Price not shared';
+  const price = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: gift.price_paise % 100 ? 2 : 0,
+  }).format(gift.price_paise / 100);
+  return gift.price_context === 'maker'
+    ? `${price} stated by maker`
+    : `${price} ${gift.price_context}`;
+}
+export function dateLabel(value: string) {
+  return new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  }).format(new Date(value));
+}

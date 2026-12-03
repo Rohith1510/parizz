@@ -1,0 +1,101 @@
+# Setup and deployment
+
+Use Node.js 24 LTS and `npm ci`. The lockfile records Next 16.4.6, React 19.3.0, Tailwind 4.3.3, Supabase JS 2.119.2, Supabase SSR 0.12.7, Zod 4.6.7 and Sharp 0.35.5. This repository intentionally preserves the existing Cache Components and Turbopack setup.
+
+## Supabase
+
+1. Create a Supabase project, or start a local stack with the Supabase CLI and Docker (`supabase start`). Copy `.env.example` to `.env.local`.
+2. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and the server-only `SUPABASE_SECRET_KEY`. A legacy service-role key also works as the secret value. Never prefix the secret with `NEXT_PUBLIC_`.
+3. Link and apply all migrations in timestamp order:
+
+   ```text
+   supabase login
+   supabase link --project-ref YOUR_PROJECT_REF
+   supabase db push
+   ```
+
+   For the local stack, `supabase db reset` applies migrations to the local database. It resets local data, so use it only on your local development stack. Alternatively, run each migration in timestamp order in the hosted SQL editor. Existing installations should apply both new cleanup migrations in order: `202611290001_remove_external_ai.sql` and `202611290002_remove_experiments.sql`. They delete retired caches, delivery logs and experiment data, preserving gifts and accounts. Never run a reset against a production project.
+
+4. The migration creates the `gift-photos` public bucket, with an enforced 300 KiB WebP limit, ownership paths, RLS, profile creation trigger, search indexes, protected column grants and privileged RPCs. No production gifts are seeded.
+5. Generate separate random 32-byte values for `PARIZZ_COOKIE_SECRET` and `CRON_SECRET`. The cookie secret signs the short-lived login abuse-protection cookie; keep it stable across deployed instances.
+
+The SSR client uses the public project key and request cookies. `proxy.ts` refreshes verified claims, forwards refreshed cookies into the request, and preserves response cookies. Mutations authenticate again. Session reads never use `getSession()` as an authorization decision. See the [current Supabase SSR guide](https://supabase.com/docs/guides/auth/server-side/creating-a-client).
+
+## Email and password sign-in
+
+Enable the Email provider in Supabase Auth. Parizz uses email and password for sign-in and account creation, with an eye icon for password visibility and a password reset flow. Passwords are sent only to Supabase Auth through Server Actions; they are never stored in Parizz tables or analytics.
+
+For immediate account creation without email delivery, open Authentication → Sign In / Providers → Email and turn **Confirm email off**. Email addresses are then unverified. This dashboard setting cannot be changed by the public application. Keep email/password signups enabled. If you previously enabled custom SMTP with empty credentials, disable that incomplete SMTP configuration.
+
+If Confirm email remains enabled, Parizz displays a confirmation message after signup and signs in only after confirmation. Configure SMTP for delivery to real users. Password recovery always needs working email delivery, including for older email-code accounts that do not yet have a password.
+
+Set the Auth Site URL to NEXT_PUBLIC_APP_URL and allow local and production `/auth/confirm` callback URLs. The app exchanges PKCE codes, and also accepts signup/email token-hash links. For custom templates use:
+
+- Confirmation: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
+- Password recovery: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
+
+Default PKCE links use the app-provided callback URL, including its recovery marker and intended destination. Reset links open a new-password form; authenticated Supabase authorization protects password updates. Use at least eight characters or your stricter configured Supabase password policy.
+
+Use two test accounts and an incognito session for live acceptance checks in verification.md. Email, passwords and credentials are excluded from application analytics.
+
+## Google, Facebook and Apple sign-in
+
+Parizz includes “Continue with Google”, “Continue with Facebook” and “Continue with Apple” on sign-in and signup. These use Supabase's cookie-based PKCE flow and return shoppers to their intended page. No extra auth package is needed. Provider credentials belong in Supabase, not in `.env.local` or client code. Email/password remains available independently.
+
+1. Open [Supabase Authentication → Sign In / Providers](https://supabase.com/dashboard/project/_/auth/providers). Select your project and enable each provider you have configured.
+2. In [URL Configuration](https://supabase.com/dashboard/project/_/auth/url-configuration), set Site URL to `NEXT_PUBLIC_APP_URL`. Allow `http://localhost:3000/auth/confirm**` for development and `https://YOUR-DOMAIN/auth/confirm**` for production, so the callback can carry `flow=oauth` and `next`. Use only your exact application hosts, not a wildcard host. Remove the development entry if it is no longer needed.
+3. Copy the **Supabase provider callback URL** shown in the provider panel, normally `https://YOUR-PROJECT-REF.supabase.co/auth/v1/callback`. All three provider consoles use this URL. It is different from Parizz's `/auth/confirm` URL: provider → Supabase → Parizz.
+
+| Provider | Credentials and configuration |
+| --- | --- |
+| Google | In [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure branding/audience and create an OAuth client of type **Web application**. Add `http://localhost:3000` and your production origin as authorized JavaScript origins. Add the Supabase provider callback as an authorized redirect URI. Copy the client ID and secret into Supabase's Google provider. While the consent app is in Testing, add your test users; complete Google's publishing requirements before public launch. [Official guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google). |
+| Facebook | Create an app at [Meta for Developers](https://developers.facebook.com/apps/), configure Facebook Login and add the Supabase callback under **Valid OAuth Redirect URIs**. Enable `email` and `public_profile` permissions for Authentication and Account Creation. Copy the App ID and App Secret into Supabase's Facebook provider. Development-mode login is restricted to app roles/test users; complete Meta's required configuration and release/review steps for public use. [Official guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook). |
+| Apple | Use an [Apple Developer account](https://developer.apple.com/account/). Enable Sign in with Apple on an App ID, create an associated **Services ID** for the website and register your Supabase domain and callback URL. Create a signing key, then use the secret generator in Supabase's guide to generate the client secret from the Team ID, Key ID and `.p8` signing key. Put the Services ID first in Supabase's Apple client IDs and save the generated secret there. Renew the secret at least every six months. Keep the `.p8` file private. [Official guide and secret generator](https://supabase.com/docs/guides/auth/social-sign-in/auth-apple). |
+
+The app checks Supabase's public provider settings before redirecting. A disabled provider or service failure produces a local message and preserves email/password input. Cancelling provider consent returns to sign-in with the intended destination intact. Provider error descriptions and tokens are never displayed or logged by Parizz. There are no Google/Facebook/Apple API secrets to add to the app's environment.
+
+Live acceptance: enable a provider, sign out, open `/sign-in?next=%2Fsaved`, choose that provider, consent and confirm you land on `/saved`. Reload to verify the session persists; sign out to confirm it is cleared. Repeat from an incognito window for a new account and check the account page's display name (Apple may not supply one; users can edit it). Also cancel consent and confirm retry works. These checks need credentials and a real provider account; local contract tests cannot verify provider-console configuration.
+
+## Administrators
+
+After the intended administrator signs in once, use the trusted Supabase SQL editor:
+
+```sql
+insert into public.admin_members(user_id)
+values ('THE-AUTH-USER-UUID') on conflict do nothing;
+```
+
+Only a trusted database operator or service-role process can manage this table. Profile fields and user-supplied auth metadata never grant administration. `/admin` and every privileged action recheck membership. Hide/restore uses an authorized database RPC with an atomic audit record.
+
+## Photos and scheduled maintenance
+
+Uploads go through `/api/photos`. Both the browser and server validate type and size; the server decodes the image, rejects unsupported formats and oversized pixel counts, strips metadata, rotates/resizes within 1200px, and writes WebP targeting 150–250 KB when useful. Small photographs stay smaller. The bucket enforces the 300 KiB ceiling. Database rows contain paths, constructed into URLs centrally in `lib/photos.ts`.
+
+Configure an authenticated external scheduler to send **POST `/api/cron` every 15 minutes** with `Authorization: Bearer <CRON_SECRET>`. Store that header in the scheduler’s secret store; do not put it in the URL. The worker queues up to 50 upload leases older than 24 hours, removes up to 50 queued images, and prunes expired quota records. Expired upload leases are claimed under row locks so cleanup cannot race a publication into a broken image. Database deletion and photo replacement enqueue image deletion transactionally. Failed deletions remain queued.
+
+Do not skip the scheduler: abandoned uploads and failed photo deletions otherwise remain pending. Supabase Storage public objects may remain in CDN caches after deletion; original object deletion is retried by the queue.
+
+## Deploy
+
+### Renaming an existing installation
+
+Use `PARIZZ_COOKIE_SECRET` for the signed abuse-protection cookie. The local environment key has been renamed while retaining its value. Existing deployments can keep the previous `PARIS_COOKIE_SECRET` temporarily; the application accepts it as a fallback. Supabase account/session cookies and existing gift data are unchanged. Historical migration filenames and database trigger identifiers retain their original names because they are already part of the migration history.
+
+Update the public project/app display name to **Parizz** in your hosting dashboard, Supabase project settings and Google/Meta/Apple provider consoles as applicable. This repository cannot change those external account settings. Callback URLs need changing only if the application's domain changes; keep `NEXT_PUBLIC_APP_URL`, Supabase redirect allowlists and provider callbacks consistent.
+
+The local Supabase configuration now uses project ID `parizz`. If you already have a local CLI database with the previous project ID, retain that ID in `supabase/config.toml` to reuse its existing volumes, or back up and migrate its data before starting a differently named stack. The hosted Supabase project URL and credentials are unchanged.
+
+Deploy as a Node.js Next.js application (for example Vercel or a Node container), not a static export. Add the environment values before building. Set `NEXT_PUBLIC_APP_URL` to the exact HTTPS origin: API mutations enforce it. Ensure the runtime can execute Sharp and reach Supabase only over HTTPS.
+
+```text
+npm ci
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm start
+```
+
+For multi-instance self-hosting, also set a shared `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` and configure the reverse proxy’s body limit to accommodate an 8 MiB photo plus multipart overhead. Quotas and idempotency are stored in PostgreSQL, so they work across instances. JSON and multipart Route Handlers impose streaming byte limits even when Content-Length is absent.
+
+Apply database migrations before rolling out dependent code. Supabase is a separate service; this implementation does not provision a project or email sender without credentials. A private `admin_members` row, and the scheduler must be configured explicitly.

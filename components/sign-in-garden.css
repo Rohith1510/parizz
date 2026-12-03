@@ -1,0 +1,116 @@
+.sign-in-garden {
+  margin: 0;
+  width: 100%;
+  color: var(--color-ink);
+}
+.garden-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(1px 3px 1px oklch(20% 0.014 255 / 0.12));
+}
+.garden-halo {
+  fill: var(--color-hill-2);
+}
+.garden-orbit {
+  fill: none;
+  stroke: var(--color-edge);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 8;
+}
+.garden-shadow {
+  fill: var(--color-ink);
+  opacity: 0.07;
+}
+.garden-stem {
+  fill: none;
+  stroke: var(--color-mint-deep);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.garden-leaf {
+  fill: var(--color-leaf);
+  stroke: none;
+}
+.garden-flower,
+.garden-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.garden-petal.coral,
+.garden-heart {
+  fill: var(--color-accent-3);
+}
+.garden-petal.blue,
+.garden-center.blue,
+.garden-dot {
+  fill: var(--color-accent-2);
+}
+.garden-petal.yellow,
+.garden-center,
+.garden-star {
+  fill: var(--color-accent);
+}
+.garden-box {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.garden-box-side {
+  fill: var(--color-accent-deep);
+}
+.garden-box-front,
+.garden-lid-paper {
+  fill: var(--color-accent);
+}
+.garden-ribbon {
+  fill: var(--color-accent-2);
+}
+.garden-fold {
+  fill: none;
+  stroke: var(--color-accent-deep);
+  stroke-width: 2;
+}
+.garden-tag {
+  fill: var(--color-card);
+}
+.garden-bow {
+  fill: none;
+  stroke: var(--color-accent-2);
+  stroke-width: 10;
+  stroke-linejoin: round;
+}
+.garden-lid {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(65px, -157px) rotate(16deg);
+}
+.sign-in-garden figcaption {
+  text-align: center;
+  margin-top: var(--space-sm);
+}
+.sign-in-garden figcaption p {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.garden-replay {
+  margin-top: var(--space-xs);
+  font-size: var(--text-sm);
+  min-height: 44px;
+}
+.garden-replay span {
+  display: inline-block;
+  margin-left: 5px;
+}
+@media (max-width: 768px) {
+  .sign-in-garden {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-replay {
+    display: none;
+  }
+}

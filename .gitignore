@@ -32,6 +32,16 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+/test-results/
+/playwright-report/
+/.hallmark/screens/
+/.hallmark/render/
+/.hallmark/hum-source.html
+/.hallmark/hum-reference.css
+/.hallmark/hum-fonts.css
+/.hallmark/hum-paper.css
+/public/photos/*.jpg
 
 # vercel
 .vercel

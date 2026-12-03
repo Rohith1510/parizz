@@ -1,0 +1,189 @@
+import { test, expect } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+const widths = [390, 768, 1440];
+for (const width of widths) {
+  test(`discovery, preview, detail, form and account at ${width}px`, async ({ page }) => {
+    await mkdir('.hallmark/screens', { recursive: true });
+    await page.setViewportSize({ width, height: 900 });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    for (const [route, name] of [
+      ['/', 'home'],
+      ['/discover', 'discovery'],
+      ['/preview', 'preview'],
+      ['/preview/d0000000-0000-4000-8000-000000000001', 'detail'],
+      ['/preview/share', 'share'],
+      ['/sign-in', 'sign-in'],
+      ['/saved', 'saved'],
+      ['/finder', 'finder'],
+    ]) {
+      const response = await page.goto(route);
+      expect(response?.status()).toBe(200);
+      await page.locator('h1').waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('body')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      const loaded = await page
+        .locator('img')
+        .evaluateAll((imgs) =>
+          imgs.every(
+            (img) =>
+              (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0,
+          ),
+        );
+      expect(loaded).toBe(true);
+      await page.screenshot({ path: `.hallmark/screens/${name}-${width}.png`, fullPage: true });
+    }
+    expect(errors).toEqual([]);
+  });
+}
+test('anonymous browsing uses URL filters and browser navigation', async ({ page }) => {
+  await page.goto('/discover?budget=2000');
+  await page.getByRole('link', { name: 'Under ₹500', exact: true }).click();
+  await expect(page).toHaveURL(/budget=500/, { timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'Your kind of finds', level: 2 })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Gifts worth finding' })).toHaveCount(0);
+  await page.getByLabel('Who’s it for?').selectOption('colleague');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page).toHaveURL(/recipient=colleague/, { timeout: 15000 });
+  await page.getByRole('link', { name: 'Clear filters', exact: true }).click();
+  await expect(page).toHaveURL('/discover');
+  await page.goBack();
+  await expect(page).toHaveURL(/recipient=colleague/);
+});
+test('guided finder applies actual filters and lets shoppers edit them', async ({ page }) => {
+  await page.goto('/finder');
+  await page.getByRole('radio', { name: 'Colleague', exact: true }).check();
+  await page.getByRole('button', { name: 'Next question' }).click();
+  await page.getByRole('radio', { name: 'Coffee', exact: true }).check();
+  await page.getByRole('button', { name: 'Next question' }).click();
+  await page.getByRole('radio', { name: 'Under ₹1,000', exact: true }).check();
+  await page.getByRole('button', { name: 'Find their gift' }).click();
+  await expect(page).toHaveURL(/recipient=colleague/);
+  await expect(page).toHaveURL(/interest=coffee/);
+  await expect(page).toHaveURL(/budget=1000/);
+  await expect(
+    page.getByRole('heading', { name: 'A few things that feel like them.' }),
+  ).toBeVisible();
+  await page.getByLabel('Their interests').selectOption('books');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page).toHaveURL(/interest=books/);
+});
+test('publishing and admin require sign-in while preserving destination', async ({ page }) => {
+  await page.goto('/share');
+  await expect(page).toHaveURL(/sign-in\?next=%2Fshare/);
+  await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  await page.goto('/admin');
+  await expect(page).toHaveURL(/sign-in\?next=%2Fadmin/);
+  await page.goto('/account');
+  await expect(page).toHaveURL(/sign-in\?next=%2Faccount/);
+});
+test('contribution types ask reaction only for gifted and identify makers', async ({ page }) => {
+  await page.goto('/preview/share');
+  await expect(page.getByLabel('How did they react?')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'I gifted this', exact: true }).check();
+  await expect(page.getByLabel('How did they react?')).toBeVisible();
+  await page.getByLabel('What did you find?').fill('A thoughtful gift');
+  await page.getByRole('radio', { name: 'I made this', exact: true }).check();
+  await expect(page.getByLabel('How did they react?')).toHaveCount(0);
+  await expect(
+    page.getByText('Lovely. Your post will clearly say you’re the maker.'),
+  ).toBeVisible();
+  await expect(page.getByLabel('What did you find?')).toHaveValue('A thoughtful gift');
+});
+test('invalid upload is rejected and form input remains available', async ({ page }) => {
+  await page.goto('/preview/share');
+  await page.getByLabel('What did you find?').fill('My original title');
+  await page.getByLabel('A photo of the find').setInputFiles({
+    name: 'script.svg',
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from('<svg/>'),
+  });
+  await expect(page.getByText('Choose a JPEG, PNG or WebP under 8 MB.')).toBeVisible();
+  await expect(page.getByLabel('What did you find?')).toHaveValue('My original title');
+});
+test('preview is isolated, share link copies a stable UUID route', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/preview');
+  await expect(page.getByText('Illustrative preview.', { exact: false })).toBeVisible();
+  await page
+    .getByRole('link', { name: 'A mug with a little more character', exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/preview\/d0000000-/);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+  });
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Link copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    '/preview/d0000000-0000-4000-8000-000000000001',
+  );
+});
+test('server endpoints reject privileged and forged requests', async ({ request }) => {
+  const origin = process.env.PARIZZ_TEST_URL || 'http://localhost:3000';
+  const cron = await request.post('/api/cron');
+  expect(cron.status()).toBe(401);
+  const photos = await request.post('/api/photos', { headers: { Origin: origin } });
+  expect(photos.status()).toBe(401);
+
+  for (const route of ['/api/voice', '/api/translations', '/api/events']) {
+    const response = await request.post(route);
+    expect(response.status()).toBe(404);
+  }
+});
+test('keyboard focus is visible and form fields fit a mobile viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/preview/share');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeVisible();
+  await page.getByLabel('What did you find?').focus();
+  const style = await page.getByLabel('What did you find?').evaluate((el) => ({
+    font: getComputedStyle(el).fontSize,
+    outline: getComputedStyle(el).outlineWidth,
+  }));
+  expect(parseFloat(style.font)).toBeGreaterThanOrEqual(16);
+  expect(parseFloat(style.outline)).toBeGreaterThanOrEqual(2);
+});
+test('mobile budget controls fit and advanced filters expand', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/discover?budget=2000');
+  const pills = await page
+    .locator('.pill')
+    .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().right));
+  expect(Math.max(...pills)).toBeLessThanOrEqual(390);
+  await expect(page.getByLabel('Who’s it for?')).not.toBeVisible();
+  await page.getByRole('button', { name: 'Make it personal', exact: true }).click();
+  await expect(page.getByLabel('Who’s it for?')).toBeVisible();
+  await page.getByLabel('Who’s it for?').selectOption('friend');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page).toHaveURL(/recipient=friend/, { timeout: 15000 });
+});
+test('client navigation streams URL-dependent pages without framework errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.goto('/preview');
+  await expect(
+    page.getByRole('heading', { name: 'A few thoughtful possibilities.' }),
+  ).toBeVisible();
+  await page
+    .getByRole('link', { name: 'A mug with a little more character', exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'A mug with a little more character', exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Find my gift', exact: true })
+    .click();
+  await expect(page.getByRole('heading', { name: 'A good gift starts with them.' })).toBeVisible();
+  expect(errors).toEqual([]);
+});

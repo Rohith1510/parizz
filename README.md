@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Parizz helps people in India find gifts they wouldn’t spot in their usual shops.
 
-## Getting Started
+Built in the existing Next.js 16.4 App Router project with TypeScript, Tailwind 4, Supabase. The UI uses Hallmark’s Hum theme, including locally served Chillax, paper grain, torn photo edges, and pear card-stock controls.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```powershell
+npm.cmd ci
+Copy-Item .env.example .env.local
+npm.cmd run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The homepage keeps the animated gift and a short community preview. `/discover` contains the full gift feed, search, filters and pagination; `/finder` offers the guided gift finder. Old homepage filter links redirect to `/discover` with their filters preserved. Without credentials, browsing, filters, the guided finder, and honest empty states work. `/preview` is an explicitly labeled, isolated illustrative collection; `/preview/share` previews the form. These examples never enter discovery, analytics, or the database.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To enable real accounts and publishing, complete [Supabase and deployment setup](docs/setup.md). All environment variables are documented in [.env.example](.env.example).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Included
 
-## Learn More
+- Public discovery with shareable search/filter URLs, deterministic pagination, UUID gift detail routes, and seller redirects.
+- The supplied Parizz logo, Hum’s green paper scenery and oversized yellow footer. A freestanding GSAP gift lifts and tilts toward the mouse, then unwraps on click or keyboard activation to reveal an Anime.js paper-cut celebration: a heart, book, coffee cup, headphones and stars. A separate link opens actual discoveries. Reduced motion disables hover movement and shows the opened result immediately. Filtered results open directly on the feed. Earlier generated artwork is archived with its [generation prompt](public/illustrations/README.md).
+- Email/password accounts and Supabase Google, Facebook and Apple sign-in, compressed photo uploads, publishing, owner editing/deletion, private saved collections, and reports. Social providers require credentials in the Supabase dashboard; see [setup](docs/setup.md#google-facebook-and-apple-sign-in).
+- The sign-in page pairs the form with an Anime.js paper gift that blooms into flowers. It plays once, supports keyboard replay and shows a still illustration for reduced motion. The illustration stays out of the compact mobile form.
+- Hero opening has a short anticipation squeeze, Anime.js ribbon untying and gifts fanning outward. Rewrapping gathers the pieces, reseats the lid and ties the ribbon again. Both directions preserve keyboard focus; reduced motion switches immediately between states.
+- Anime.js uses native WAAPI transform animations for visible plant sway and paper-layer drift in the hero and footer. Whole plants move together, with lighter shadow treatments to improve scrolling. Each section has a pause/play control. Scenery stops offscreen and in hidden tabs, and stays static with reduced motion. Animation scopes are cleaned up on navigation.
+- Database RLS, protected moderation columns, indexes, durable photo cleanup, distributed quotas, and idempotent submissions.
+- Protected report review, hide/restore tools, operational status, and an administrative audit trail.
 
-To learn more about Next.js, take a look at the following resources:
+## Checks
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd test
+npm.cmd run build
+# With the dev server running and Chrome installed:
+npm.cmd run test:e2e
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`npm test` runs actual PostgreSQL migrations/RLS tests in PGlite and provider contract/failure tests using controlled HTTP responses. Browser tests cover 390, 768, and 1440px screens. Set `CHROME_PATH` if Chrome is installed elsewhere, or `PARIZZ_TEST_URL` for another local URL.
 
-## Deploy on Vercel
+See [verification and demo walkthrough](docs/verification.md) for the exact scope and remaining live-service checks. Provider configuration is not equivalent to a verified live connection.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`app/` contains Server Component pages and bounded Route Handlers. `components/` holds interactive filters, forms and saves. `lib/gifts/` contains gift queries and authenticated actions; `lib/supabase/` holds database clients. Privileged modules are server-only. The maintained database types track the migrations in `supabase/migrations/`.
+
+The original Next.js agent rules remain in `AGENTS.md`. Consult this installed Next.js version’s local guides before changing its APIs.

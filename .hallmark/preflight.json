@@ -1,0 +1,24 @@
+{
+  "scanned": "2026-11-24",
+  "findings": {
+    "framework": "package.json:12, Next.js 16.4.6 App Router, React 19.3.0, Tailwind 4.3.3",
+    "existing": "app/page.tsx:1 was the untouched create-next-app starter; no product implementation or service environment",
+    "fonts": "app/layout.tsx:2 originally Geist and Geist Mono; replaced for explicitly selected Hum",
+    "theme": "Inspected installed hum.md and hum.jpg, downloaded live index and style.css, and the actual Fontshare manifest",
+    "grown_ups": "Live source lines 266-281: torn 4:3 photo beside a generous type block and ruled fact rows; style.css lines 315-328"
+  },
+  "preserve": [
+    "Next.js App Router",
+    "TypeScript strict mode",
+    "Tailwind Turbopack",
+    "Cache Components",
+    "AGENTS.md"
+  ],
+  "introduce": [
+    "Hum tokens, Chillax local fonts, paper and card-stock controls",
+    "Supabase schema and SSR auth",
+    "gift discovery and contributions",
+    "server-only provider modules",
+    "focused database and browser tests"
+  ]
+}

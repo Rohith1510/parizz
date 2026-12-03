@@ -1,0 +1,18 @@
+[
+  {
+    "scope": "app",
+    "shape": "app screen",
+    "theme": "hum",
+    "axes": "light/rounded-sans/chromatic-yellow",
+    "nav": "paper top bar and mobile task navigation",
+    "footer": "the requested Hum mast: enormous yellow Parizz lettering planted in torn green soil",
+    "imagery": "real contributor uploads; licensed photos in isolated examples; user-requested generated 3D-style bouquet labeled as an illustration; supplied navbar logo preserved",
+    "signature": "a freestanding GSAP gift that lifts and tilts toward the mouse, then unwraps in Hum's garden to reveal an unframed sculpture with a separate link to actual finds",
+    "entry": "app/page.tsx",
+    "prompt": "Parizz gift discovery for India, Hum by request",
+    "waived": [
+      "23: the user-selected full Hum palette",
+      "39b: the user-requested large gift is a keyboard operable control"
+    ]
+  }
+]

@@ -1,0 +1,101 @@
+.surprise-artwork {
+  width: 100%;
+  height: 300px;
+}
+.surprise-artwork svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: var(--shadow-hum-low);
+}
+.surprise-orbit,
+.surprise-love,
+.surprise-treasure,
+.surprise-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cutout-halo {
+  fill: var(--color-hill-2);
+}
+.cutout-orbit {
+  fill: none;
+  stroke: var(--color-sand);
+  stroke-width: 2;
+}
+.cutout-dash {
+  fill: none;
+  stroke: var(--color-edge);
+  stroke-width: 2;
+  stroke-dasharray: 3 7;
+}
+.cutout-heart,
+.cutout-coral,
+.cutout-cup-heart {
+  fill: var(--color-accent-3);
+}
+.cutout-heart-shadow {
+  fill: var(--color-accent-deep);
+}
+.cutout-blue {
+  fill: var(--color-accent-2);
+}
+.cutout-yellow {
+  fill: var(--color-accent);
+}
+.cutout-green,
+.cutout-leaf {
+  fill: var(--color-leaf);
+}
+.cutout-paper {
+  fill: var(--color-card);
+}
+.cutout-book-edge {
+  fill: var(--color-accent-deep);
+}
+.cutout-coffee {
+  fill: var(--color-kraft);
+}
+.cutout-shine,
+.cutout-book-title {
+  fill: none;
+  stroke: var(--color-card);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.cutout-book-spine {
+  stroke: var(--color-sugar);
+  stroke-width: 2;
+}
+.cutout-cup-handle {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 10;
+}
+.cutout-headband {
+  fill: none;
+  stroke: var(--color-accent-2);
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+.cutout-headband-inner {
+  fill: none;
+  stroke: var(--color-sugar);
+  stroke-width: 3;
+}
+.cutout-music {
+  fill: none;
+  stroke: var(--color-accent-3);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cutout-star-fold {
+  fill: var(--color-accent-deep);
+  opacity: 0.35;
+}
+@media (max-width: 600px) {
+  .surprise-artwork {
+    height: 245px;
+  }
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "width": 390,
+    "phase": "idle",
+    "count": 112,
+    "p95ms": 66.80000000000018,
+    "gapsOver33ms": 19,
+    "taskMs": 388,
+    "scriptMs": 53,
+    "styleMs": 151
+  },
+  {
+    "width": 390,
+    "phase": "scroll",
+    "count": 180,
+    "p95ms": 33.5,
+    "gapsOver33ms": 7,
+    "taskMs": 380,
+    "scriptMs": 78,
+    "styleMs": 56
+  },
+  {
+    "width": 1440,
+    "phase": "idle",
+    "count": 65,
+    "p95ms": 66.80000000000018,
+    "gapsOver33ms": 65,
+    "taskMs": 352,
+    "scriptMs": 38,
+    "styleMs": 135
+  },
+  {
+    "width": 1440,
+    "phase": "scroll",
+    "count": 119,
+    "p95ms": 83.19999999999891,
+    "gapsOver33ms": 40,
+    "taskMs": 311,
+    "scriptMs": 58,
+    "styleMs": 46
+  }
+]

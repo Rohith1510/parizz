@@ -1,7 +1,6 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import type { GiftWithAuthor } from '@/lib/database.types';
-import { photoUrl } from '@/lib/photos';
+import { GiftGallery } from './gift-gallery';
 import { formatPrice, dateLabel, label, contributionLabels, filterUrl } from '@/lib/domain';
 import { GiftStory } from './gift-story';
 import { SaveButton, ShareButton, ReportForm } from './gift-controls';
@@ -21,17 +20,11 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
       )}
       <div className="detail-grid">
         <div className="detail-visual">
-          <div className="detail-photo">
-            <Image
-              className={gift.photo_path === '/photos/cup.webp' ? 'photo-focal-cup' : undefined}
-              src={photoUrl(gift.photo_path)}
-              alt={gift.title}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              loading="eager"
-              fetchPriority="high"
-            />
-          </div>
+          <GiftGallery
+            title={gift.title}
+            photos={[gift.photo_path, ...(gift.additional_photo_paths || [])]}
+            video={gift.video_path}
+          />
           <p className="photo-caption">
             {gift.preview
               ? 'Editorial photograph; not a product listing.'

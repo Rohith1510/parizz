@@ -1,0 +1,238 @@
+.gift-control-field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.gift-control-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-input);
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+.gift-control-trigger > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gift-control-trigger svg {
+  flex-shrink: 0;
+}
+.gift-control-trigger:hover,
+.gift-control-trigger[data-state='open'] {
+  border-color: var(--color-ink);
+}
+.gift-control-trigger:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.gift-select-menu,
+.gift-date-popover {
+  z-index: var(--z-modal);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-stock);
+  background: var(--grain), var(--color-card);
+  color: var(--color-ink);
+  box-shadow:
+    var(--shadow-card),
+    0 4px 0 var(--color-edge);
+}
+.gift-select-menu {
+  width: var(--radix-select-trigger-width);
+  max-width: calc(100vw - 24px);
+  max-height: var(--radix-select-content-available-height);
+  overflow: hidden;
+}
+.gift-select-options {
+  padding: 6px;
+}
+.gift-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 1rem;
+  cursor: pointer;
+  user-select: none;
+}
+.gift-select-option[data-state='checked'] {
+  background: var(--color-paper-3);
+}
+.gift-select-option[data-highlighted] {
+  background: var(--color-accent);
+  outline: none;
+}
+.gift-select-scroll {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 28px;
+}
+.gift-date-popover {
+  padding: 12px;
+  max-width: calc(100vw - 24px);
+  max-height: min(var(--radix-popover-content-available-height), 85dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.gift-calendar {
+  --calendar-day-size: clamp(36px, 12vw, 44px);
+  width: calc(7 * var(--calendar-day-size));
+}
+.gift-calendar-header {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.gift-calendar-switches {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+.gift-calendar-arrow,
+.gift-calendar-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 4px;
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.gift-calendar-switch {
+  background: var(--color-paper-2);
+  font-weight: 600;
+}
+.gift-calendar-switch[aria-expanded='true'] {
+  background: var(--color-accent);
+}
+.gift-calendar-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.gift-calendar-arrow:hover:not(:disabled),
+.gift-calendar-switch:hover {
+  background: var(--color-paper-3);
+}
+.gift-calendar-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-block: 8px;
+}
+.gift-calendar-options button {
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.gift-calendar-options button[aria-pressed='true'],
+.gift-calendar-options button:hover:not(:disabled) {
+  background: var(--color-accent);
+}
+.gift-calendar-options button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.gift-calendar-period {
+  text-align: center;
+  padding: 4px;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.parizz-calendar {
+  --rdp-accent-color: var(--color-ink);
+  --rdp-accent-background-color: var(--color-accent);
+  --rdp-day-width: var(--calendar-day-size);
+  --rdp-day-height: 44px;
+  --rdp-day_button-width: var(--rdp-day-width);
+  --rdp-day_button-height: 44px;
+  --rdp-day_button-border-radius: 12px;
+  --rdp-selected-border: 0;
+  --rdp-today-color: var(--color-ink);
+  --rdp-nav_button-width: 36px;
+  --rdp-nav_button-height: 44px;
+  --rdp-nav-height: 44px;
+  --rdp-dropdown-gap: 4px;
+  --rdp-disabled-opacity: 0.3;
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+.parizz-calendar .rdp-months {
+  gap: 0;
+}
+.parizz-calendar .rdp-month_grid {
+  width: auto;
+  font-size: 1rem;
+}
+.parizz-calendar th,
+.parizz-calendar td {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  vertical-align: middle;
+}
+.parizz-calendar .rdp-month_caption {
+  font-size: 1rem;
+}
+.parizz-calendar .rdp-weekday {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  padding-block: 10px;
+}
+.parizz-calendar .rdp-day_button {
+  font-family: inherit;
+  font-size: 1rem;
+}
+.parizz-calendar .rdp-day_button:hover:not(:disabled),
+.parizz-calendar .rdp-selected .rdp-day_button {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+.parizz-calendar .rdp-today:not(.rdp-selected) .rdp-day_button {
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+}
+.gift-date-footer {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  margin-top: 6px;
+  border-top: 1px solid var(--color-rule);
+}
+.gift-date-footer button {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+@media (max-width: 600px) {
+  .gift-form .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

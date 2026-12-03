@@ -9,14 +9,11 @@ export default function PreviewForm() {
   return (
     <div className="container page form-page">
       <p className="preview-notice">
-        Form preview. Uploads and publication require an account.{' '}
-        <Link href="/share">Share a real find</Link>
+        Form preview. Sign in to publish. <Link href="/share">Share a real find</Link>
       </p>
       <div className="page-intro">
-        <h1>A good find deserves company.</h1>
-        <p>
-          Pass along something interesting. Someone’s perfect gift might be your everyday discovery.
-        </p>
+        <h1>Share a find.</h1>
+        <p>Something worth passing on.</p>
       </div>
       <GiftForm preview />
     </div>

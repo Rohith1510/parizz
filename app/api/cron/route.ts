@@ -16,23 +16,36 @@ export async function POST(request: Request) {
   const cutoff = new Date(Date.now() - 86400000).toISOString();
   const { error: queueError } = await db.rpc('queue_abandoned_photos', {});
   if (queueError) return new Response('Could not prepare cleanup', { status: 503 });
-  const { data: queued } = await db
+  const { data: queued, error: queuedError } = await db
     .from('photo_deletions')
-    .select('path')
+    .select('path,bucket')
+    .lte('not_before', new Date().toISOString())
     .order('created_at')
     .limit(50);
+  if (queuedError) return new Response('Media cleanup needs the latest migration', { status: 503 });
   let removed = 0;
   for (const photo of queued || []) {
-    const { data: used, error: lookupError } = await db
-      .from('gifts')
-      .select('id')
-      .eq('photo_path', photo.path)
+    const { data: lease, error: leaseError } = await db
+      .from('photo_uploads')
+      .select('path')
+      .eq('path', photo.path)
+      .eq('bucket', photo.bucket)
       .maybeSingle();
+    if (leaseError || lease) continue;
+    let query = db.from('gifts').select('id');
+    query =
+      photo.bucket === 'gift-photos'
+        ? query.or(`photo_path.eq.${photo.path},additional_photo_paths.cs.{${photo.path}}`)
+        : query.eq('video_path', photo.path);
+    const { data: used, error: lookupError } =
+      photo.bucket === 'gift-video-uploads'
+        ? { data: null, error: null }
+        : await query.limit(1).maybeSingle();
     if (lookupError || used) continue;
-    const { error } = await db.storage.from('gift-photos').remove([photo.path]);
+    const { error } = await db.storage.from(photo.bucket).remove([photo.path]);
     if (!error) {
-      await db.from('photo_deletions').delete().eq('path', photo.path);
-      await db.from('photo_uploads').delete().eq('path', photo.path);
+      await db.from('photo_deletions').delete().eq('path', photo.path).eq('bucket', photo.bucket);
+      await db.from('photo_uploads').delete().eq('path', photo.path).eq('bucket', photo.bucket);
       removed++;
     }
   }

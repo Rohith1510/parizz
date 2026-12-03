@@ -6,7 +6,7 @@ import './globals.css';
 export const metadata: Metadata = {
   icons: { icon: '/nav_logo.png', apple: '/Logo.png' },
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
-  title: { default: 'Parizz — gifts worth finding', template: '%s | Parizz' },
+  title: { default: 'Parizz', template: '%s | Parizz' },
   description:
     'Find gifts you wouldn’t spot in your usual shops. Thoughtful discoveries from people and small makers across India.',
 };

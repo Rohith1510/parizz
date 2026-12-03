@@ -1,6 +1,8 @@
 // Isolated illustrative fixtures. Never used by public discovery, analytics, or mutations.
 import type { GiftWithAuthor } from '@/lib/database.types';
 const base = {
+  additional_photo_paths: [] as string[],
+  video_path: null,
   author_id: '00000000-0000-4000-8000-000000000001',
   submission_key: '00000000-0000-4000-8000-000000000002',
   original_language: 'en' as const,

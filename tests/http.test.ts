@@ -5,7 +5,29 @@ import { createServerClient } from '@supabase/ssr';
 import type { CookieOptions } from '@supabase/ssr';
 import type { Database } from '../lib/database.types';
 import { createSocialSignIn, oauthCallbackUrl } from '../lib/social-auth';
+import { readFile } from 'node:fs/promises';
+import { validateVideo } from '../lib/video-validation';
+import { MAX_VIDEO_BYTES } from '../lib/media';
 const originalFetch = globalThis.fetch;
+test('short MP4 media is inspected for real tracks, duration and size', async () => {
+  const clip = await readFile(new URL('./fixtures/flower.mp4', import.meta.url));
+  const info = validateVideo(clip);
+  assert.ok(info.seconds > 0 && info.seconds <= 30);
+  assert.ok(info.width > 0 && info.height > 0);
+  assert.throws(() => validateVideo(new TextEncoder().encode('not a real video')), /MP4/);
+  assert.throws(() => validateVideo(new Uint8Array(MAX_VIDEO_BYTES + 1)), /20 MB/);
+  const longClip = Buffer.from(clip);
+  const movieHeader = longClip.indexOf('mvhd');
+  assert.ok(movieHeader > 0);
+  if (longClip[movieHeader + 4] === 0) {
+    const scale = longClip.readUInt32BE(movieHeader + 16);
+    longClip.writeUInt32BE(scale * 31, movieHeader + 20);
+  } else {
+    const scale = longClip.readUInt32BE(movieHeader + 24);
+    longClip.writeBigUInt64BE(BigInt(scale * 31), movieHeader + 28);
+  }
+  assert.throws(() => validateVideo(longClip), /30 seconds/);
+});
 afterEach(() => {
   globalThis.fetch = originalFetch;
   delete process.env.NEXT_PUBLIC_SUPABASE_URL;

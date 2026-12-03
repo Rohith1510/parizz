@@ -100,6 +100,21 @@ test('Parizz migrations, RLS, storage, publication invariants in PostgreSQL', as
           'utf8',
         ),
       );
+      await db.exec(
+        await readFile(
+          new URL('../supabase/migrations/202612030001_gift_media.sql', import.meta.url),
+          'utf8',
+        ),
+      );
+      assert.equal(
+        (
+          await db.query<{ additional_photo_paths: string[] }>(
+            'select additional_photo_paths from public.gifts where id=$1',
+            [gift],
+          )
+        ).rows[0].additional_photo_paths.length,
+        0,
+      );
       for (const table of [
         'gift_translations',
         'translation_leases',
@@ -392,6 +407,139 @@ test('Parizz migrations, RLS, storage, publication invariants in PostgreSQL', as
         db.query(keyset + ' limit 12', [first.rows[11].id]),
       );
       assert.deepEqual(afterMutation.rows, second.rows);
+    },
+  );
+  await t.test(
+    'multiple photos and video require owned validated leases, can change cover, and clean up together',
+    async () => {
+      const carol = 'c0000000-0000-4000-8000-000000000003';
+      await db.query('insert into auth.users(id) values($1)', [carol]);
+      const cover = carol + '/' + crypto.randomUUID() + '.webp';
+      const extra = carol + '/' + crypto.randomUUID() + '.webp';
+      const second = carol + '/' + crypto.randomUUID() + '.webp';
+      const video = carol + '/' + crypto.randomUUID() + '.mp4';
+      for (const path of [cover, extra, second])
+        await db.query('insert into public.photo_uploads(path,user_id) values($1,$2)', [
+          path,
+          carol,
+        ]);
+      await db.query(
+        "insert into public.photo_uploads(path,user_id,bucket) values($1,$2,'gift-video-uploads')",
+        [video, carol],
+      );
+      const sql = `insert into public.gifts(author_id,submission_key,contribution_type,title,description,price_context,source_name,source_url,photo_path,additional_photo_paths,video_path,interests) values($1,$2,'found','A useful gift set','A thoughtful little gift set with several angles.','seen','Small maker','https://example.com',$3,$4,$5,array['art']) returning id`;
+      const key = crypto.randomUUID();
+      await assert.rejects(
+        as('authenticated', carol, () =>
+          db.query(sql, [carol, key, cover, [extra, second], video]),
+        ),
+        /not been validated/,
+      );
+      await assert.rejects(
+        as('authenticated', carol, () => db.query(sql, [carol, key, cover, [photo], null])),
+        /Photo does not belong/,
+      );
+      await db.query("update public.photo_uploads set bucket='gift-videos' where path=$1", [video]);
+      const posted = await as('authenticated', carol, () =>
+        db.query<{ id: string }>(sql, [carol, key, cover, [extra, second], video]),
+      );
+      const mediaGift = posted.rows[0].id;
+      assert.equal(
+        (await db.query('select path from public.photo_uploads where user_id=$1', [carol])).rows
+          .length,
+        0,
+      );
+      const published = await as('anon', '', () =>
+        db.query<{ additional_photo_paths: string[]; video_path: string }>(
+          'select additional_photo_paths,video_path from public.gifts where id=$1',
+          [mediaGift],
+        ),
+      );
+      assert.deepEqual(published.rows[0].additional_photo_paths, [extra, second]);
+      assert.equal(published.rows[0].video_path, video);
+      assert.equal(
+        (
+          await as('authenticated', bob, () =>
+            db.query('update public.gifts set video_path=null where id=$1 returning id', [
+              mediaGift,
+            ]),
+          )
+        ).rows.length,
+        0,
+      );
+      await assert.rejects(
+        as('authenticated', carol, () =>
+          db.query('update public.gifts set additional_photo_paths=$1 where id=$2', [
+            [cover, extra],
+            mediaGift,
+          ]),
+        ),
+        /distinct photos/,
+      );
+      await as('authenticated', carol, () =>
+        db.query('update public.gifts set photo_path=$1,additional_photo_paths=$2 where id=$3', [
+          extra,
+          [cover, second],
+          mediaGift,
+        ]),
+      );
+      assert.equal(
+        (await db.query('select path from public.photo_deletions where path=$1', [cover])).rows
+          .length,
+        0,
+      );
+      await as('authenticated', carol, () =>
+        db.query('update public.gifts set additional_photo_paths=$1,video_path=null where id=$2', [
+          [cover],
+          mediaGift,
+        ]),
+      );
+      assert.equal(
+        (
+          await db.query(
+            "select path from public.photo_deletions where path=$1 and bucket='gift-videos'",
+            [video],
+          )
+        ).rows.length,
+        1,
+      );
+      assert.equal(
+        (await db.query('select path from public.photo_deletions where path=$1', [second])).rows
+          .length,
+        1,
+      );
+      await as('authenticated', carol, () =>
+        db.query('delete from public.gifts where id=$1', [mediaGift]),
+      );
+      assert.equal(
+        (
+          await db.query('select path from public.photo_deletions where path=any($1)', [
+            [cover, extra, second, video],
+          ])
+        ).rows.length,
+        4,
+      );
+      for (const bucket of ['gift-videos', 'gift-video-uploads'])
+        await assert.rejects(
+          as('authenticated', carol, () =>
+            db.query('insert into storage.objects(bucket_id,name) values($1,$2)', [bucket, video]),
+          ),
+          /row-level security/,
+        );
+      const orphan = carol + '/' + crypto.randomUUID() + '.mp4';
+      await db.query(
+        "insert into public.photo_uploads(path,user_id,bucket,created_at) values($1,$2,'gift-video-uploads',now()-interval '25 hours')",
+        [orphan, carol],
+      );
+      await as('service_role', '', () => db.query('select public.queue_abandoned_photos()'));
+      const queued = await db.query<{ bucket: string }>(
+        'select bucket from public.photo_deletions where path=$1 order by bucket',
+        [orphan],
+      );
+      assert.deepEqual(
+        queued.rows.map((r) => r.bucket),
+        ['gift-video-uploads', 'gift-videos'],
+      );
     },
   );
   await db.close();

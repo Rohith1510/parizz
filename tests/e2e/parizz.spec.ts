@@ -89,20 +89,18 @@ test('contribution types ask reaction only for gifted and identify makers', asyn
   await page.getByLabel('What did you find?').fill('A thoughtful gift');
   await page.getByRole('radio', { name: 'I made this', exact: true }).check();
   await expect(page.getByLabel('How did they react?')).toHaveCount(0);
-  await expect(
-    page.getByText('Lovely. Your post will clearly say you’re the maker.'),
-  ).toBeVisible();
+  await expect(page.getByText('Your post will clearly say you’re the maker.')).toBeVisible();
   await expect(page.getByLabel('What did you find?')).toHaveValue('A thoughtful gift');
 });
 test('invalid upload is rejected and form input remains available', async ({ page }) => {
   await page.goto('/preview/share');
   await page.getByLabel('What did you find?').fill('My original title');
-  await page.getByLabel('A photo of the find').setInputFiles({
+  await page.getByLabel('Photos and video', { exact: true }).setInputFiles({
     name: 'script.svg',
     mimeType: 'image/svg+xml',
     buffer: Buffer.from('<svg/>'),
   });
-  await expect(page.getByText('Choose a JPEG, PNG or WebP under 8 MB.')).toBeVisible();
+  await expect(page.getByText('Choose JPEG, PNG or WebP photos, or an MP4 video.')).toBeVisible();
   await expect(page.getByLabel('What did you find?')).toHaveValue('My original title');
 });
 test('preview is isolated, share link copies a stable UUID route', async ({ page, context }) => {

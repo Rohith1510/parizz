@@ -110,6 +110,14 @@ export const giftInput = z
     source_name: z.string().trim().min(2).max(80),
     source_url: sellerUrl,
     photo_path: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/),
+    additional_photo_paths: z
+      .array(z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/))
+      .max(4)
+      .default([]),
+    video_path: z
+      .union([z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.mp4$/), z.literal('')])
+      .optional()
+      .transform((v) => v || null),
     recipient: z.union([z.enum(recipients), z.literal('')]).transform((v) => v || null),
     occasion: z.union([z.enum(occasions), z.literal('')]).transform((v) => v || null),
     interests: z
@@ -119,6 +127,15 @@ export const giftInput = z
       .transform((v) => [...new Set(v)]),
     reaction: optionalText(500),
     commercial_disclosure: optionalText(300),
+  })
+  .superRefine((v, ctx) => {
+    const paths = [v.photo_path, ...v.additional_photo_paths];
+    if (new Set(paths).size !== paths.length)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['additional_photo_paths'],
+        message: 'Choose different photos for each position.',
+      });
   })
   .transform(({ price, ...v }) => ({
     ...v,

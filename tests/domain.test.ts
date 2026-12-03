@@ -29,6 +29,34 @@ const valid = {
   reaction: 'Not applicable',
   commercial_disclosure: '',
 };
+test('media input bounds photos and video paths without changing older single-photo inputs', () => {
+  assert.deepEqual(giftInput.parse(valid).additional_photo_paths, []);
+  assert.equal(giftInput.parse(valid).video_path, null);
+  const extras = Array.from({ length: 4 }, () => id + '/' + crypto.randomUUID() + '.webp');
+  assert.equal(
+    giftInput.parse({
+      ...valid,
+      additional_photo_paths: extras,
+      video_path: id + '/' + id + '.mp4',
+    }).additional_photo_paths.length,
+    4,
+  );
+  assert.equal(
+    giftInput.safeParse({ ...valid, additional_photo_paths: [valid.photo_path] }).success,
+    false,
+  );
+  assert.equal(
+    giftInput.safeParse({
+      ...valid,
+      additional_photo_paths: [...extras, id + '/' + crypto.randomUUID() + '.webp'],
+    }).success,
+    false,
+  );
+  assert.equal(
+    giftInput.safeParse({ ...valid, video_path: 'https://example.com/clip.mp4' }).success,
+    false,
+  );
+});
 test('money uses exact integer paise, missing price stays unknown, context follows contribution', () => {
   const parsed = giftInput.parse(valid);
   assert.equal(parsed.price_paise, 49950);

@@ -1135,8 +1135,9 @@ legend {
 }
 .gift-form {
   display: grid;
-  gap: var(--space-xl);
+  gap: var(--space-lg);
 }
+.form-required-note { margin-bottom: calc(-1 * var(--space-sm)); }
 .gift-form label:not(.choice):not(.checkbox-label),
 .auth-form label,
 .profile-form label {
@@ -1163,10 +1164,18 @@ legend {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: var(--space-xl);
+  align-items: start;
+  row-gap: var(--space-lg);
 }
 .form-fields {
   display: grid;
   gap: var(--space-lg);
+  align-content: start;
+}
+.required-mark {
+  color: var(--color-ink);
+  font-weight: 600;
+  margin-inline-start: 0.15em;
 }
 .photo-field > label {
   margin-bottom: var(--space-xs);
@@ -1707,7 +1716,7 @@ td a {
     padding-top: var(--space-sm);
   }
   .form-columns {
-    gap: var(--space-xl);
+    gap: var(--space-lg);
   }
   .photo-field {
     max-width: 400px;

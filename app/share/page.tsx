@@ -15,10 +15,8 @@ async function SharePage() {
   return (
     <div className="container page form-page">
       <div className="page-intro">
-        <h1>A good find deserves company.</h1>
-        <p>
-          Pass along something interesting. Someone’s perfect gift might be your everyday discovery.
-        </p>
+        <h1>Share a find.</h1>
+        <p>Something worth passing on.</p>
       </div>
       <GiftForm />
     </div>

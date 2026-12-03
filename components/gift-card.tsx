@@ -14,6 +14,7 @@ export function GiftCard({
   relevance?: boolean;
 }) {
   const href = (gift.preview ? '/preview/' : '/gifts/') + gift.id;
+  const photoCount = 1 + (gift.additional_photo_paths?.length || 0);
   return (
     <article className="gift-card">
       <div className="gift-photo-wrap">
@@ -51,6 +52,12 @@ export function GiftCard({
           {gift.contribution_type === 'made' ? 'Made by ' : 'Shared by '}
           {gift.profiles?.display_name || 'Gift explorer'}
         </p>
+        {(Boolean(gift.additional_photo_paths?.length) || gift.video_path) && (
+          <p className="field-hint">
+            {photoCount} {photoCount === 1 ? 'photo' : 'photos'}
+            {gift.video_path ? ' · Video' : ''}
+          </p>
+        )}
         {relevance && (
           <p className="relevance">
             Tagged {gift.interests.slice(0, 2).map(label).join(', ')}

@@ -1,4 +1,4 @@
-// Maintained against supabase/migrations/202611240001_paris.sql.
+// Maintained against supabase/migrations, including 202612030001_gift_media.sql.
 export type Gift = {
   id: string;
   author_id: string;
@@ -13,6 +13,8 @@ export type Gift = {
   source_name: string;
   source_url: string;
   photo_path: string;
+  additional_photo_paths: string[];
+  video_path: string | null;
   recipient: string | null;
   occasion: string | null;
   interests: string[];
@@ -56,8 +58,13 @@ export type Database = {
         resolved_at: string | null;
       }>;
       admin_members: Table<{ user_id: string }>;
-      photo_uploads: Table<{ path: string; user_id: string; created_at: string }>;
-      photo_deletions: Table<{ path: string; created_at: string }>;
+      photo_uploads: Table<{ path: string; user_id: string; bucket: string; created_at: string }>;
+      photo_deletions: Table<{
+        path: string;
+        bucket: string;
+        not_before: string;
+        created_at: string;
+      }>;
       admin_audit: Table<{
         id: string;
         actor_id: string | null;

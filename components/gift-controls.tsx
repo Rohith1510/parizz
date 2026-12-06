@@ -1,7 +1,7 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { toggleSave, reportGift, deleteGift } from '@/lib/gifts/actions';
+import { toggleSave, reportGift } from '@/lib/gifts/actions';
 import { Icon } from './icon';
 export function SaveButton({
   giftId,
@@ -125,44 +125,5 @@ export function ReportForm({ giftId }: { giftId: string }) {
         <p role="status">{message}</p>
       </form>
     </details>
-  );
-}
-export function DeleteButton({ id }: { id: string }) {
-  const [confirm, setConfirm] = useState(false),
-    [error, setError] = useState(''),
-    [pending, start] = useTransition();
-  const router = useRouter();
-  return (
-    <div>
-      {confirm ? (
-        <div className="delete-confirm">
-          <p>Delete this find and its photo?</p>
-          <button
-            className="btn danger small"
-            disabled={pending}
-            onClick={() =>
-              start(async () => {
-                const result = await deleteGift(id);
-                if (result.error) setError(result.error);
-                else {
-                  router.push('/account');
-                  router.refresh();
-                }
-              })
-            }
-          >
-            Yes, delete
-          </button>
-          <button className="text-button" onClick={() => setConfirm(false)}>
-            Keep it
-          </button>
-        </div>
-      ) : (
-        <button className="text-button danger-text" onClick={() => setConfirm(true)}>
-          Delete find
-        </button>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </div>
   );
 }

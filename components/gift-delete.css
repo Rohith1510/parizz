@@ -1,0 +1,61 @@
+.publish-row.edit-actions {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.gift-delete-control {
+  min-width: 0;
+  max-width: 100%;
+}
+.btn.gift-delete-trigger {
+  color: var(--color-error);
+  min-height: 52px;
+}
+.btn.gift-delete-trigger:hover {
+  background: var(--grain), var(--color-error-paper);
+}
+.gift-delete-confirmation {
+  width: 360px;
+  max-width: 100%;
+  padding: var(--space-md);
+  border: 1px solid color-mix(in srgb, var(--color-error) 25%, var(--color-rule));
+  border-radius: var(--radius-stock);
+  background: var(--grain), var(--color-error-paper);
+  box-shadow: 0 3px 0 var(--color-edge);
+}
+.publish-row .gift-delete-title {
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: var(--text-md);
+}
+.publish-row .gift-delete-description {
+  margin-top: var(--space-xs);
+  color: var(--color-ink-2);
+}
+.gift-delete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+.gift-delete-actions .btn {
+  min-height: 44px;
+  flex: 1;
+}
+.publish-row .gift-delete-error {
+  margin-top: var(--space-sm);
+  color: var(--color-error);
+}
+@media (max-width: 600px) {
+  .publish-row.edit-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gift-delete-control,
+  .gift-delete-confirmation {
+    width: 100%;
+  }
+  .gift-delete-actions {
+    flex-direction: column;
+  }
+}

@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
 import { getGift } from '@/lib/gifts/queries';
 import { GiftForm } from '@/components/gift-form';
-import { DeleteButton } from '@/components/gift-controls';
 export default function Page(props: Parameters<typeof EditPage>[0]) {
   return (
     <PageBoundary>
@@ -30,9 +29,6 @@ async function EditPage({ params }: { params: Promise<{ id: string }> }) {
         )}
       </div>
       <GiftForm gift={gift} />
-      <div className="delete-section">
-        <DeleteButton id={id} />
-      </div>
     </div>
   );
 }

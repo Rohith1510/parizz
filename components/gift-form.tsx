@@ -14,6 +14,7 @@ import {
 } from '@/lib/domain';
 import { publishGift } from '@/lib/gifts/actions';
 import { GiftMediaEditor } from './gift-media-editor';
+import { DeleteButton } from './gift-delete';
 import { RequiredMark } from './required-mark';
 import { GiftDatePicker, GiftSelect } from './gift-form-controls';
 export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boolean }) {
@@ -50,6 +51,7 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
   const [disclosed, setDisclosed] = useState(Boolean(gift?.commercial_disclosure)),
     [error, setError] = useState(''),
     [uploading, setUploading] = useState(false),
+    [deleting, setDeleting] = useState(false),
     [pending, start] = useTransition();
   const update = (field: string, value: string) => setValues((v) => ({ ...v, [field]: value }));
   return (
@@ -57,7 +59,7 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
       className="gift-form"
       onSubmit={(event) => {
         event.preventDefault();
-        if (uploading || pending) return;
+        if (uploading || pending || deleting) return;
         setError('');
         if (preview) {
           setError('This is a form preview. Sign in to publish a real find.');
@@ -121,7 +123,7 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
           photos={[values.photo_path, ...values.additional_photo_paths].filter(Boolean)}
           video={values.video_path}
           preview={preview}
-          disabled={pending}
+          disabled={pending || deleting}
           onPhotos={(photos) =>
             setValues((v) => ({
               ...v,
@@ -329,8 +331,8 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
           {error}
         </p>
       )}
-      <div className="publish-row">
-        <button type="submit" className="btn primary" disabled={pending || uploading}>
+      <div className={'publish-row' + (gift ? ' edit-actions' : '')}>
+        <button type="submit" className="btn primary" disabled={pending || uploading || deleting}>
           {pending
             ? 'Putting it on the shelf…'
             : gift
@@ -339,9 +341,17 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
                 ? 'Preview publishing'
                 : 'Share this find'}
         </button>
-        <p>
-          By sharing, you agree to our <Link href="/guidelines">community guidelines</Link>.
-        </p>
+        {gift ? (
+          <DeleteButton
+            id={gift.id}
+            disabled={pending || uploading}
+            onDeletingChange={setDeleting}
+          />
+        ) : (
+          <p>
+            By sharing, you agree to our <Link href="/guidelines">community guidelines</Link>.
+          </p>
+        )}
       </div>
     </form>
   );

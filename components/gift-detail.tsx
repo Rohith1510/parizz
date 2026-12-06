@@ -5,13 +5,11 @@ import { formatPrice, dateLabel, label, contributionLabels, filterUrl } from '@/
 import { GiftStory } from './gift-story';
 import { SaveButton, ShareButton, ReportForm } from './gift-controls';
 import { Icon } from './icon';
+import { GiftDetailToolbar } from './gift-detail-toolbar';
 export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owner?: boolean }) {
   return (
     <div className="container page detail-page">
-      <Link className="text-link back-link" href={gift.preview ? '/preview' : '/discover'}>
-        <Icon name="back" size={17} />
-        Back to {gift.preview ? 'preview' : 'discoveries'}
-      </Link>
+      <GiftDetailToolbar id={gift.id} owner={owner} preview={gift.preview} />
       {gift.preview && (
         <p className="preview-notice">
           Illustrative example. The story, contributor and price demonstrate the interface. This is
@@ -125,11 +123,6 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
             <p className="seller-note">
               You’ll buy directly from the seller. Parizz doesn’t take payments.
             </p>
-          )}
-          {owner && (
-            <Link className="text-link" href={'/gifts/' + gift.id + '/edit'}>
-              Edit your find
-            </Link>
           )}
           {!gift.preview && <ReportForm giftId={gift.id} />}
         </div>

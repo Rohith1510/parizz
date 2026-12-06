@@ -1310,17 +1310,6 @@ legend {
 .preview-notice a {
   text-decoration: underline;
 }
-.delete-section {
-  margin-top: var(--space-2xl);
-  border-top: 1px solid var(--color-rule);
-  padding-top: var(--space-lg);
-}
-.delete-confirm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-lg);
-}
 .danger {
   background: var(--color-error);
   color: var(--color-card);

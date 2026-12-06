@@ -6,6 +6,8 @@ type Name =
   | 'gift'
   | 'user'
   | 'close'
+  | 'pencil'
+  | 'trash'
   | 'link'
   | 'external'
   | 'mic'
@@ -48,6 +50,8 @@ export function Icon({
       </>
     ),
     close: <path d="m6 6 12 12M6 18 18 6" />,
+    pencil: <path d="m16 4 4 4M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5Z" />,
+    trash: <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />,
     link: (
       <>
         <path

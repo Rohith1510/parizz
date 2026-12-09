@@ -45,7 +45,8 @@ test('anonymous browsing uses URL filters and browser navigation', async ({ page
   await expect(page).toHaveURL(/budget=500/, { timeout: 15000 });
   await expect(page.getByRole('heading', { name: 'Your kind of finds', level: 2 })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Gifts worth finding' })).toHaveCount(0);
-  await page.getByLabel('Who’s it for?').selectOption('colleague');
+  await page.getByRole('combobox', { name: 'Who’s it for?', exact: true }).click();
+  await page.getByRole('option', { name: 'Colleague', exact: true }).click();
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page).toHaveURL(/recipient=colleague/, { timeout: 15000 });
   await page.getByRole('link', { name: 'Clear filters', exact: true }).click();
@@ -67,7 +68,8 @@ test('guided finder applies actual filters and lets shoppers edit them', async (
   await expect(
     page.getByRole('heading', { name: 'A few things that feel like them.' }),
   ).toBeVisible();
-  await page.getByLabel('Their interests').selectOption('books');
+  await page.getByRole('combobox', { name: 'Their interests', exact: true }).click();
+  await page.getByRole('option', { name: 'Books', exact: true }).click();
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page).toHaveURL(/interest=books/);
 });
@@ -150,6 +152,7 @@ test('keyboard focus is visible and form fields fit a mobile viewport', async ({
 test('mobile budget controls fit and advanced filters expand', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/discover?budget=2000');
+  await expect(page.locator('.pill').first()).toBeVisible();
   const pills = await page
     .locator('.pill')
     .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().right));
@@ -157,7 +160,8 @@ test('mobile budget controls fit and advanced filters expand', async ({ page }) 
   await expect(page.getByLabel('Who’s it for?')).not.toBeVisible();
   await page.getByRole('button', { name: 'Make it personal', exact: true }).click();
   await expect(page.getByLabel('Who’s it for?')).toBeVisible();
-  await page.getByLabel('Who’s it for?').selectOption('friend');
+  await page.getByRole('combobox', { name: 'Who’s it for?', exact: true }).click();
+  await page.getByRole('option', { name: 'Friend', exact: true }).click();
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page).toHaveURL(/recipient=friend/, { timeout: 15000 });
 });

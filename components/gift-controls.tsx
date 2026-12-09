@@ -1,4 +1,5 @@
 'use client';
+import { GiftSelect } from './gift-select';
 import { useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toggleSave, reportGift } from '@/lib/gifts/actions';
@@ -112,13 +113,21 @@ export function ReportForm({ giftId }: { giftId: string }) {
           });
         }}
       >
-        <label htmlFor="report-reason">What needs a look?</label>
-        <select id="report-reason" value={reason} onChange={(e) => setReason(e.target.value)}>
-          <option value="unavailable">Seller link unavailable</option>
-          <option value="inappropriate">Inappropriate content</option>
-          <option value="undisclosed-promotion">Undisclosed promotion</option>
-          <option value="other">Something else</option>
-        </select>
+        <GiftSelect
+          id="report-reason"
+          title="What needs a look?"
+          placeholder="Choose a reason"
+          value={reason}
+          onChange={setReason}
+          disabled={pending}
+          allowClear={false}
+          options={[
+            { value: 'unavailable', label: 'Seller link unavailable' },
+            { value: 'inappropriate', label: 'Inappropriate content' },
+            { value: 'undisclosed-promotion', label: 'Undisclosed promotion' },
+            { value: 'other', label: 'Something else' },
+          ]}
+        />
         <button className="btn secondary small" disabled={pending}>
           Send report
         </button>

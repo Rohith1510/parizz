@@ -4,6 +4,39 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { type Filters, recipients, interests, occasions, label, filterUrl } from '@/lib/domain';
 import { Icon } from './icon';
+import { GiftSelect } from './gift-select';
+
+function PersonalFilter({
+  name,
+  title,
+  values,
+  value,
+  disabled,
+}: {
+  name: string;
+  title: string;
+  values: readonly string[];
+  value: string;
+  disabled: boolean;
+}) {
+  const [selected, setSelected] = useState(value);
+  return (
+    <div className="select-wrap">
+      <GiftSelect
+        id={`filter-${name}`}
+        name={name}
+        title={title}
+        placeholder={title}
+        value={selected}
+        options={values.map((value) => ({ value, label: label(value) }))}
+        onChange={setSelected}
+        disabled={disabled}
+        hideLabel
+      />
+    </div>
+  );
+}
+
 export function FilterBar({ filters, base = '/discover' }: { filters: Filters; base?: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false),
@@ -55,22 +88,14 @@ export function FilterBar({ filters, base = '/discover' }: { filters: Filters; b
           { name: 'interest', title: 'Their interests', values: interests },
           { name: 'occasion', title: 'The occasion', values: occasions },
         ].map((field) => (
-          <label className="select-wrap" key={field.name}>
-            <span className="visually-hidden">{field.title}</span>
-            <select
-              name={field.name}
-              defaultValue={filters[field.name as keyof Filters]}
-              key={field.name + filters[field.name as keyof Filters]}
-            >
-              <option value="">{field.title}</option>
-              {field.values.map((value) => (
-                <option key={value} value={value}>
-                  {label(value)}
-                </option>
-              ))}
-            </select>
-            <Icon name="chevron" size={16} />
-          </label>
+          <PersonalFilter
+            key={field.name + filters[field.name as keyof Filters]}
+            name={field.name}
+            title={field.title}
+            values={field.values}
+            value={String(filters[field.name as keyof Filters] || '')}
+            disabled={pending}
+          />
         ))}
         <button type="submit" className="btn secondary small" disabled={pending}>
           {pending ? 'Finding…' : 'Apply'}

@@ -92,30 +92,6 @@
 .hum-scenery--footer {
   overflow: clip;
 }
-.scenery-toggle {
-  position: absolute;
-  bottom: 16px;
-  right: var(--gutter);
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--color-edge);
-  border-radius: 50%;
-  color: var(--color-ink);
-  background: var(--grain), var(--color-card);
-  box-shadow: var(--shadow-card);
-  cursor: pointer;
-}
-.scenery-toggle--footer {
-  bottom: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .scenery-toggle { display: none; }
-}
 .hum-hill {
   left: 0;
   right: 0;
@@ -460,20 +436,24 @@
 .present-prompt {
   position: absolute;
   bottom: var(--space-sm);
-  left: 0;
-  right: 0;
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: calc(100% - 24px);
+  gap: var(--space-xs);
+  color: var(--color-ink-2);
   text-align: center;
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-.present-prompt > span {
-  display: block;
-  margin-top: var(--space-2xs);
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-accent-2);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  line-height: 1.4;
+  white-space: nowrap;
+  rotate: -3deg;
+}
+.present-trigger:hover .present-prompt {
+  color: var(--color-ink);
 }
 .is-open .present-prompt {
   visibility: hidden;
@@ -500,9 +480,19 @@
 }
 .gift-surprise__reveal .gift-surprise__reset {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
   margin-inline: auto;
   min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--color-muted);
+  text-decoration: none;
   white-space: nowrap;
+}
+.gift-surprise__reset:hover {
+  color: var(--color-ink);
 }
 .gift-surprise__no-script {
   position: absolute;
@@ -735,11 +725,11 @@
   .hum-plot--distant .hum-plant:nth-child(even) {
     display: none;
   }
-  .hum-plot--middle .hum-plant:nth-child(2),
-  .hum-plot--middle .hum-plant:nth-child(6) {
+  .hum-plot--middle .hum-plant:nth-child(2) {
     display: none;
   }
   .hum-plot--middle .hum-plant {
+    left: var(--plant-mobile-x);
     --plant-size-factor: 0.8 !important;
   }
   .hum-plot--front .hum-plant:first-child {

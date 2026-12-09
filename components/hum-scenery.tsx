@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { waapi, createScope, stagger } from 'animejs';
 
 type Flower = {
   x: number;
+  mobileX?: number;
   size: number;
   lean: number;
   head: string;
@@ -28,12 +29,12 @@ const distant: Flower[] = [
   { x: 95, size: 0.48, lean: -3, head: 'o', tone: 'coral', stems: 1 },
 ];
 const middle: Flower[] = [
-  { x: 19, size: 0.95, lean: -5, head: 'u', tone: 'coral', stems: 3, leaf: 'both' },
+  { x: 19, mobileX: 14, size: 0.95, lean: -5, head: 'u', tone: 'coral', stems: 3, leaf: 'both' },
   { x: 23, size: 0.8, lean: 3, head: 'o', tone: 'pear', stems: 2, leaf: 'left' },
-  { x: 26, size: 1.08, lean: -1, head: '*', tone: 'coral', stems: 4, leaf: 'both' },
-  { x: 32, size: 0.86, lean: 3, head: 'o', tone: 'mint', stems: 2, leaf: 'left' },
-  { x: 36, size: 1, lean: 3, head: 'x', tone: 'blue', stems: 3, leaf: 'right' },
-  { x: 38, size: 0.7, lean: -2, head: 'o', tone: 'coral', stems: 1 },
+  { x: 26, mobileX: 32, size: 1.08, lean: -1, head: '*', tone: 'coral', stems: 4, leaf: 'both' },
+  { x: 32, mobileX: 53, size: 0.86, lean: 3, head: 'o', tone: 'mint', stems: 2, leaf: 'left' },
+  { x: 70, mobileX: 74, size: 1, lean: 3, head: 'x', tone: 'blue', stems: 3, leaf: 'right' },
+  { x: 86, mobileX: 89, size: 0.7, lean: -2, head: 'o', tone: 'coral', stems: 1 },
 ];
 const foreground: Flower[] = [
   { x: 3, size: 1.25, lean: 4, head: '*', tone: 'pear', stems: 3, leaf: 'both' },
@@ -56,6 +57,7 @@ function Plant({ flower }: { flower: Flower }) {
       style={
         {
           '--plant-x': flower.x + '%',
+          '--plant-mobile-x': (flower.mobileX ?? flower.x) + '%',
           '--plant-size-factor': flower.size,
           '--plant-lean': flower.lean + 'deg',
         } as CSSProperties
@@ -79,13 +81,7 @@ function Plant({ flower }: { flower: Flower }) {
 
 export function HumScenery({ footer = false }: { footer?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
-  const pausePreference = useRef(false);
   const syncMotion = useRef(() => {});
-  useEffect(() => {
-    pausePreference.current = paused;
-    syncMotion.current();
-  }, [paused]);
   useEffect(() => {
     const element = root.current;
     if (!element) return;
@@ -122,15 +118,9 @@ export function HumScenery({ footer = false }: { footer?: boolean }) {
         );
       }
       syncMotion.current = () => {
-        const running = !reduced && visible && !document.hidden && !pausePreference.current;
+        const running = !reduced && visible && !document.hidden;
         motions.forEach((motion) => (running ? motion.resume() : motion.pause()));
-        element.dataset.motion = reduced
-          ? 'reduced'
-          : pausePreference.current
-            ? 'paused'
-            : running
-              ? 'running'
-              : 'offscreen';
+        element.dataset.motion = reduced ? 'reduced' : running ? 'running' : 'offscreen';
       };
       syncMotion.current();
     });
@@ -149,74 +139,52 @@ export function HumScenery({ footer = false }: { footer?: boolean }) {
     };
   }, [footer]);
   return (
-    <>
-      <div
-        ref={root}
-        className={'hum-scenery ' + (footer ? 'hum-scenery--footer' : 'hum-scenery--hero')}
-        aria-hidden="true"
-      >
+    <div
+      ref={root}
+      className={'hum-scenery ' + (footer ? 'hum-scenery--footer' : 'hum-scenery--hero')}
+      aria-hidden="true"
+    >
+      {!footer && (
+        <>
+          <Paper kind="hum-hill hum-hill--far" />
+          <Paper kind="hum-hill hum-hill--near" />
+        </>
+      )}
+      <div className="hum-ground">
+        <Paper kind="hum-soil hum-soil--mint" />
         {!footer && (
           <>
-            <Paper kind="hum-hill hum-hill--far" />
-            <Paper kind="hum-hill hum-hill--near" />
+            <div className="hum-plot hum-plot--distant">
+              {distant.map((flower, i) => (
+                <Plant key={i} flower={flower} />
+              ))}
+            </div>
+            <div className="hum-plot hum-plot--middle">
+              {middle.map((flower, i) => (
+                <Plant key={i} flower={flower} />
+              ))}
+            </div>
           </>
         )}
-        <div className="hum-ground">
-          <Paper kind="hum-soil hum-soil--mint" />
-          {!footer && (
-            <>
-              <div className="hum-plot hum-plot--distant">
-                {distant.map((flower, i) => (
-                  <Plant key={i} flower={flower} />
-                ))}
-              </div>
-              <div className="hum-plot hum-plot--middle">
-                {middle.map((flower, i) => (
-                  <Plant key={i} flower={flower} />
-                ))}
-              </div>
-            </>
-          )}
-          <Paper kind="hum-soil hum-soil--green" />
-          {!footer && (
-            <>
-              <div className="hum-seedlings">
-                {[52, 57, 63, 68, 74, 79].map((x) => (
-                  <span key={x} style={{ left: x + '%' }}>
-                    v
-                  </span>
-                ))}
-              </div>
-              <div className="hum-plot hum-plot--front">
-                {foreground.map((flower, i) => (
-                  <Plant key={i} flower={flower} />
-                ))}
-              </div>
-            </>
-          )}
-          <Paper kind="hum-soil hum-soil--kraft" />
-        </div>
+        <Paper kind="hum-soil hum-soil--green" />
+        {!footer && (
+          <>
+            <div className="hum-seedlings">
+              {[52, 57, 63, 68, 74, 79].map((x) => (
+                <span key={x} style={{ left: x + '%' }}>
+                  v
+                </span>
+              ))}
+            </div>
+            <div className="hum-plot hum-plot--front">
+              {foreground.map((flower, i) => (
+                <Plant key={i} flower={flower} />
+              ))}
+            </div>
+          </>
+        )}
+        <Paper kind="hum-soil hum-soil--kraft" />
       </div>
-      <button
-        className={'scenery-toggle ' + (footer ? 'scenery-toggle--footer' : '')}
-        type="button"
-        aria-label={(paused ? 'Play ' : 'Pause ') + (footer ? 'footer' : 'hero') + ' scenery'}
-        title={paused ? 'Play scenery' : 'Pause scenery'}
-        onClick={() => setPaused((value) => !value)}
-      >
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          {paused ? (
-            <path d="m5 3 8 5-8 5Z" fill="currentColor" />
-          ) : (
-            <path
-              d="M5 3v10M11 3v10"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-          )}
-        </svg>
-      </button>
-    </>
+    </div>
   );
 }

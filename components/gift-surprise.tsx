@@ -247,7 +247,16 @@ export function GiftSurprise() {
           </span>
         </span>
         <span className="present-prompt">
-          A good surprise is waiting.<span>Tap to unwrap</span>
+          <svg width="42" height="36" viewBox="0 0 42 36" fill="none" aria-hidden="true">
+            <path
+              d="M39 30C19 34 7 25 12 5M5 12l7-7 5 9"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Go on, unwrap it
         </span>
       </button>
       <div
@@ -267,6 +276,15 @@ export function GiftSurprise() {
             disabled={busy}
             onClick={() => contextSafe(reset)()}
           >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M3 10a9 9 0 1 1 2.8 8.4M3 4v6h6"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
             {closing ? 'Wrapping…' : 'Wrap it again'}
           </button>
         )}

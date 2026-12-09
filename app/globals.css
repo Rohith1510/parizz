@@ -639,20 +639,6 @@ legend {
   flex: 1;
   max-width: 220px;
 }
-.select-wrap select {
-  appearance: none;
-  font-size: var(--text-sm);
-  min-height: 44px;
-  padding-block: var(--space-control);
-  background: var(--fibre), var(--color-paper);
-  border-color: var(--color-muted);
-}
-.select-wrap > svg {
-  position: absolute;
-  right: var(--space-sm);
-  top: 15px;
-  pointer-events: none;
-}
 .clear-link {
   color: var(--color-accent-2);
   font-size: var(--text-sm);
@@ -1875,11 +1861,8 @@ td a {
   }
   .select-wrap {
     min-width: 0;
-    flex-basis: calc(50% - 12px);
+    flex-basis: 100%;
     max-width: none;
-  }
-  .select-wrap select {
-    font-size: var(--text-sm);
   }
   .filter-bar > .btn {
     flex: 1;

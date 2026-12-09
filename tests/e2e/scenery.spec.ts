@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [390, 768, 1440]) {
-  test(`hero and footer breeze pauses and respects reduced motion at ${width}px`, async ({
+  test(`hero and footer breeze pauses offscreen and respects reduced motion at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -17,13 +17,9 @@ for (const width of [390, 768, 1440]) {
     await expect
       .poll(() => plant.evaluate((el) => getComputedStyle(el).transform))
       .not.toBe(before);
-    await page.getByRole('button', { name: 'Pause hero scenery', exact: true }).click();
-    await expect(hero).toHaveAttribute('data-motion', 'paused');
-    const still = await plant.evaluate((el) => getComputedStyle(el).transform);
-    await page.getByRole('button', { name: 'Play hero scenery', exact: true }).focus();
-    expect(await plant.evaluate((el) => getComputedStyle(el).transform)).toBe(still);
-    await page.getByRole('button', { name: 'Play hero scenery', exact: true }).click();
-    await expect(hero).toHaveAttribute('data-motion', 'running');
+    await expect(
+      page.getByRole('button', { name: /(?:Play|Pause) (?:hero|footer) scenery/ }),
+    ).toHaveCount(0);
     await footer.scrollIntoViewIfNeeded();
     await expect(footer).toHaveAttribute('data-motion', 'running');
     await expect(hero).toHaveAttribute('data-motion', 'offscreen');
@@ -33,8 +29,6 @@ for (const width of [390, 768, 1440]) {
     await expect
       .poll(() => paper.evaluate((el) => getComputedStyle(el).transform))
       .not.toBe(paperBefore);
-    await page.getByRole('button', { name: 'Pause footer scenery', exact: true }).click();
-    await expect(footer).toHaveAttribute('data-motion', 'paused');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

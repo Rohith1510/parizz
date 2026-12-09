@@ -1,75 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import * as Select from '@radix-ui/react-select';
 import * as Popover from '@radix-ui/react-popover';
 import { todayInIndia } from '@/lib/domain';
 import { RequiredMark } from './required-mark';
-import { Icon } from './icon';
 import { GiftCalendar, calendarDate } from './gift-calendar';
 import '@daypicker/react/style.css';
+import './gift-select.css';
 import './gift-form-controls.css';
 
-export function GiftSelect({
-  id,
-  title,
-  value,
-  placeholder,
-  options,
-  onChange,
-  disabled,
-}: {
-  id: string;
-  title: string;
-  value: string;
-  placeholder: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <div className="gift-control-field">
-      <label id={`${id}-label`} htmlFor={id}>
-        {title}
-      </label>
-      <Select.Root
-        name={id}
-        value={value}
-        onValueChange={(next) => onChange(next === '__any__' ? '' : next)}
-        disabled={disabled}
-      >
-        <Select.Trigger id={id} aria-labelledby={`${id}-label`} className="gift-control-trigger">
-          <Select.Value placeholder={placeholder} />
-          <Select.Icon>
-            <Icon name="chevron" size={18} />
-          </Select.Icon>
-        </Select.Trigger>
-        <Select.Portal>
-          <Select.Content
-            className="gift-select-menu"
-            position="popper"
-            align="start"
-            sideOffset={6}
-            collisionPadding={12}
-          >
-            <Select.ScrollUpButton className="gift-select-scroll">↑</Select.ScrollUpButton>
-            <Select.Viewport className="gift-select-options">
-              {[{ value: '__any__', label: placeholder }, ...options].map((option) => (
-                <Select.Item key={option.value} value={option.value} className="gift-select-option">
-                  <Select.ItemText>{option.label}</Select.ItemText>
-                  <Select.ItemIndicator>
-                    <Icon name="check" size={18} />
-                  </Select.ItemIndicator>
-                </Select.Item>
-              ))}
-            </Select.Viewport>
-            <Select.ScrollDownButton className="gift-select-scroll">↓</Select.ScrollDownButton>
-          </Select.Content>
-        </Select.Portal>
-      </Select.Root>
-    </div>
-  );
-}
+export { GiftSelect } from './gift-select';
 
 function dateValue(day: Date) {
   return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;

@@ -1,0 +1,73 @@
+'use client';
+
+import * as Select from '@radix-ui/react-select';
+import { Icon } from './icon';
+import './gift-select.css';
+
+export function GiftSelect({
+  id,
+  name = id,
+  title,
+  value,
+  placeholder,
+  options,
+  onChange,
+  disabled,
+  hideLabel = false,
+  allowClear = true,
+}: {
+  id: string;
+  name?: string;
+  title: string;
+  value: string;
+  placeholder: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  hideLabel?: boolean;
+  allowClear?: boolean;
+}) {
+  const choices = allowClear ? [{ value: '__any__', label: placeholder }, ...options] : options;
+  return (
+    <div className="gift-control-field">
+      <label id={`${id}-label`} htmlFor={id} className={hideLabel ? 'visually-hidden' : undefined}>
+        {title}
+      </label>
+      <Select.Root
+        name={name}
+        value={value}
+        onValueChange={(next) => onChange(next === '__any__' ? '' : next)}
+        disabled={disabled}
+      >
+        <Select.Trigger id={id} aria-labelledby={`${id}-label`} className="gift-control-trigger">
+          <Select.Value placeholder={placeholder} />
+          <Select.Icon>
+            <Icon name="chevron" size={18} />
+          </Select.Icon>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Content
+            className="gift-select-menu"
+            position="popper"
+            align="start"
+            sideOffset={6}
+            collisionPadding={12}
+          >
+            <Select.ScrollUpButton className="gift-select-scroll">↑</Select.ScrollUpButton>
+            <Select.Viewport className="gift-select-options">
+              {choices.map((option) => (
+                <Select.Item key={option.value} value={option.value} className="gift-select-option">
+                  <Select.ItemText>{option.label}</Select.ItemText>
+                  <Select.ItemIndicator>
+                    <Icon name="check" size={18} />
+                  </Select.ItemIndicator>
+                </Select.Item>
+              ))}
+            </Select.Viewport>
+            <Select.ScrollDownButton className="gift-select-scroll">↓</Select.ScrollDownButton>
+          </Select.Content>
+        </Select.Portal>
+      </Select.Root>
+    </div>
+  );
+}

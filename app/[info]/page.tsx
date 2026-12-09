@@ -6,7 +6,6 @@ const titles: Record<string, string> = {
   about: 'Gifts worth finding',
   guidelines: 'A thoughtful community',
   privacy: 'Your little bit of privacy',
-  credits: 'Made with good materials',
 };
 export function generateStaticParams() {
   return Object.keys(titles).map((info) => ({ info }));
@@ -100,62 +99,7 @@ async function InfoPage({ params }: { params: Promise<{ info: string }> }) {
           </p>
           <p>Seller websites have their own privacy practices.</p>
         </>
-      ) : (
-        <>
-          <p>
-            Parizz uses{' '}
-            <a href="https://www.usehallmark.com/themes/hum/" target="_blank" rel="noreferrer">
-              Hallmark’s Hum
-            </a>{' '}
-            visual theme as its reference: rounded Chillax typography, warm paper, green garden
-            scenery, pear card-stock actions and torn edges.
-          </p>
-          <h2>Typography.</h2>
-          <p>
-            Chillax by the Indian Type Foundry, distributed through{' '}
-            <a href="https://www.fontshare.com/fonts/chillax" target="_blank" rel="noreferrer">
-              Fontshare
-            </a>
-            . Two locally served weights avoid third-party font requests.
-          </p>
-          <h2>The illustrated surprise.</h2>
-          <p>
-            The hero’s paper-cut gifts and the sign-in gift garden are original SVG illustrations
-            animated with Anime.js. They do not represent products for sale. The navbar uses the
-            supplied Parizz logo.
-          </p>
-          <h2>Editorial photography.</h2>
-          <p>
-            Preview and inspiration photographs come from{' '}
-            <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">
-              Unsplash under its free image license
-            </a>
-            . They illustrate possible gift interests. They do not represent a live product listing
-            or a community contributor.
-          </p>
-          <ul>
-            <li>
-              <a href="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d">Ceramic cup</a>
-            </li>
-            <li>
-              <a href="https://images.unsplash.com/photo-1455390582262-044cdead277a">
-                Notebook and writing
-              </a>
-            </li>
-            <li>
-              <a href="https://images.unsplash.com/photo-1416879595882-3373a0480b5b">
-                Plants and gardening
-              </a>
-            </li>
-            <li>
-              <a href="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f">Music</a>
-            </li>
-          </ul>
-          <p>
-            Community photos are supplied by contributors who confirm their right to share them.
-          </p>
-        </>
-      )}
+      ) : null}
     </article>
   );
 }

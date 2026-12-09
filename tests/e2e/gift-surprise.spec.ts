@@ -14,9 +14,11 @@ test('ribbons untie and the gift reforms across repeated opening cycles', async 
       .poll(() => bow.evaluate((el) => Number(getComputedStyle(el).opacity)))
       .toBeLessThan(0.1);
     await expect(gift).toHaveAttribute('aria-busy', 'false');
-    await expect(gift.locator('.gift-surprise__reveal').getByRole('link')).toBeFocused();
+    await expect(gift.getByRole('button', { name: 'Wrap it again' })).toBeFocused();
     await gift.getByRole('button', { name: 'Wrap it again' }).click();
-    await expect(gift.getByRole('button', { name: 'Wrapping…' })).toBeDisabled();
+    await expect(
+      gift.getByRole('button', { name: 'Wrapping…', includeHidden: true }),
+    ).toBeDisabled();
     await expect(trigger).toBeFocused();
     await expect(gift).toHaveAttribute('aria-busy', 'false');
     await expect.poll(() => bow.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
@@ -38,9 +40,12 @@ for (const width of [390, 768, 1440]) {
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    const logo = page.getByRole('banner').getByRole('link', { name: 'Parizz home' }).locator('img');
+    const logo = page
+      .getByRole('banner')
+      .getByRole('link', { name: 'Parizz home' })
+      .locator('.brand-logo');
     await expect(logo).toBeVisible();
-    await expect(logo).toHaveAttribute('src', /(?:Logo|nav_logo)\.png/i);
+    await expect(logo).toHaveCSS('mask-image', /nav_logo\.png/);
     const hero = page.getByRole('region', { name: 'Gifts worth finding' });
     await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(hero.getByRole('button', { name: 'Open your surprise gift' })).toBeVisible();
@@ -51,12 +56,30 @@ for (const width of [390, 768, 1440]) {
     await hero.getByRole('button', { name: 'Open your surprise gift' }).click();
     const reveal = hero.locator('.gift-surprise__reveal');
     await expect(reveal).toHaveAttribute('aria-hidden', 'false');
-    await expect(reveal.getByRole('link')).toBeFocused();
+    await expect(reveal.getByRole('button', { name: 'Wrap it again' })).toBeFocused();
     const bounds = await reveal.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
-    await expect(reveal.getByRole('img', { name: /joyful paper-cut collection/ })).toBeVisible();
-    await expect(reveal.locator('img')).toHaveCount(0);
+    const artwork = reveal.getByRole('img', {
+      name: /bouquet, curated hamper and teddy bear/,
+    });
+    await expect(artwork).toBeVisible();
+    await expect(reveal.locator('.surprise-layer')).toHaveCount(3);
+    await expect(reveal.locator('img')).toHaveCount(3);
+    await expect
+      .poll(() =>
+        reveal
+          .locator('img')
+          .evaluateAll((images) =>
+            images.every(
+              (image) =>
+                (image as HTMLImageElement).complete &&
+                (image as HTMLImageElement).naturalWidth > 0,
+            ),
+          ),
+      )
+      .toBe(true);
+    await expect(hero.locator('.gift-confetti')).toHaveCount(0);
     await expect(reveal.locator('.surprise-artwork')).toHaveAttribute('data-state', 'settled');
     await hero.screenshot({ path: `.hallmark/screens/hero-open-${width}.png` });
     await hero.getByRole('button', { name: 'Wrap it again' }).click();
@@ -67,9 +90,7 @@ for (const width of [390, 768, 1440]) {
   });
 }
 
-test('gift opens by keyboard with reduced motion and links to the actual preview gift', async ({
-  page,
-}) => {
+test('gift opens and rewraps by keyboard with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/preview');
   const gift = page.getByTestId('gift-surprise');
@@ -77,18 +98,15 @@ test('gift opens by keyboard with reduced motion and links to the actual preview
   await trigger.focus();
   await page.keyboard.press('Enter');
   await expect(gift).toHaveAttribute('aria-busy', 'false');
-  const link = gift.getByRole('link', { name: 'Explore this sample find' });
-  await expect(link).toBeFocused();
-  await expect(link).toHaveAttribute('href', '/preview/d0000000-0000-4000-8000-000000000001');
-  await expect(gift.getByText('An illustrated surprise, made for Parizz.')).toBeVisible();
+  const reset = gift.getByRole('button', { name: 'Wrap it again' });
+  await expect(reset).toBeFocused();
+  await expect(gift.getByRole('link')).toHaveCount(0);
+  await expect(gift.getByText('Gift inspiration · illustrative artwork')).toHaveCount(0);
   await gift.getByRole('button', { name: 'Wrap it again' }).click();
   await page.keyboard.press('Space');
-  await expect(link).toBeFocused();
-  await link.click();
-  await expect(page).toHaveURL('/preview/d0000000-0000-4000-8000-000000000001', { timeout: 15000 });
-  await expect(
-    page.getByRole('heading', { name: 'A mug with a little more character', level: 1 }),
-  ).toBeVisible();
+  await expect(reset).toBeFocused();
+  await reset.click();
+  await expect(trigger).toBeFocused();
 });
 
 test('gift lifts and tilts toward the mouse, then unwraps after hovering', async ({ page }) => {
@@ -114,6 +132,6 @@ test('gift lifts and tilts toward the mouse, then unwraps after hovering', async
     )
     .toBeLessThan(0.1);
   await button.click();
-  await expect(hero.getByRole('heading', { name: 'A little unexpected joy.' })).toBeVisible();
-  await expect(hero.locator('.gift-surprise__reveal').getByRole('link')).toBeFocused();
+  await expect(hero.getByRole('heading', { name: 'A find worth giving.' })).toBeVisible();
+  await expect(hero.getByRole('button', { name: 'Wrap it again' })).toBeFocused();
 });

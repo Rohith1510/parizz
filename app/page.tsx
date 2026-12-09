@@ -29,7 +29,7 @@ async function Home({ searchParams }: Parameters<typeof Page>[0]) {
   const result = await discover(filters);
   return (
     <div className="page discovery-page hum-discovery-page">
-      <DiscoveryHero gift={result.gifts[0]} />
+      <DiscoveryHero />
       <div className="container discovery-content">
         <section className="feed-section">
           <div className="section-heading">

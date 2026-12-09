@@ -481,11 +481,11 @@
 .gift-surprise__reveal {
   position: absolute;
   z-index: 2;
-  top: 0;
+  top: 24px;
   left: 50%;
   width: min(400px, 94%);
   text-align: center;
-  transform: translate(-50%, 85px) rotate(6deg);
+  transform: translate(-50%, 55px);
   pointer-events: none;
 }
 .is-open .gift-surprise__reveal {
@@ -498,43 +498,11 @@
   margin-top: var(--space-xs);
   max-width: none;
 }
-.surprise-caption {
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-  margin-top: var(--space-2xs);
-}
-.gift-surprise__reveal .text-link {
-  font-size: var(--text-sm);
-  min-height: 40px;
-}
-.gift-surprise__reset {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  translate: -50% 0;
-  z-index: 4;
+.gift-surprise__reveal .gift-surprise__reset {
+  display: flex;
+  margin-inline: auto;
+  min-height: 44px;
   white-space: nowrap;
-}
-.gift-confetti {
-  position: absolute;
-  left: 50%;
-  top: 63%;
-  z-index: 4;
-  pointer-events: none;
-}
-.gift-confetti span {
-  position: absolute;
-  width: 10px;
-  height: 17px;
-  opacity: 0;
-  background: var(--grain), var(--color-accent-3);
-  border-radius: 2px;
-}
-.gift-confetti span:nth-child(3n + 1) {
-  background: var(--grain), var(--color-accent);
-}
-.gift-confetti span:nth-child(3n + 2) {
-  background: var(--grain), var(--color-accent-2);
 }
 .gift-surprise__no-script {
   position: absolute;
@@ -582,13 +550,13 @@
   color: var(--color-muted);
   white-space: nowrap;
 }
-.hum-mast__credits {
+.hum-mast__policies {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-lg);
   margin-top: var(--space-md);
 }
-.hum-mast__credits a {
+.hum-mast__policies a {
   color: var(--color-muted);
   font-size: var(--text-sm);
   min-height: 44px;
@@ -718,7 +686,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-xs) var(--space-md);
   }
-  .hum-mast__credits {
+  .hum-mast__policies {
     gap: var(--space-xs) var(--space-md);
   }
   .hum-hero {
@@ -756,14 +724,10 @@
     bottom: var(--space-xs);
   }
   .gift-surprise__reveal {
-    top: 0;
     width: 94%;
   }
 .gift-surprise__reveal h2 {
     font-size: 1.15rem;
-  }
-  .gift-surprise__reset {
-    bottom: 0;
   }
   .hum-ground {
     height: 110px;
@@ -795,7 +759,7 @@
   .hum-mast__links a {
     font-size: var(--text-sm);
   }
-  .hum-mast__credits {
+  .hum-mast__policies {
     gap: var(--space-md);
   }
   .hum-mast__word {

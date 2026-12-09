@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { currentUser } from '@/lib/supabase/server';
 import { Icon } from './icon';
 import { HumScenery } from './hum-scenery';
@@ -9,14 +8,7 @@ export async function Header() {
     <header className="site-header">
       <div className="container header-inner">
         <Link className="wordmark" href="/" aria-label="Parizz home">
-          <Image
-            className="brand-logo"
-            src="/nav_logo.png"
-            alt=""
-            width={44}
-            height={44}
-            loading="eager"
-          />
+          <span className="brand-logo" aria-hidden="true" />
           parizz<span className="brand-period">.</span>
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
@@ -50,14 +42,7 @@ export function HeaderFallback() {
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="wordmark" aria-label="Parizz home">
-          <Image
-            className="brand-logo"
-            src="/nav_logo.png"
-            alt=""
-            width={44}
-            height={44}
-            loading="eager"
-          />
+          <span className="brand-logo" aria-hidden="true" />
           parizz.
         </Link>
         <Link className="btn primary small" href="/share">
@@ -82,8 +67,7 @@ export function Footer() {
             </nav>
             <p className="hum-mast__legal">© 2026 Parizz</p>
           </div>
-          <div className="hum-mast__credits">
-            <Link href="/credits">Photographs and materials</Link>
+          <div className="hum-mast__policies">
             <Link href="/guidelines">Community guidelines</Link>
             <Link href="/privacy">Privacy</Link>
           </div>

@@ -4,16 +4,7 @@ import type { GiftWithAuthor } from '@/lib/database.types';
 import { Icon } from './icon';
 import { HumScenery } from './hum-scenery';
 import { GiftSurprise } from './gift-surprise';
-export function DiscoveryHero({ gift }: { gift?: GiftWithAuthor }) {
-  const surprise = gift
-    ? {
-        href: (gift.preview ? '/preview/' : '/gifts/') + gift.id,
-        linkLabel: gift.preview ? 'Explore this sample find' : 'Discover a community find',
-      }
-    : {
-        href: '/discover?interest=art',
-        linkLabel: 'Explore creative gifts',
-      };
+export function DiscoveryHero() {
   return (
     <section className="hum-hero" aria-label="Gifts worth finding">
       <div className="container hum-hero__inner">
@@ -32,7 +23,7 @@ export function DiscoveryHero({ gift }: { gift?: GiftWithAuthor }) {
             </Link>
           </div>
         </div>
-        <GiftSurprise gift={surprise} />
+        <GiftSurprise />
       </div>
       <HumScenery />
     </section>

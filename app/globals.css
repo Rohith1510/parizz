@@ -6,7 +6,7 @@
 /* Hallmark · answered F5 · the save heart is an actual independent button over a product photograph; its paper fill keeps the icon legible over contributor uploads. */
 /* Hallmark · answered F7 · pills are used only for filter controls, save buttons and content labels; the inspiration caption is a paper label. */
 /* Hallmark · dismissed 70 · report success follows the authenticated reportGift Server Action and a successful database insert or the existing unique report. */
-/* Hallmark · dismissed 76 · the credits page links to source photographs; image elements use locally stored WebP files, licensed for commercial use by Unsplash. */
+/* Hallmark · dismissed 76 · public/photos/SOURCES.md records source photographs; image elements use locally stored WebP files, licensed for commercial use by Unsplash. */
 /* Hallmark · dismissed 49 · the present-trigger uses white-space: nowrap in the imported hum-hero.css; its accessible name is Open your surprise gift, while the scanner concatenates the decorative parcel tag and prompt. */
 /* Hallmark · prior finish-review: subagent · 2 findings · 2 resolved · mug focal position and mobile budget spacing verified in recaptures */
 /* Hallmark · finish-review: subagent · 1 finding · 1 resolved · reveal centering confirmed in a separate scoring round at 390, 768 and 1440px · gap: none */
@@ -405,11 +405,12 @@ legend {
   box-shadow: 0 3px 0 var(--color-accent-deep);
 }
 .brand-logo {
+  display: block;
   width: 44px;
   height: 44px;
   margin-right: var(--space-sm);
-  border-radius: 12px;
-  object-fit: contain;
+  background: var(--grain), var(--fibre), var(--color-accent);
+  mask: url('/nav_logo.png') center / contain no-repeat;
   flex-shrink: 0;
 }
 .brand-period {

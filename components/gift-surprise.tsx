@@ -3,32 +3,14 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { createScope, createTimeline } from 'animejs';
 import { HeroSurpriseArt } from './hero-surprise-art';
-import Link from 'next/link';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 
 gsap.registerPlugin(useGSAP);
-export type SurpriseGift = {
-  href: string;
-  linkLabel: string;
-};
-const confetti = [
-  [-155, -145, -40],
-  [140, -155, 65],
-  [-100, -240, 130],
-  [90, -245, -90],
-  [-190, -45, 170],
-  [185, -65, -145],
-  [-35, -270, 80],
-  [45, -285, -50],
-  [-145, -220, 35],
-  [155, -215, -70],
-];
-
-export function GiftSurprise({ gift }: { gift: SurpriseGift }) {
+export function GiftSurprise() {
   const scope = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null),
-    giftLink = useRef<HTMLAnchorElement>(null),
+    resetButton = useRef<HTMLButtonElement>(null),
     animation = useRef<gsap.core.Timeline | null>(null),
     ribbon = useRef<ReturnType<typeof createTimeline> | null>(null),
     paperMotion = useRef<ReturnType<typeof createScope> | null>(null),
@@ -107,7 +89,7 @@ export function GiftSurprise({ gift }: { gift: SurpriseGift }) {
     const finish = () => {
       setOpened(true);
       setBusy(false);
-      requestAnimationFrame(() => giftLink.current?.focus({ preventScroll: true }));
+      requestAnimationFrame(() => resetButton.current?.focus({ preventScroll: true }));
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       gsap.set('.parcel-lid', { opacity: 0 });
@@ -126,15 +108,15 @@ export function GiftSurprise({ gift }: { gift: SurpriseGift }) {
           rotation: -4,
           rotationX: 0,
           rotationY: 0,
-          scaleX: 1.06,
-          scaleY: 0.94,
+          scaleX: 1.025,
+          scaleY: 0.98,
           y: 0,
           duration: 0.18,
           ease: 'power2.in',
         },
         0,
       )
-      .to('.parcel-object', { scaleX: 1, scaleY: 1, duration: 0.48, ease: 'back.out(2)' }, 0.18)
+      .to('.parcel-object', { scaleX: 1, scaleY: 1, duration: 0.48, ease: 'power3.out' }, 0.18)
       .to(
         '.parcel-lid',
         { y: -185, x: 48, rotation: -19, opacity: 0, duration: 0.7, ease: 'power3.inOut' },
@@ -148,25 +130,10 @@ export function GiftSurprise({ gift }: { gift: SurpriseGift }) {
       .to('.parcel-shadow', { opacity: 0, duration: 0.45 }, 0.95)
       .fromTo(
         '.gift-surprise__reveal',
-        { xPercent: -50, y: 85, rotation: 4, opacity: 0 },
+        { xPercent: -50, y: 55, rotation: 0, opacity: 0 },
         { xPercent: -50, y: 0, rotation: 0, opacity: 1, duration: 0.8, ease: 'power3.out' },
         0.95,
       )
-      .fromTo(
-        '.gift-confetti span',
-        { opacity: 0, x: 0, y: 0, rotation: 0 },
-        {
-          opacity: 1,
-          x: (i) => confetti[i][0],
-          y: (i) => confetti[i][1],
-          rotation: (i) => confetti[i][2],
-          duration: 0.7,
-          stagger: 0.015,
-          ease: 'power2.out',
-        },
-        0.9,
-      )
-      .to('.gift-confetti span', { opacity: 0, y: '+=65', duration: 0.4, ease: 'power1.in' }, 1.55)
       .to({}, { duration: 0.1 }, 2.35);
     paperMotion.current?.revert();
     paperMotion.current = createScope({ root: scope }).add(() => {
@@ -201,7 +168,6 @@ export function GiftSurprise({ gift }: { gift: SurpriseGift }) {
           '.gift-surprise__reveal',
           '.parcel-bow',
           '.parcel-shadow',
-          '.gift-confetti span',
           '.present-prompt',
         ],
         { clearProps: 'transform,opacity' },
@@ -218,19 +184,11 @@ export function GiftSurprise({ gift }: { gift: SurpriseGift }) {
     setBusy(true);
     setClosing(true);
     paperMotion.current?.add(() => {
-      createTimeline({ defaults: { duration: 420, ease: 'in(3)' } })
-        .add(
-          '.surprise-treasure',
-          {
-            x: (_: unknown, i = 0) => [120, -105, -110, 85][i],
-            y: (_: unknown, i = 0) => [100, 140, -15, -40][i],
-            scale: 0.1,
-            opacity: 0,
-          },
-          0,
-        )
-        .add('.surprise-love', { scale: 0.1, y: 65, opacity: 0 }, 80)
-        .add('.surprise-orbit, .surprise-twinkle', { scale: 0.5, opacity: 0 }, 0);
+      createTimeline({ defaults: { duration: 420, ease: 'in(3)' } }).add(
+        '.surprise-still-life',
+        { y: 55, scale: 0.9, opacity: 0 },
+        0,
+      );
     });
     ribbon.current?.reverse();
     animation.current = gsap
@@ -292,11 +250,6 @@ export function GiftSurprise({ gift }: { gift: SurpriseGift }) {
           A good surprise is waiting.<span>Tap to unwrap</span>
         </span>
       </button>
-      <div className="gift-confetti" aria-hidden="true">
-        {confetti.map((_: unknown, i = 0) => (
-          <span key={i} />
-        ))}
-      </div>
       <div
         id={id}
         className="gift-surprise__reveal"
@@ -305,33 +258,29 @@ export function GiftSurprise({ gift }: { gift: SurpriseGift }) {
         inert={!opened || closing}
       >
         <HeroSurpriseArt active={opened || busy} />
-        <h2>A little unexpected joy.</h2>
-        <p className="surprise-caption">An illustrated surprise, made for Parizz.</p>
-        <Link ref={giftLink} className="text-link" href={gift.href}>
-          {gift.linkLabel}
-        </Link>
+        <h2>A find worth giving.</h2>
+        {opened && (
+          <button
+            ref={resetButton}
+            type="button"
+            className="text-button gift-surprise__reset"
+            disabled={busy}
+            onClick={() => contextSafe(reset)()}
+          >
+            {closing ? 'Wrapping…' : 'Wrap it again'}
+          </button>
+        )}
       </div>
-      {opened && (
-        <button
-          type="button"
-          className="text-button gift-surprise__reset"
-          disabled={busy}
-          onClick={() => contextSafe(reset)()}
-        >
-          {closing ? 'Wrapping…' : 'Wrap it again'}
-        </button>
-      )}
       <p className="visually-hidden" role="status">
         {opened
-          ? 'Your surprise is open: a joyful paper-cut collection of gifts. Explore a gift or wrap it again.'
+          ? 'Your surprise is open: a bouquet, curated hamper and teddy bear. Wrap it again whenever you like.'
           : ''}
       </p>
       <noscript>
         <style>{'.present-trigger{display:none!important}'}</style>
         <div className="gift-surprise__no-script">
           <HeroSurpriseArt active={false} />
-          <p>A little unexpected joy.</p>
-          <Link href={gift.href}>{gift.linkLabel}</Link>
+          <p>A find worth giving.</p>
         </div>
       </noscript>
     </div>

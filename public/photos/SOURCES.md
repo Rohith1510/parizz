@@ -2,7 +2,7 @@
 
 These are locally optimized copies for editorial inspiration and the explicitly labeled `/preview` route. They do not identify live products, shops, or community contributors. No editorial fixture enters public database discovery or analytics.
 
-All four images are free Unsplash photographs covered by https://unsplash.com/license (verified 2026-11-24). Attribution is not required by that license; source credits are available at `/credits`.
+All four images are free Unsplash photographs covered by https://unsplash.com/license (verified 2026-11-24). Attribution is not required by that license; source records are retained below.
 
 | Local file | Original source |
 | --- | --- |

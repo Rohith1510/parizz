@@ -47,7 +47,7 @@ async function PreviewPage({
           community posts. <Link href="/">Browse real discoveries</Link>
         </p>
       </div>
-      {!filtered && <DiscoveryHero gift={previewGifts[0]} />}
+      {!filtered && <DiscoveryHero />}
       <div className="container discovery-content" id="gift-discovery">
         <SearchForm filters={filters} base="/preview" />
         <Budgets filters={filters} base="/preview" />

@@ -630,6 +630,25 @@
     font-size: clamp(2.6rem, 5.4vw, 4.3rem);
   }
 }
+@media (min-width: 961px) {
+  .present-prompt {
+    bottom: 32px;
+    gap: var(--space-sm);
+    color: var(--color-ink);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .present-prompt svg {
+    width: 48px;
+    height: 42px;
+  }
+  .present-prompt path {
+    stroke-width: 2;
+  }
+  .hum-plot--middle .hum-plant:nth-child(5) {
+    left: 62%;
+  }
+}
 @media (max-width: 960px) {
   .hum-hero {
     padding-top: var(--space-xl);

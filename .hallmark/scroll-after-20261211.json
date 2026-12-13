@@ -1,0 +1,74 @@
+{
+  "base": "http://localhost:3100",
+  "methodology": "Production, warmed content; native CDP wheel gestures; rAF observation without JS-driven scrolling. Trace durations sum work across threads and are not wall time.",
+  "results": [
+    {
+      "width": 390,
+      "variant": "normal",
+      "distance": 1416,
+      "frames": 208,
+      "p95ms": 17.1,
+      "over33ms": 1,
+      "taskMs": 382,
+      "scriptMs": 50,
+      "styleMs": 29,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 13,
+          "ms": 6.623
+        }
+      }
+    },
+    {
+      "width": 390,
+      "variant": "normal-repeat",
+      "distance": 1416,
+      "frames": 194,
+      "p95ms": 16.9,
+      "over33ms": 0,
+      "taskMs": 333,
+      "scriptMs": 45,
+      "styleMs": 18,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 11,
+          "ms": 5.279999999999999
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "variant": "normal",
+      "distance": 1748,
+      "frames": 239,
+      "p95ms": 17.1,
+      "over33ms": 1,
+      "taskMs": 469,
+      "scriptMs": 65,
+      "styleMs": 17,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 9,
+          "ms": 4.341
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "variant": "normal-repeat",
+      "distance": 1748,
+      "frames": 248,
+      "p95ms": 17,
+      "over33ms": 0,
+      "taskMs": 436,
+      "scriptMs": 55,
+      "styleMs": 22,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 12,
+          "ms": 7.0169999999999995
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "base": "http://localhost:3100",
+  "methodology": "Production, warmed content; native CDP wheel gestures; rAF observation without JS-driven scrolling. Trace durations sum work across threads and are not wall time.",
+  "results": [
+    {
+      "width": 390,
+      "variant": "normal",
+      "distance": 1416,
+      "frames": 215,
+      "p95ms": 17.1,
+      "over33ms": 1,
+      "taskMs": 940,
+      "scriptMs": 51,
+      "styleMs": 408,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 137,
+          "ms": 326.92499999999984
+        }
+      }
+    },
+    {
+      "width": 390,
+      "variant": "no-texture",
+      "distance": 1416,
+      "frames": 207,
+      "p95ms": 17,
+      "over33ms": 1,
+      "taskMs": 974,
+      "scriptMs": 47,
+      "styleMs": 417,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 130,
+          "ms": 333.7269999999999
+        }
+      }
+    },
+    {
+      "width": 390,
+      "variant": "pause-initial-motion",
+      "distance": 1416,
+      "frames": 209,
+      "p95ms": 17,
+      "over33ms": 1,
+      "taskMs": 743,
+      "scriptMs": 41,
+      "styleMs": 265,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 76,
+          "ms": 178.27899999999997
+        }
+      }
+    },
+    {
+      "width": 390,
+      "variant": "normal-repeat",
+      "distance": 1416,
+      "frames": 215,
+      "p95ms": 16.8,
+      "over33ms": 0,
+      "taskMs": 847,
+      "scriptMs": 39,
+      "styleMs": 359,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 161,
+          "ms": 282.4400000000001
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "variant": "normal",
+      "distance": 1748,
+      "frames": 248,
+      "p95ms": 16.9,
+      "over33ms": 2,
+      "taskMs": 772,
+      "scriptMs": 52,
+      "styleMs": 197,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 141,
+          "ms": 161.5030000000001
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "variant": "no-texture",
+      "distance": 1748,
+      "frames": 252,
+      "p95ms": 17,
+      "over33ms": 1,
+      "taskMs": 943,
+      "scriptMs": 59,
+      "styleMs": 240,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 142,
+          "ms": 199.61500000000007
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "variant": "pause-initial-motion",
+      "distance": 1748,
+      "frames": 254,
+      "p95ms": 17,
+      "over33ms": 1,
+      "taskMs": 741,
+      "scriptMs": 51,
+      "styleMs": 158,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 86,
+          "ms": 108.728
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "variant": "normal-repeat",
+      "distance": 1748,
+      "frames": 252,
+      "p95ms": 17,
+      "over33ms": 1,
+      "taskMs": 961,
+      "scriptMs": 51,
+      "styleMs": 276,
+      "work": {
+        "UpdateLayoutTree": {
+          "count": 183,
+          "ms": 237.65599999999992
+        }
+      }
+    }
+  ],
+  "isolationNote": "The pause-initial-motion diagnostic pauses existing animations once; later intersection callbacks may resume newly visible scenery. The before/after comparison uses only the two normal passes, not these diagnostics."
+}

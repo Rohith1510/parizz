@@ -212,11 +212,12 @@ export function SignInForm({
         </>
       ) : (
         <button
-          className="text-button"
+          className="back-link"
           type="button"
           disabled={pending}
           onClick={() => changeMode('login')}
         >
+          <Icon name="back" size={17} />
           Back to sign in
         </button>
       )}

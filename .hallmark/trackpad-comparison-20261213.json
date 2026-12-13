@@ -1,0 +1,44 @@
+{
+  "method": "Same cold-context pixel-wheel path, pointer over gift, no concurrent build or tests. Synthetic wheel-event delivery is not hardware-trackpad presentation latency; interrupted samples excluded.",
+  "comparison": [
+    {
+      "width": 1440,
+      "height": 900,
+      "dpr": 2,
+      "beforeTransitions": 128,
+      "afterTransitions": [
+        4
+      ],
+      "beforeP95FrameMs": 33.4,
+      "afterP95FrameMs": [
+        16.9
+      ],
+      "beforeP95WheelDeliveryMs": 92.7,
+      "afterP95WheelDeliveryMs": [
+        36
+      ],
+      "validAfterSamples": 1
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "beforeTransitions": 112,
+      "afterTransitions": [
+        4,
+        4
+      ],
+      "beforeP95FrameMs": 33.4,
+      "afterP95FrameMs": [
+        16.8,
+        16.8
+      ],
+      "beforeP95WheelDeliveryMs": 77.2,
+      "afterP95WheelDeliveryMs": [
+        34.2,
+        34.2
+      ],
+      "validAfterSamples": 2
+    }
+  ]
+}

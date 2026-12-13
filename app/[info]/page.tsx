@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Icon } from '@/components/icon';
 import { PageBoundary } from '@/components/page-boundary';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -30,7 +31,8 @@ async function InfoPage({ params }: { params: Promise<{ info: string }> }) {
   if (!titles[info]) notFound();
   return (
     <article className="container page prose-page">
-      <Link href="/" className="text-link">
+      <Link href="/" className="back-link">
+        <Icon name="back" size={17} />
         Back to Parizz
       </Link>
       <h1>{titles[info]}</h1>

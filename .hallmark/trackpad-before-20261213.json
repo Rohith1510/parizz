@@ -1,0 +1,70 @@
+{
+  "method": "Cold browser contexts, native pixel-wheel bursts with the pointer initially over the gift; synthetic input is not a hardware-trackpad latency measurement.",
+  "results": [
+    {
+      "width": 1440,
+      "height": 900,
+      "dpr": 2,
+      "variant": "normal",
+      "distance": 1748,
+      "maxScroll": 1748,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 166.6999999999989,
+      "framesOver33ms": 11,
+      "p95WheelDeliveryMs": 92.7,
+      "motionTransitions": 128,
+      "taskMs": 1660,
+      "styleMs": 282,
+      "interrupted": false
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "dpr": 2,
+      "variant": "no-texture",
+      "distance": 1748,
+      "maxScroll": 1748,
+      "p95FrameMs": 17.2,
+      "maxFrameMs": 150.20000000000005,
+      "framesOver33ms": 6,
+      "p95WheelDeliveryMs": 51.7,
+      "motionTransitions": 127,
+      "taskMs": 1676,
+      "styleMs": 249,
+      "interrupted": false
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "variant": "normal",
+      "distance": 1700,
+      "maxScroll": 1700,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 116.39999999999964,
+      "framesOver33ms": 12,
+      "p95WheelDeliveryMs": 77.2,
+      "motionTransitions": 112,
+      "taskMs": 1828,
+      "styleMs": 272,
+      "interrupted": false
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "variant": "no-texture",
+      "distance": 1700,
+      "maxScroll": 1700,
+      "p95FrameMs": 33.7,
+      "maxFrameMs": 100,
+      "framesOver33ms": 18,
+      "p95WheelDeliveryMs": 88.7,
+      "motionTransitions": 112,
+      "taskMs": 2118,
+      "styleMs": 288,
+      "interrupted": false
+    }
+  ],
+  "exclusion": "A frame gap above one second marks an interrupted sample; do not use it for input-latency or frame comparisons. Raw values are retained."
+}

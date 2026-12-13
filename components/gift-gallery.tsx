@@ -39,7 +39,7 @@ export function GiftGallery({
             src={photoUrl(photos[current])}
             alt={current ? `${title} — photo ${current + 1}` : title}
             fill
-            sizes="(max-width: 768px) 100vw, 50vw"
+            sizes="(max-width: 480px) calc(100vw - 40px), (max-width: 768px) 420px, (max-width: 1180px) 36vw, 420px"
             loading={current === 0 ? 'eager' : undefined}
             fetchPriority={current === 0 ? 'high' : undefined}
           />

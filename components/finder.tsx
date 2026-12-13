@@ -60,7 +60,7 @@ export function Finder() {
       </fieldset>
       <div className="finder-bottom">
         {step > 0 ? (
-          <button className="text-button" onClick={() => move(step - 1)}>
+          <button className="back-link" onClick={() => move(step - 1)}>
             <Icon name="back" size={17} />
             Back
           </button>

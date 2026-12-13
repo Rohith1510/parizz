@@ -1,0 +1,27 @@
+{
+  "method": "Two production passes per viewport, warmed images/fonts and native wheel gestures over unchanged scroll distances. Local headless Chrome measurements, not a device-wide latency guarantee.",
+  "comparison": [
+    {
+      "width": 390,
+      "beforeTaskMs": 893.5,
+      "afterTaskMs": 357.5,
+      "taskReductionPercent": 60,
+      "beforeStyleMs": 383.5,
+      "afterStyleMs": 23.5,
+      "styleReductionPercent": 94,
+      "beforeP95ms": 16.950000000000003,
+      "afterP95ms": 17
+    },
+    {
+      "width": 1440,
+      "beforeTaskMs": 866.5,
+      "afterTaskMs": 452.5,
+      "taskReductionPercent": 48,
+      "beforeStyleMs": 236.5,
+      "afterStyleMs": 19.5,
+      "styleReductionPercent": 92,
+      "beforeP95ms": 16.95,
+      "afterP95ms": 17.05
+    }
+  ]
+}

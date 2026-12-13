@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { waapi, createScope, stagger } from 'animejs';
+import { observeScrollActivity } from '@/lib/scroll-activity';
 
 type Flower = {
   x: number;
@@ -86,18 +87,20 @@ export function HumScenery({ footer = false }: { footer?: boolean }) {
     const element = root.current;
     if (!element) return;
     let visible = false;
+    let scrolling = false;
     const scope = createScope({
       root,
       mediaQueries: { reduced: '(prefers-reduced-motion: reduce)' },
     }).add((self) => {
       const reduced = !self || self.matches.reduced;
       const motions: ReturnType<typeof waapi.animate>[] = [];
+      let playing = false;
       if (!reduced) {
         const breeze = { alternate: true, loop: true, ease: 'inOutSine', autoplay: false };
         // Whole transform strings use native compositor animation, with no per-frame JS writes.
         if (!footer)
           motions.push(
-            waapi.animate('.hum-plant', {
+            waapi.animate('.hum-plot--middle .hum-plant, .hum-plot--front .hum-plant', {
               ...breeze,
               transform: ['rotate(-6deg)', 'rotate(6deg)'],
               duration: (_: unknown, i = 0) => 2800 + (i % 4) * 220,
@@ -118,10 +121,24 @@ export function HumScenery({ footer = false }: { footer?: boolean }) {
         );
       }
       syncMotion.current = () => {
-        const running = !reduced && visible && !document.hidden;
-        motions.forEach((motion) => (running ? motion.resume() : motion.pause()));
-        element.dataset.motion = reduced ? 'reduced' : running ? 'running' : 'offscreen';
+        const running = !reduced && visible && !document.hidden && !scrolling;
+        if (playing !== running) {
+          playing = running;
+          motions.forEach((motion) => (running ? motion.resume() : motion.pause()));
+        }
+        const state = reduced
+          ? 'reduced'
+          : !visible || document.hidden
+            ? 'offscreen'
+            : scrolling
+              ? 'scrolling'
+              : 'running';
+        if (element.dataset.motion !== state) element.dataset.motion = state;
       };
+      syncMotion.current();
+    });
+    const stopObservingScroll = observeScrollActivity((active) => {
+      scrolling = active;
       syncMotion.current();
     });
     const observer = new IntersectionObserver(([entry]) => {
@@ -133,6 +150,7 @@ export function HumScenery({ footer = false }: { footer?: boolean }) {
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       observer.disconnect();
+      stopObservingScroll();
       document.removeEventListener('visibilitychange', onVisibility);
       syncMotion.current = () => {};
       scope.revert();

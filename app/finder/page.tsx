@@ -7,6 +7,7 @@ import { discover } from '@/lib/gifts/queries';
 import { FilterBar } from '@/components/filters';
 import { Budgets, EmptyState, Pagination } from '@/components/discovery';
 import { GiftCard } from '@/components/gift-card';
+import { Icon } from '@/components/icon';
 export const metadata: Metadata = { title: 'Find their gift' };
 export default function Page(props: Parameters<typeof FinderPage>[0]) {
   return (
@@ -29,7 +30,8 @@ async function FinderPage({
     return (
       <div className="container page finder-page">
         <div className="page-intro">
-          <Link className="text-link" href="/discover">
+          <Link className="back-link" href="/discover">
+            <Icon name="back" size={17} />
             Back to discovery
           </Link>
           <h1>A good gift starts with them.</h1>

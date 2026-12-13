@@ -13,7 +13,7 @@ export function GiftDetailToolbar({
 }) {
   return (
     <div className="detail-toolbar">
-      <Link className="text-link back-link" href={preview ? '/preview' : '/discover'}>
+      <Link className="back-link" href={preview ? '/preview' : '/discover'}>
         <Icon name="back" size={17} />
         Back to {preview ? 'preview' : 'discoveries'}
       </Link>

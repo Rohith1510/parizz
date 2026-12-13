@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { createScope, createTimeline } from 'animejs';
 import { HeroSurpriseArt } from './hero-surprise-art';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
+import { observeScrollActivity } from '@/lib/scroll-activity';
 
 gsap.registerPlugin(useGSAP);
 export function GiftSurprise() {
@@ -14,14 +15,16 @@ export function GiftSurprise() {
     animation = useRef<gsap.core.Timeline | null>(null),
     ribbon = useRef<ReturnType<typeof createTimeline> | null>(null),
     paperMotion = useRef<ReturnType<typeof createScope> | null>(null),
-    tilt = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc; z: gsap.QuickToFunc } | null>(null);
+    tilt = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc; z: gsap.QuickToFunc } | null>(null),
+    scrolling = useRef(false),
+    transitioning = useRef(false);
   const [opened, setOpened] = useState(false),
     [busy, setBusy] = useState(false),
     [closing, setClosing] = useState(false);
   useEffect(() => () => paperMotion.current?.revert(), []);
   const id = useId();
   const { contextSafe } = useGSAP({ scope });
-  const stopTilt = () => {
+  const stopTilt = useCallback(() => {
     if (tilt.current) {
       tilt.current.x.tween.kill();
       tilt.current.y.tween.kill();
@@ -29,11 +32,29 @@ export function GiftSurprise() {
       tilt.current = null;
     }
     gsap.killTweensOf('.parcel-object, .parcel-bow, .parcel-shadow');
-  };
+  }, []);
+  useEffect(
+    () =>
+      observeScrollActivity(
+        contextSafe((active: boolean) => {
+          scrolling.current = active;
+          if (!active || busy || opened || transitioning.current) return;
+          if (!tilt.current && !gsap.isTweening('.parcel-object, .parcel-bow, .parcel-shadow'))
+            return;
+          stopTilt();
+          gsap.set('.parcel-object', { rotationX: 0, rotationY: 0, rotation: -4, y: 0 });
+          gsap.set('.parcel-shadow', { scaleX: 1, opacity: 1 });
+          gsap.set('.parcel-bow', { rotation: 0 });
+        }),
+      ),
+    [busy, opened, contextSafe, stopTilt],
+  );
   const canTilt = (event: PointerEvent<HTMLButtonElement>) =>
     event.pointerType === 'mouse' &&
     !busy &&
     !opened &&
+    !scrolling.current &&
+    !transitioning.current &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const enter = (event: PointerEvent<HTMLButtonElement>) => {
     if (!canTilt(event)) return;
@@ -67,9 +88,10 @@ export function GiftSurprise() {
     tilt.current.z(-4 + x * 3);
   };
   const leave = () => {
-    if (busy || opened) return;
+    if (busy || opened || transitioning.current) return;
     stopTilt();
-    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.5;
+    const duration =
+      scrolling.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.5;
     gsap.to('.parcel-object', {
       rotationX: 0,
       rotationY: 0,
@@ -82,11 +104,13 @@ export function GiftSurprise() {
     gsap.to('.parcel-bow', { rotation: 0, duration, ease: 'power3.out' });
   };
   const open = () => {
-    if (busy || opened) return;
+    if (busy || opened || transitioning.current) return;
+    transitioning.current = true;
     stopTilt();
     gsap.set('.parcel-bow', { rotation: 0 });
     setBusy(true);
     const finish = () => {
+      transitioning.current = false;
       setOpened(true);
       setBusy(false);
       requestAnimationFrame(() => resetButton.current?.focus({ preventScroll: true }));
@@ -154,9 +178,11 @@ export function GiftSurprise() {
     });
   };
   const reset = () => {
-    if (busy) return;
+    if (busy || transitioning.current) return;
+    transitioning.current = true;
     animation.current?.kill();
     const finish = () => {
+      transitioning.current = false;
       paperMotion.current?.revert();
       paperMotion.current = null;
       ribbon.current = null;

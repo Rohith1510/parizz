@@ -3,6 +3,8 @@ import { build } from 'esbuild';
 import { chromium, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
+const baseURL = process.env.PARIZZ_TEST_URL || 'http://localhost:3000';
+
 async function main() {
   const output = await build({
     stdin: {
@@ -26,7 +28,7 @@ async function main() {
     outfile: 'check.js',
     define: {
       'process.env.NODE_ENV': '"production"',
-      'process.env.NEXT_PUBLIC_SUPABASE_URL': '"http://localhost:3000"',
+      'process.env.NEXT_PUBLIC_SUPABASE_URL': JSON.stringify(baseURL),
     },
     loader: { '.css': 'empty' },
     logLevel: 'silent',
@@ -54,7 +56,7 @@ async function main() {
   });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
-    await page.goto('http://localhost:3000/preview/share');
+    await page.goto(baseURL + '/preview/share');
     const head = await page.locator('head').innerHTML();
     await page.route('**/__media_component_check', (route) =>
       route.fulfill({
@@ -67,15 +69,24 @@ async function main() {
     const videoGate = new Promise((resolve) => (releaseVideo = resolve));
     const checkGate = new Promise((resolve) => (releaseCheck = resolve));
     let succeed = false;
+    const preparedTypes = [],
+      transferredTypes = [];
     await page.route('**/api/photos', async (route) => {
       await photoGate;
       await route.fulfill({ json: { path: '/photos/cup.webp' } });
     });
     await page.route('**/api/videos', async (route) => {
-      if (route.request().postDataJSON().action === 'prepare')
+      const payload = route.request().postDataJSON();
+      if (payload.action === 'prepare') {
+        preparedTypes.push(payload.type);
         return route.fulfill({
-          json: { path: 'harness.mp4', signedUrl: 'http://localhost:3000/__signed_upload' },
+          json: {
+            path: 'harness.mp4',
+            signedUrl: baseURL + '/__signed_upload',
+            contentType: payload.type === 'video/mp4' ? 'video/mp4' : 'application/octet-stream',
+          },
         });
+      }
       await checkGate;
       return route.fulfill(
         succeed
@@ -84,6 +95,7 @@ async function main() {
       );
     });
     await page.route('**/__signed_upload', async (route) => {
+      transferredTypes.push(route.request().headers()['content-type']);
       await videoGate;
       await route.fulfill({ status: 200, body: '' });
     });
@@ -93,7 +105,7 @@ async function main() {
         body: await readFile('tests/fixtures/flower.mp4'),
       }),
     );
-    await page.goto('http://localhost:3000/__media_component_check');
+    await page.goto(baseURL + '/__media_component_check');
     await page.addScriptTag({ content: output.outputFiles[0].text });
     await page.addStyleTag({ content: await readFile('components/gift-media.css', 'utf8') });
     const media = page.getByLabel('Photos and video', { exact: true });
@@ -119,19 +131,26 @@ async function main() {
     releasePhoto();
     await expect(status).toContainText('Uploading video');
     releaseVideo();
-    await expect(status).toContainText('Checking video');
+    await expect(status).toContainText('Checking and preparing video');
     releaseCheck();
     await expect(page.getByRole('alert')).toContainText('Video check unavailable');
     await expect(page.locator('.media-upload-overlay')).toHaveCount(0);
     await expect(page.getByText('1 of 5 photos · 0 of 1 video', { exact: true })).toBeVisible();
     await expect(page.getByLabel('Story to retain')).toHaveValue('A story worth keeping');
     succeed = true;
-    await media.setInputFiles('tests/fixtures/flower.mp4');
+    // Classification/request contract only; genuine MOV conversion is tested in video-processing.test.ts.
+    await media.setInputFiles({
+      name: 'phone.MOV',
+      mimeType: 'video/quicktime',
+      buffer: await readFile('tests/fixtures/flower.mp4'),
+    });
     await expect(page.getByRole('button', { name: 'Remove video', exact: true })).toBeVisible();
     await expect(page.locator('.media-upload-overlay')).toHaveCount(0);
     await expect(
       page.getByRole('button', { name: 'Add photos or video', exact: true }),
     ).toBeEnabled();
+    expect(preparedTypes).toEqual(['video/mp4', 'video/quicktime']);
+    expect(transferredTypes).toEqual(['video/mp4', 'application/octet-stream']);
     console.log(
       'Upload component: photo/video/checking spinner, reduced motion, failure retention and retry passed (mocked transfers).',
     );

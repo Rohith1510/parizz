@@ -106,6 +106,21 @@ test('Parizz migrations, RLS, storage, publication invariants in PostgreSQL', as
           'utf8',
         ),
       );
+      await db.exec(
+        await readFile(
+          new URL('../supabase/migrations/202612130001_video_input_formats.sql', import.meta.url),
+          'utf8',
+        ),
+      );
+      const buckets = await db.query<{ id: string; public: boolean; allowed_mime_types: string[] }>(
+        "select id,public,allowed_mime_types from storage.buckets where id in ('gift-video-uploads','gift-videos') order by id",
+      );
+      const staging = buckets.rows.find((bucket) => bucket.id === 'gift-video-uploads')!;
+      const published = buckets.rows.find((bucket) => bucket.id === 'gift-videos')!;
+      assert.equal(staging.public, false);
+      assert.deepEqual(staging.allowed_mime_types, ['video/mp4', 'application/octet-stream']);
+      assert.equal(published.public, true);
+      assert.deepEqual(published.allowed_mime_types, ['video/mp4']);
       assert.equal(
         (
           await db.query<{ additional_photo_paths: string[] }>(

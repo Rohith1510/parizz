@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useId, useRef, useState } from 'react';
 import { photoUrl, videoUrl } from '@/lib/photos';
-import { MAX_PHOTOS, MAX_VIDEO_BYTES } from '@/lib/media';
+import { MAX_PHOTOS, MAX_VIDEO_BYTES, MEDIA_ACCEPT, isVideoFile } from '@/lib/media';
 import { Icon } from './icon';
 import ClipLoader from 'react-spinners/ClipLoader';
 import { RequiredMark } from './required-mark';
@@ -44,6 +44,7 @@ export function GiftMediaEditor({
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(false);
+  const [videoPreviewError, setVideoPreviewError] = useState(false);
   const attachmentListId = useId();
   const attachmentCount = photos.length + (video ? 1 : 0);
   const busy = disabled || Boolean(status);
@@ -55,9 +56,9 @@ export function GiftMediaEditor({
     const images = files.filter((file) =>
       ['image/jpeg', 'image/png', 'image/webp'].includes(file.type),
     );
-    const clips = files.filter((file) => file.type === 'video/mp4');
+    const clips = files.filter((file) => !images.includes(file) && isVideoFile(file));
     if (images.length + clips.length !== files.length) {
-      setError('Choose JPEG, PNG or WebP photos, or an MP4 video.');
+      setError('Choose JPEG, PNG or WebP photos, or a video.');
       return;
     }
     if (images.length + photos.length > MAX_PHOTOS) {
@@ -75,12 +76,15 @@ export function GiftMediaEditor({
       return;
     }
     if (clips.some((file) => !file.size || file.size > MAX_VIDEO_BYTES)) {
-      setError('Choose an MP4 video under 20 MB, up to 30 seconds.');
+      setError('Choose a video under 20 MB, up to 30 seconds.');
       return;
     }
     if (preview) {
       if (images.length) onPhotos([...photos, ...images.map(localUrl)]);
-      if (clips.length) onVideo(localUrl(clips[0]));
+      if (clips.length) {
+        setVideoPreviewError(false);
+        onVideo(localUrl(clips[0]));
+      }
       setPreviewNotice('Preview only: files stay in your browser.');
       return;
     }
@@ -122,7 +126,11 @@ export function GiftMediaEditor({
     const prepare = await fetch('/api/videos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'prepare', bytes: file.size, type: file.type }),
+      body: JSON.stringify({
+        action: 'prepare',
+        bytes: file.size,
+        type: file.type.toLowerCase().startsWith('video/') ? file.type : 'application/octet-stream',
+      }),
       signal: AbortSignal.timeout(60000),
     });
     const upload = await prepare.json();
@@ -131,7 +139,7 @@ export function GiftMediaEditor({
     const response = await fetch(upload.signedUrl, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'video/mp4',
+        'Content-Type': upload.contentType,
         'x-upsert': 'false',
         'cache-control': 'max-age=31536000',
       },
@@ -139,15 +147,16 @@ export function GiftMediaEditor({
       signal: AbortSignal.timeout(120000),
     });
     if (!response.ok) throw new Error('Video upload interrupted. Choose it again to retry.');
-    setStatus('Checking video…');
+    setStatus('Checking and preparing video…');
     const checked = await fetch('/api/videos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'complete', path: upload.path }),
-      signal: AbortSignal.timeout(60000),
+      signal: AbortSignal.timeout(180000),
     });
     const result = await checked.json();
     if (!checked.ok) throw new Error(result.error || 'The video could not be checked.');
+    setVideoPreviewError(false);
     onVideo(result.path);
   }
 
@@ -181,7 +190,7 @@ export function GiftMediaEditor({
           aria-label="Photos and video"
           aria-required="true"
           multiple
-          accept="image/jpeg,image/png,image/webp,video/mp4"
+          accept={MEDIA_ACCEPT}
           disabled={busy || full}
           aria-describedby="media-limits media-help media-error"
           onChange={(event) => {
@@ -241,6 +250,7 @@ export function GiftMediaEditor({
                   playsInline
                   preload="metadata"
                   aria-label="Your uploaded video"
+                  onError={() => setVideoPreviewError(true)}
                 />
                 <button
                   type="button"
@@ -254,6 +264,11 @@ export function GiftMediaEditor({
                 </button>
               </div>
               <span className="media-type-label">Video</span>
+              {videoPreviewError && (
+                <p className="field-hint">
+                  Preview isn’t available in this browser. Your video is still attached.
+                </p>
+              )}
             </li>
           )}
         </ol>
@@ -286,7 +301,7 @@ export function GiftMediaEditor({
       <details className="media-guidelines">
         <summary>File guidelines</summary>
         <p id="media-limits" className="field-hint">
-          JPEG, PNG or WebP up to 8 MB. MP4 (H.264) up to 30 seconds / 20 MB.
+          JPEG, PNG or WebP up to 8 MB. Video up to 30 seconds / 20 MB. We handle the format.
         </p>
         <p id="media-help" className="field-hint">
           Include one photo. Only share media you can publish publicly. We resize photos for you.

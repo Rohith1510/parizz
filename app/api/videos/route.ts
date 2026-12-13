@@ -4,14 +4,17 @@ import { currentUser } from '@/lib/supabase/server';
 import { adminClient } from '@/lib/supabase/admin';
 import { sameOrigin, limit, readJson, apiError, AppError } from '@/lib/http';
 import { MAX_VIDEO_BYTES, VIDEO_BUCKET, VIDEO_STAGING_BUCKET, videoPathPattern } from '@/lib/media';
-import { validateVideo } from '@/lib/video-validation';
+import { prepareVideo, VideoProcessingError } from '@/lib/video-processing';
 
-export const maxDuration = 60;
+export const maxDuration = 180;
 const input = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('prepare'),
     bytes: z.number().int().positive().max(MAX_VIDEO_BYTES),
-    type: z.literal('video/mp4'),
+    type: z
+      .string()
+      .max(128)
+      .regex(/^(video\/[a-z0-9.+-]+|application\/octet-stream)$/i),
   }),
   z.object({ action: z.literal('complete'), path: z.string().regex(videoPathPattern) }),
 ]);
@@ -24,9 +27,21 @@ export async function POST(request: Request) {
     const db = adminClient();
     if (!db) throw new AppError('Video uploads are not configured yet.', 503);
     const parsed = input.safeParse(await readJson(request));
-    if (!parsed.success) throw new AppError('Choose an MP4 video under 20 MB.');
+    if (!parsed.success) throw new AppError('Choose a video under 20 MB.');
     if (parsed.data.action === 'prepare') {
       await limit('video-upload:' + user.id, 6, 3600);
+      const contentType =
+        parsed.data.type.toLowerCase() === 'video/mp4' ? 'video/mp4' : 'application/octet-stream';
+      const { data: bucket, error: bucketError } = await db.storage.getBucket(VIDEO_STAGING_BUCKET);
+      if (
+        bucketError ||
+        !bucket ||
+        (bucket.allowed_mime_types && !bucket.allowed_mime_types.includes(contentType))
+      )
+        throw new AppError(
+          'This video format is waiting for an upload update. Please try again later.',
+          503,
+        );
       const path = user.id + '/' + randomUUID() + '.mp4';
       const { error: leaseError } = await db
         .from('photo_uploads')
@@ -40,7 +55,7 @@ export async function POST(request: Request) {
         .from(VIDEO_STAGING_BUCKET)
         .createSignedUploadUrl(path, { upsert: false });
       if (error) throw new AppError('Could not prepare the video upload. Please retry.', 503);
-      return Response.json({ path, signedUrl: data.signedUrl });
+      return Response.json({ path, signedUrl: data.signedUrl, contentType });
     }
     await limit('video-check:' + user.id, 18, 3600);
     const path = parsed.data.path;
@@ -61,14 +76,21 @@ export async function POST(request: Request) {
     if (downloadError || !blob)
       throw new AppError('Your video upload is incomplete. Choose it again to retry.');
     if (blob.size > MAX_VIDEO_BYTES) throw new AppError('Choose a video under 20 MB.');
+    let video;
     try {
-      validateVideo(new Uint8Array(await blob.arrayBuffer()));
+      video = await prepareVideo(new Uint8Array(await blob.arrayBuffer()), () =>
+        limit('video-convert:' + user.id, 6, 3600),
+      );
     } catch (error) {
+      if (error instanceof AppError) throw error;
+      if (error instanceof VideoProcessingError) throw new AppError(error.message, error.status);
       throw new AppError(error instanceof Error ? error.message : 'This video could not be read.');
     }
-    const { error: copyError } = await db.storage
-      .from(VIDEO_STAGING_BUCKET)
-      .copy(path, path, { destinationBucket: VIDEO_BUCKET });
+    const { error: copyError } = await db.storage.from(VIDEO_BUCKET).upload(path, video.bytes, {
+      contentType: 'video/mp4',
+      cacheControl: '31536000',
+      upsert: false,
+    });
     if (copyError) {
       const { data: existing, error } = await db.storage
         .from(VIDEO_BUCKET)

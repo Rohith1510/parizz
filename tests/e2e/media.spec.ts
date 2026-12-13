@@ -1,4 +1,27 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+test('the shared picker accepts phone and desktop video names without losing form input', async ({
+  page,
+}) => {
+  await page.goto('/preview/share');
+  await page.getByLabel('What did you find?').fill('A title worth keeping');
+  const media = page.getByLabel('Photos and video', { exact: true });
+  // This checks picker classification only; real container/codec conversion is covered server-side.
+  const buffer = await readFile('tests/fixtures/flower.mp4');
+  for (const [name, mimeType] of [
+    ['phone.MOV', 'video/quicktime'],
+    ['desktop.webm', 'video/webm'],
+    ['clip.mkv', ''],
+  ]) {
+    await media.setInputFiles({ name, mimeType, buffer });
+    await expect(page.getByRole('button', { name: 'Remove video', exact: true })).toBeVisible();
+    await expect(page.getByLabel('Your uploaded video')).toBeVisible();
+    await expect(page.getByLabel('What did you find?')).toHaveValue('A title worth keeping');
+    await expect(page.locator('#media-error')).toBeEmpty();
+    await page.getByRole('button', { name: 'Remove video', exact: true }).click();
+  }
+});
 
 for (const width of [320, 390, 768, 1440]) {
   test(`multiple photos, cover selection and short-video attachments at ${width}px`, async ({
@@ -14,7 +37,7 @@ for (const width of [320, 390, 768, 1440]) {
     const media = page.getByLabel('Photos and video', { exact: true });
     await expect(page.locator('input[type=file]')).toHaveCount(1);
     await expect(media).toHaveAttribute('multiple', '');
-    await expect(media).toHaveAttribute('accept', /image\/jpeg.*video\/mp4/);
+    await expect(media).toHaveAttribute('accept', /image\/jpeg.*video\/\*/);
     const chooserPromise = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Add photos or video', exact: true }).click();
     const chooser = await chooserPromise;
@@ -94,7 +117,7 @@ test('media errors preserve the form, reject excess photos and disallow unauthen
     mimeType: 'text/plain',
     buffer: Buffer.from('wrong'),
   });
-  await expect(page.getByRole('alert').filter({ hasText: 'MP4 video' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'or a video' })).toBeVisible();
   await expect(page.getByLabel('What did you find?')).toHaveValue('A title to keep');
   const result = await request.post('/api/videos', {
     headers: { Origin: baseURL! },

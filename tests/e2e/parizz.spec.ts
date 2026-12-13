@@ -102,7 +102,7 @@ test('invalid upload is rejected and form input remains available', async ({ pag
     mimeType: 'image/svg+xml',
     buffer: Buffer.from('<svg/>'),
   });
-  await expect(page.getByText('Choose JPEG, PNG or WebP photos, or an MP4 video.')).toBeVisible();
+  await expect(page.getByText('Choose JPEG, PNG or WebP photos, or a video.')).toBeVisible();
   await expect(page.getByLabel('What did you find?')).toHaveValue('My original title');
 });
 test('preview is isolated, share link copies a stable UUID route', async ({ page, context }) => {

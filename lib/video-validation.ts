@@ -2,11 +2,24 @@ import 'server-only';
 import { createFile, type MP4BoxBuffer } from 'mp4box';
 import { MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS } from './media';
 
+export class VideoDurationError extends Error {
+  constructor() {
+    super('Keep the video to 30 seconds or less.');
+  }
+}
+
 export function validateVideo(bytes: Uint8Array) {
   if (!bytes.byteLength || bytes.byteLength > MAX_VIDEO_BYTES)
     throw new Error('Choose a video under 20 MB.');
   if (bytes.length < 16 || new TextDecoder().decode(bytes.subarray(4, 8)) !== 'ftyp')
     throw new Error('Choose an MP4 video exported with H.264 encoding.');
+  const brand = new TextDecoder().decode(bytes.subarray(8, 12));
+  if (
+    !['isom', 'iso2', 'iso4', 'iso5', 'iso6', 'mp41', 'mp42', 'avc1', 'M4V ', 'MSNV'].includes(
+      brand,
+    )
+  )
+    throw new Error('This container needs conversion to MP4.');
   try {
     const file = createFile(false);
     let invalid = false;
@@ -52,8 +65,7 @@ export function validateVideo(bytes: Uint8Array) {
       throw new Error('codec');
     return { seconds, width: video.video!.width, height: video.video!.height };
   } catch (error) {
-    if (error instanceof Error && error.message === 'duration')
-      throw new Error('Keep the video to 30 seconds or less.');
+    if (error instanceof Error && error.message === 'duration') throw new VideoDurationError();
     throw new Error('Use a standard H.264 MP4 with optional AAC audio, up to 30 seconds.');
   }
 }

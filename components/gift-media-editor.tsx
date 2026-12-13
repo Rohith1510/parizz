@@ -7,6 +7,7 @@ import { MAX_PHOTOS, MAX_VIDEO_BYTES, MEDIA_ACCEPT, isVideoFile } from '@/lib/me
 import { Icon } from './icon';
 import ClipLoader from 'react-spinners/ClipLoader';
 import { RequiredMark } from './required-mark';
+import { MediaPreview } from './media-preview';
 import './gift-media.css';
 
 export function GiftMediaEditor({
@@ -45,6 +46,7 @@ export function GiftMediaEditor({
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(false);
   const [videoPreviewError, setVideoPreviewError] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const attachmentListId = useId();
   const attachmentCount = photos.length + (video ? 1 : 0);
   const busy = disabled || Boolean(status);
@@ -170,12 +172,20 @@ export function GiftMediaEditor({
       <p className="field-hint">The first photo is your cover.</p>
       <div className={'upload-area ' + (photos.length ? 'has-photo' : '')}>
         {photos.length ? (
-          <Image
-            src={photoUrl(photos[0])}
-            alt="Your cover photograph"
-            fill
-            sizes="(max-width: 768px) 100vw, 35vw"
-          />
+          <button
+            type="button"
+            className="media-preview-trigger media-cover-preview"
+            aria-label="Preview cover photo"
+            disabled={busy}
+            onClick={() => setPreviewIndex(0)}
+          >
+            <Image
+              src={photoUrl(photos[0])}
+              alt="Your cover photograph"
+              fill
+              sizes="(max-width: 768px) 100vw, 35vw"
+            />
+          </button>
         ) : (
           <>
             <Icon name="plus" size={30} />
@@ -190,6 +200,8 @@ export function GiftMediaEditor({
           aria-label="Photos and video"
           aria-required="true"
           multiple
+          className={photos.length ? 'media-file-input-hidden' : undefined}
+          tabIndex={photos.length ? -1 : undefined}
           accept={MEDIA_ACCEPT}
           disabled={busy || full}
           aria-describedby="media-limits media-help media-error"
@@ -213,7 +225,15 @@ export function GiftMediaEditor({
           {(expanded ? photos : photos.slice(0, 3)).map((path, index) => (
             <li key={path}>
               <div className="media-thumb">
-                <Image src={photoUrl(path)} alt={`Photo ${index + 1}`} fill sizes="120px" />
+                <button
+                  type="button"
+                  className="media-preview-trigger"
+                  aria-label={`Preview photo ${index + 1}`}
+                  disabled={busy}
+                  onClick={() => setPreviewIndex(index)}
+                >
+                  <Image src={photoUrl(path)} alt={`Photo ${index + 1}`} fill sizes="120px" />
+                </button>
                 <button
                   type="button"
                   className="media-remove"
@@ -244,14 +264,25 @@ export function GiftMediaEditor({
           {video && (expanded || photos.length < 3) && (
             <li>
               <div className="media-thumb">
-                <video
-                  src={videoUrl(video)}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  aria-label="Your uploaded video"
-                  onError={() => setVideoPreviewError(true)}
-                />
+                <button
+                  type="button"
+                  className="media-preview-trigger media-video-preview"
+                  aria-label="Preview your video"
+                  disabled={busy}
+                  onClick={() => setPreviewIndex(photos.length)}
+                >
+                  <video
+                    src={videoUrl(video)}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    aria-label="Your uploaded video"
+                    onError={() => setVideoPreviewError(true)}
+                  />
+                  <span className="media-play-badge">
+                    <Icon name="play" size={22} />
+                  </span>
+                </button>
                 <button
                   type="button"
                   className="media-remove"
@@ -324,6 +355,14 @@ export function GiftMediaEditor({
       <p id="media-error" role="alert" className="field-error">
         {error}
       </p>
+      {previewIndex !== null && (
+        <MediaPreview
+          photos={photos}
+          video={video}
+          initialIndex={previewIndex}
+          onClose={() => setPreviewIndex(null)}
+        />
+      )}
     </section>
   );
 }

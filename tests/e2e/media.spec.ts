@@ -78,8 +78,54 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(thumbnails.getByRole('button', { name: 'Cover', exact: true })).toBeFocused();
     await expect(page.getByRole('button', { name: 'Remove video', exact: true })).toBeVisible();
     await expect(page.getByText('Preview gallery', { exact: true })).toHaveCount(0);
-    await expect(thumbnails.getByLabel('Your uploaded video')).toHaveAttribute('controls', '');
+    await expect(thumbnails.getByLabel('Your uploaded video')).not.toHaveAttribute('controls');
     await expect(thumbnails.getByLabel('Your uploaded video')).toHaveAttribute('playsinline', '');
+    const coverPreview = page.getByRole('button', { name: 'Preview cover photo', exact: true });
+    const fieldBefore = await page.getByLabel('What did you find?').boundingBox();
+    await coverPreview.click();
+    const viewer = page.getByRole('dialog', { name: 'Your media' });
+    await expect(viewer).toBeVisible();
+    await expect(viewer.getByRole('button', { name: 'Close media preview' })).toBeFocused();
+    await expect(viewer.getByAltText('Your photo 1')).toBeVisible();
+    await viewer.getByRole('button', { name: 'Next attachment' }).click();
+    await expect(viewer.getByAltText('Your photo 2')).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    const player = viewer.getByLabel('Your video preview');
+    await expect(player).toBeVisible();
+    await expect(player).not.toHaveAttribute('controls');
+    await viewer.getByRole('button', { name: 'Play video', exact: true }).click();
+    await expect(viewer.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+    await viewer.getByRole('button', { name: 'Pause', exact: true }).click();
+    await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
+    await viewer.getByRole('slider', { name: 'Video position' }).fill('2');
+    await expect
+      .poll(() => player.evaluate((video: HTMLVideoElement) => video.currentTime))
+      .toBeCloseTo(2, 0);
+    await viewer.getByRole('button', { name: 'Mute video' }).click();
+    await expect(viewer.getByRole('button', { name: 'Unmute video' })).toBeVisible();
+    const bounds = (await viewer.boundingBox())!;
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(900);
+    await page.screenshot({ path: `.hallmark/screens/media-viewer-video-${width}.png` });
+    await viewer.getByRole('button', { name: 'Play', exact: true }).click();
+    const detachedPlayer = await player.elementHandle();
+    await page.keyboard.press('Escape');
+    await expect(viewer).toHaveCount(0);
+    expect(await detachedPlayer!.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
+    await expect(coverPreview).toBeFocused();
+    await expect(page.getByLabel('What did you find?')).toHaveValue('A thoughtful find');
+    const fieldAfter = await page.getByLabel('What did you find?').boundingBox();
+    expect(fieldAfter!.height).toBeCloseTo(fieldBefore!.height, 0);
+    await page.getByRole('button', { name: 'Preview photo 2', exact: true }).click();
+    await expect(viewer.getByAltText('Your photo 2')).toBeVisible();
+    await page.screenshot({ path: `.hallmark/screens/media-viewer-photo-${width}.png` });
+    await viewer.getByRole('button', { name: 'Close media preview' }).click();
+    await expect(page.getByRole('button', { name: 'Preview photo 2', exact: true })).toBeFocused();
+    await page.getByRole('button', { name: 'Preview your video', exact: true }).click();
+    await expect(viewer.getByLabel('Your video preview')).toBeVisible();
+    await page.mouse.click(2, 2);
+    await expect(viewer).toHaveCount(0);
     await page.screenshot({ path: `.hallmark/screens/media-unified-${width}.png`, fullPage: true });
     await page.getByRole('button', { name: 'Remove photo 2', exact: true }).click();
     await expect(page.getByText('1 of 5 photos · 1 of 1 video', { exact: true })).toBeVisible();
@@ -124,6 +170,33 @@ test('media errors preserve the form, reject excess photos and disallow unauthen
     data: { action: 'prepare', bytes: 100, type: 'video/mp4' },
   });
   expect(result.status()).toBe(401);
+});
+
+test('an unreadable local preview retains the attachment and fits a short mobile screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 568 });
+  await page.goto('/preview/share');
+  await page.getByLabel('What did you find?').fill('Keep my story');
+  await page.getByLabel('Photos and video', { exact: true }).setInputFiles({
+    name: 'unreadable.mov',
+    mimeType: 'video/quicktime',
+    buffer: Buffer.from('invalid preview bytes'),
+  });
+  const trigger = page.getByRole('button', { name: 'Preview your video', exact: true });
+  await trigger.click();
+  const viewer = page.getByRole('dialog', { name: 'Your media' });
+  await expect(viewer.getByRole('alert')).toHaveText(
+    'This video cannot play here. Your attachment is still saved.',
+  );
+  await expect(viewer.getByRole('button', { name: 'Play', exact: true })).toBeDisabled();
+  const bounds = (await viewer.boundingBox())!;
+  expect(bounds.y).toBeGreaterThanOrEqual(0);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(568);
+  await viewer.getByRole('button', { name: 'Close media preview' }).click();
+  await expect(trigger).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Remove video', exact: true })).toBeVisible();
+  await expect(page.getByLabel('What did you find?')).toHaveValue('Keep my story');
 });
 
 test('required labels use stars and optional fields have no Optional label or star', async ({

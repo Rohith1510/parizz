@@ -1,0 +1,211 @@
+.media-preview-trigger {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: zoom-in;
+}
+.upload-area > .media-file-input-hidden {
+  display: none;
+}
+.media-preview-trigger:focus-visible {
+  outline-offset: -4px;
+}
+.media-preview-trigger:disabled {
+  cursor: wait;
+}
+.media-play-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-accent-deep);
+  border-radius: 50%;
+  color: var(--color-ink);
+  background: var(--grain), var(--color-accent);
+  box-shadow: 0 3px 0 var(--color-accent-deep);
+}
+.media-video-preview .media-play-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.media-preview-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(840px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-edge);
+  border-radius: 20px;
+  background: var(--grain), var(--color-paper);
+  color: var(--color-ink);
+  box-shadow:
+    0 6px 0 var(--color-edge),
+    0 24px 64px var(--color-shadow);
+  overscroll-behavior: contain;
+}
+.media-preview-dialog::backdrop {
+  background: rgb(16 29 24 / 0.78);
+}
+.media-preview-sheet {
+  padding: 16px;
+}
+.media-preview-header,
+.media-preview-footer,
+.media-preview-navigation,
+.media-preview-video-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.media-preview-header,
+.media-preview-footer {
+  justify-content: space-between;
+}
+.media-preview-header {
+  margin-bottom: 12px;
+}
+.media-preview-header h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.media-viewer-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-rule);
+  border-radius: 50%;
+  background: var(--grain), var(--color-card);
+  color: var(--color-ink);
+  box-shadow: 0 2px 0 var(--color-edge);
+  cursor: pointer;
+}
+.media-viewer-button:hover:not(:disabled) {
+  background: var(--grain), var(--color-accent);
+}
+.media-viewer-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.media-preview-stage {
+  position: relative;
+  height: min(58dvh, 560px);
+  min-height: 160px;
+  border: 1px solid var(--color-rule);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--grain), var(--color-paper-3);
+}
+.media-preview-stage > img,
+.media-preview-video-stage video {
+  object-fit: contain;
+}
+.media-preview-footer {
+  margin-top: 12px;
+}
+.media-preview-footer p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.media-preview-counter {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.media-preview-next svg {
+  transform: rotate(180deg);
+}
+.media-preview-player {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.media-preview-video-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--color-ink);
+}
+.media-preview-video-stage video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.media-preview-video-toggle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.media-preview-video-toggle:focus-visible {
+  outline-offset: -5px;
+}
+.media-preview-buffering,
+.media-preview-playback-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  margin: 0;
+  color: var(--color-card);
+  text-align: center;
+  pointer-events: none;
+}
+.media-preview-video-controls {
+  flex: 0 0 auto;
+  padding: 8px;
+  gap: 8px;
+}
+.media-preview-video-controls input[type='range'] {
+  flex: 1;
+  min-width: 28px;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  accent-color: var(--color-ink);
+  cursor: pointer;
+}
+.media-preview-time {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-height: 480px) {
+  .media-preview-stage {
+    height: 45dvh;
+    min-height: 100px;
+  }
+  .media-preview-sheet {
+    padding: 8px;
+  }
+  .media-preview-header {
+    margin-bottom: 6px;
+  }
+  .media-preview-footer {
+    margin-top: 6px;
+  }
+}

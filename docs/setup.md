@@ -69,6 +69,8 @@ Only a trusted database operator or service-role process can manage this table. 
 
 ## Photos and scheduled maintenance
 
+Apply `supabase/migrations/202612140001_gift_categories_optional_links.sql` before deploying the updated share form. It allows gifts without a source link and accepts the broader categories alongside existing tags. Existing posts and links stay readable, and former tag filters match their new categories. Use a public shop, maker, social profile or Maps link when available, and enter the name of the maker or place for an offline find.
+
 ### Multiple photos and short video
 
 Apply `supabase/migrations/202612030001_gift_media.sql` after the earlier migrations, using `supabase db push` or the Supabase SQL editor. It adds ordered extra photos and an optional video to gifts, creates the two video buckets and extends upload/deletion leases. Existing covers and posts are preserved. Browsing and single-photo publishing/editing continue to work before this migration; attaching additional photos or video requires it. The repository's API keys cannot apply SQL migrations, so this migration has not been applied to the hosted project by the agent.

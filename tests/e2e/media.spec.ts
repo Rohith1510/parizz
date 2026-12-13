@@ -204,22 +204,30 @@ test('required labels use stars and optional fields have no Optional label or st
 }) => {
   await page.goto('/preview/share');
   await expect(page.getByText('Optional', { exact: true })).toHaveCount(0);
-  for (const id of ['title', 'source_url', 'source_name', 'description']) {
+  for (const id of ['title', 'source_name', 'description']) {
     await expect(page.locator(`label[for="${id}"] .required-mark`)).toHaveText('*');
     await expect(page.locator(`#${id}`)).toHaveAttribute('required', '');
   }
+  await expect(page.locator('#price_recorded_at')).toHaveCount(0);
+  await page.getByLabel('Price in rupees', { exact: true }).fill('450');
   await expect(page.locator('label[for="price_recorded_at"] .required-mark')).toHaveText('*');
-  await expect(page.locator('input[name="price_recorded_at"]')).toHaveValue(/\d{4}-\d{2}-\d{2}/);
   await expect(page.locator('label[for="media"] .required-mark')).toHaveText('*');
   await expect(page.locator('.interests-field legend .required-mark')).toHaveText('*');
-  for (const id of ['price', 'recipient', 'occasion']) {
+  await expect(page.locator('input[name="interests"]')).toHaveCount(9);
+  for (const id of ['price', 'source_url', 'recipient', 'occasion']) {
     await expect(page.locator(`label[for="${id}"] .required-mark`)).toHaveCount(0);
     await expect(page.locator(`#${id}`)).not.toHaveAttribute('required');
   }
   await expect(page.getByLabel('Price in rupees', { exact: true })).toBeVisible();
   await page.getByRole('radio', { name: 'I gifted this', exact: true }).check();
   await expect(page.locator('label[for="reaction"] .required-mark')).toHaveCount(0);
-  await page.getByRole('checkbox', { name: 'I have an affiliate', exact: false }).check();
+  const disclosure = page.getByRole('combobox', { name: 'Commercial disclosure' });
+  await disclosure.click();
+  await page.getByRole('option', { name: 'Affiliate commission', exact: true }).click();
+  await expect(disclosure).toHaveText('Affiliate commission');
+  await expect(page.locator('#commercial_disclosure')).toHaveCount(0);
+  await disclosure.click();
+  await page.getByRole('option', { name: 'Other or multiple relationships' }).click();
   await expect(page.locator('label[for="commercial_disclosure"] .required-mark')).toHaveText('*');
 });
 

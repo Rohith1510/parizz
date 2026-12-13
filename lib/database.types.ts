@@ -11,7 +11,7 @@ export type Gift = {
   price_context: 'paid' | 'seen' | 'maker';
   price_recorded_at: string;
   source_name: string;
-  source_url: string;
+  source_url: string | null;
   photo_path: string;
   additional_photo_paths: string[];
   video_path: string | null;

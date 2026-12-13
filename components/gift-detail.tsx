@@ -2,11 +2,14 @@ import Link from 'next/link';
 import type { GiftWithAuthor } from '@/lib/database.types';
 import { GiftGallery } from './gift-gallery';
 import { formatPrice, dateLabel, label, contributionLabels, filterUrl } from '@/lib/domain';
+import { giftCategories } from '@/lib/gift-categories';
+import { isGoogleMapsLink } from '@/lib/shop-links';
 import { GiftStory } from './gift-story';
 import { SaveButton, ShareButton, ReportForm } from './gift-controls';
 import { Icon } from './icon';
 import { GiftDetailToolbar } from './gift-detail-toolbar';
 export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owner?: boolean }) {
+  const maps = isGoogleMapsLink(gift.source_url);
   return (
     <div className="container page detail-page">
       <GiftDetailToolbar id={gift.id} owner={owner} preview={gift.preview} />
@@ -55,17 +58,16 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
               <dt>Price</dt>
               <dd>
                 {formatPrice(gift)}
-                <small>
-                  {gift.price_context === 'maker' ? 'Updated' : 'Recorded'}{' '}
-                  {dateLabel(gift.price_recorded_at)}
-                  {gift.price_paise !== null
-                    ? ' — check delivery and today’s price with the seller.'
-                    : ''}
-                </small>
+                {gift.price_paise !== null && (
+                  <small>
+                    {gift.price_context === 'maker' ? 'Updated' : 'Recorded'}{' '}
+                    {dateLabel(gift.price_recorded_at)}
+                  </small>
+                )}
               </dd>
             </div>
             <div>
-              <dt>{gift.contribution_type === 'made' ? 'Maker’s shop' : 'Found at'}</dt>
+              <dt>{gift.contribution_type === 'made' ? 'Maker' : 'Found at'}</dt>
               <dd>{gift.source_name}</dd>
             </div>
             {gift.recipient && (
@@ -82,12 +84,8 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
             )}
           </dl>
           <div className="interest-tags">
-            {gift.interests.map((interest) => (
-              <Link
-                href={filterUrl({ interest: interest as 'art' })}
-                className="tag"
-                key={interest}
-              >
+            {giftCategories(gift.interests).map((interest) => (
+              <Link href={filterUrl({ interest })} className="tag" key={interest}>
                 {label(interest)}
               </Link>
             ))}
@@ -104,27 +102,31 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
                 Explore real discoveries
               </Link>
             ) : (
-              <a
-                href={'/go/' + gift.id}
-                target="_blank"
-                rel={'noopener noreferrer' + (gift.commercial_disclosure ? ' sponsored' : '')}
-                className="btn primary"
-              >
-                {gift.contribution_type === 'made'
-                  ? 'Visit the maker'
-                  : 'Visit ' + gift.source_name}
-                <Icon name="external" size={17} />
-              </a>
+              gift.source_url && (
+                <a
+                  href={'/go/' + gift.id}
+                  target="_blank"
+                  rel={'noopener noreferrer' + (gift.commercial_disclosure ? ' sponsored' : '')}
+                  className="btn primary"
+                >
+                  {maps
+                    ? 'Open in Google Maps'
+                    : gift.contribution_type === 'made'
+                      ? 'Visit the maker'
+                      : 'Visit ' + gift.source_name}
+                  <Icon name="external" size={17} />
+                </a>
+              )
             )}
             {!gift.preview && <SaveButton giftId={gift.id} saved={gift.saved || false} />}
             <ShareButton />
           </div>
-          {!gift.preview && (
-            <p className="seller-note">
-              You’ll buy directly from the seller. Parizz doesn’t take payments.
-            </p>
+          {!gift.preview && gift.source_url && !maps && (
+            <p className="seller-note">Check availability and current prices with the seller.</p>
           )}
-          {!gift.preview && <ReportForm giftId={gift.id} />}
+          {!gift.preview && (
+            <ReportForm giftId={gift.id} hasSourceLink={Boolean(gift.source_url)} />
+          )}
         </div>
       </div>
     </div>

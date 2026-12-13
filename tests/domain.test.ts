@@ -2,13 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   giftInput,
-  sourceFor,
   sellerUrl,
   safeNext,
   parseFilters,
   filterUrl,
   formatPrice,
 } from '../lib/domain';
+import { detectShopLink, isGoogleMapsLink } from '../lib/shop-links';
 import { encodeCursor, decodeCursor } from '../lib/domain';
 import { sign, unsign, rateIdentityFrom } from '../lib/rate-limit-identity';
 const id = '00000000-0000-4000-8000-000000000001';
@@ -62,7 +62,7 @@ test('money uses exact integer paise, missing price stays unknown, context follo
   assert.equal(parsed.price_paise, 49950);
   assert.equal(parsed.price_context, 'seen');
   assert.equal(parsed.reaction, null);
-  assert.equal(parsed.source_name, 'Amazon');
+  assert.equal(parsed.source_name, 'Independent source');
   assert.equal(giftInput.parse({ ...valid, price: '' }).price_paise, null);
   assert.equal(giftInput.safeParse({ ...valid, price: '-5' }).success, false);
   assert.equal(giftInput.safeParse({ ...valid, price: '1e8' }).success, false);
@@ -70,17 +70,38 @@ test('money uses exact integer paise, missing price stays unknown, context follo
   assert.equal(formatPrice({ price_paise: null, price_context: 'seen' }), 'Price not shared');
 });
 test('domain matching accepts real marketplace short links, not lookalikes', () => {
-  assert.equal(sourceFor('https://fkrt.it/a', 'Other'), 'Flipkart');
-  assert.equal(sourceFor('https://www.meesho.com/a', 'Other'), 'Meesho');
-  assert.equal(sourceFor('https://amazon.in.evil.example/a', 'Other'), 'Other');
+  assert.equal(detectShopLink('https://fkrt.it/a')?.name, 'Flipkart');
+  assert.equal(detectShopLink('https://www.meesho.com/a')?.name, 'Meesho');
+  assert.equal(detectShopLink('https://amazon.in.evil.example/a'), null);
   for (const url of [
     'javascript:alert(1)',
     'ftp://example.com',
     'https://user:password@example.com',
     'http://127.0.0.1/a',
-  ])
+  ]) {
     assert.equal(sellerUrl.safeParse(url).success, false);
+    assert.equal(detectShopLink(url), null);
+  }
   assert.equal(sellerUrl.safeParse('https://www.instagram.com/a-shop/').success, true);
+});
+test('shop links suggest readable product titles and Instagram handles without guessing', () => {
+  assert.equal(
+    detectShopLink('https://www.amazon.in/Ceramic-Coffee-Mug/dp/B012345678/ref=abc')?.title,
+    'Ceramic Coffee Mug',
+  );
+  assert.equal(
+    detectShopLink('https://meesho.com/ceramic-mug/p/f63zfb?price=1')?.title,
+    'Ceramic mug',
+  );
+  assert.equal(detectShopLink('https://www.ebay.com/itm/123456789012')?.title, '');
+  assert.equal(detectShopLink('https://amzn.in/d/abc')?.title, '');
+  assert.equal(detectShopLink('https://flipkart.com/%ZZ/p/itm123')?.title, '');
+  assert.equal(
+    detectShopLink('https://www.instagram.com/little.clay.studio/?igsh=test')?.profile,
+    '@little.clay.studio',
+  );
+  assert.equal(detectShopLink('https://www.instagram.com/explore/')?.profile, '');
+  assert.equal(detectShopLink('https://www.instagram.com/reel/ABC123/')?.profile, '');
 });
 test('filters use controlled taxonomy and survive shareable URL round trips', () => {
   const filters = parseFilters({
@@ -92,12 +113,31 @@ test('filters use controlled taxonomy and survive shareable URL round trips', ()
     q: 'handmade mug',
   });
   const url = filterUrl(filters);
+  assert.equal(filters.interest, 'food-drink');
   assert.deepEqual(
     parseFilters(Object.fromEntries(new URL('https://parizz.test' + url).searchParams)),
     filters,
   );
   assert.equal(parseFilters({ interest: 'UNTRUSTED', page: '-10' }).interest, '');
   assert.equal(parseFilters({ page: '-10' }).page, 1);
+});
+test('sharing accepts an optional public link and a controlled gift category', () => {
+  const gift = { ...valid, interests: ['other'] };
+  assert.equal(giftInput.parse({ ...gift, source_url: ' ' }).source_url, null);
+  assert.equal(
+    giftInput.safeParse({ ...gift, source_url: 'https://littleclay.example/about' }).success,
+    true,
+  );
+  for (const url of [
+    'https://maps.app.goo.gl/example',
+    'https://www.google.com/maps/place/Little+Clay',
+  ]) {
+    assert.equal(isGoogleMapsLink(url), true);
+    assert.equal(giftInput.parse({ ...gift, source_url: url }).source_url, url);
+  }
+  assert.equal(isGoogleMapsLink('https://maps.app.goo.gl.example/maps'), false);
+  assert.equal(giftInput.safeParse({ ...gift, interests: ['unknown'] }).success, false);
+  assert.equal(giftInput.safeParse({ ...gift, commercial_disclosure: 'a' }).success, false);
 });
 test('discovery cursors preserve timestamp precision and reject filter injection', () => {
   const cursor = encodeCursor({

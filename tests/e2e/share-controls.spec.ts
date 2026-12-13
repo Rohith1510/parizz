@@ -61,6 +61,7 @@ for (const width of [320, 390, 768, 1440]) {
     await page.keyboard.press('Escape');
     await expect(occasion).toBeFocused();
 
+    await page.getByLabel('Price in rupees', { exact: true }).fill('450');
     const date = page.locator('input[name="price_recorded_at"]');
     const today = await date.inputValue();
     const previous = new Date(today + 'T12:00:00Z');
@@ -129,6 +130,7 @@ test('calendar month/year controls and keyboard selection retain the chosen date
 }) => {
   await page.setViewportSize({ width: 390, height: 568 });
   await page.goto('/preview/share');
+  await page.getByLabel('Price in rupees', { exact: true }).fill('450');
   const trigger = page.getByRole('button', { name: /Price seen on/ });
   const date = page.locator('input[name="price_recorded_at"]');
   const calendar = page.getByRole('dialog', { name: 'Choose a date', exact: true });

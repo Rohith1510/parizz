@@ -21,7 +21,7 @@ for (const width of [320, 390, 768, 1440]) {
       await page.getByRole('button', { name: 'Make it personal', exact: true }).click();
     for (const [title, choice] of [
       ['Who’s it for?', 'Friend'],
-      ['Their interests', 'Tech'],
+      ['Their interests', 'Tech & games'],
       ['The occasion', 'Birthday'],
     ]) {
       const trigger = page.getByRole('combobox', { name: title, exact: true });
@@ -36,17 +36,17 @@ for (const width of [320, 390, 768, 1440]) {
     }
     await page.getByRole('button', { name: 'Apply', exact: true }).click();
     await expect(page).toHaveURL(/recipient=friend/, { timeout: 15000 });
-    await expect(page).toHaveURL(/interest=tech/);
+    await expect(page).toHaveURL(/interest=tech-games/);
     await expect(page).toHaveURL(/occasion=birthday/);
     await expect(page).toHaveURL(/budget=1000/);
     await page.getByRole('link', { name: 'Remove interest filter' }).click();
-    await expect(page).not.toHaveURL(/interest=tech/);
+    await expect(page).not.toHaveURL(/interest=tech-games/);
     await page.goBack();
-    await expect(page).toHaveURL(/interest=tech/);
+    await expect(page).toHaveURL(/interest=tech-games/);
     const interests = page.getByRole('combobox', { name: 'Their interests', exact: true });
     if (!(await interests.isVisible()))
       await page.getByRole('button', { name: 'Make it personal', exact: true }).click();
-    await expect(interests).toHaveText('Tech');
+    await expect(interests).toHaveText('Tech & games');
     await interests.focus();
     await page.keyboard.press('Space');
     await page.keyboard.press('Escape');
@@ -54,7 +54,7 @@ for (const width of [320, 390, 768, 1440]) {
     await interests.click();
     await page.getByRole('option', { name: 'Their interests', exact: true }).click();
     await page.getByRole('button', { name: 'Apply', exact: true }).click();
-    await expect(page).not.toHaveURL(/interest=tech/);
+    await expect(page).not.toHaveURL(/interest=tech-games/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -76,7 +76,8 @@ for (const width of [320, 390, 768, 1440]) {
     const trigger = page.getByRole('combobox', { name: 'What needs a look?', exact: true });
     await trigger.click();
     await expectMenuFits(page.getByRole('listbox'), width, 844);
-    await expect(page.getByRole('option')).toHaveCount(4);
+    const hasSourceLink = await page.locator('.detail-actions a[href^="/go/"]').count();
+    await expect(page.getByRole('option')).toHaveCount(hasSourceLink ? 4 : 3);
     await page.screenshot({ path: `.hallmark/screens/report-menu-${width}.png` });
     await page.getByRole('option', { name: 'Undisclosed promotion', exact: true }).click();
     await expect(trigger).toHaveText('Undisclosed promotion');

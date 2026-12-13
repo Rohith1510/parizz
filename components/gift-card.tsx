@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { GiftWithAuthor } from '@/lib/database.types';
 import { formatPrice, contributionLabels, label } from '@/lib/domain';
+import { giftCategories } from '@/lib/gift-categories';
 import { photoUrl } from '@/lib/photos';
 import { SaveButton } from './gift-controls';
 export function GiftCard({
@@ -60,7 +61,7 @@ export function GiftCard({
         )}
         {relevance && (
           <p className="relevance">
-            Tagged {gift.interests.slice(0, 2).map(label).join(', ')}
+            Tagged {giftCategories(gift.interests).slice(0, 2).map(label).join(', ')}
             {gift.recipient ? `; for a ${gift.recipient}` : ''}.
           </p>
         )}

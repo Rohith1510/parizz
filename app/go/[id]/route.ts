@@ -5,12 +5,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) return new Response('Gift not found', { status: 404 });
   const gift = await getGift(id);
-  if (!gift || !sellerUrl.safeParse(gift.source_url).success)
-    return new Response('This seller link is unavailable.', { status: 404 });
+  const url = sellerUrl.safeParse(gift?.source_url);
+  if (!url.success) return new Response('This source link is unavailable.', { status: 404 });
   return new Response(null, {
     status: 302,
     headers: {
-      Location: gift.source_url,
+      Location: url.data,
       'Cache-Control': 'private, no-store',
       'Referrer-Policy': 'no-referrer',
     },

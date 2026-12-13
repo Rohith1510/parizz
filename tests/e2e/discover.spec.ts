@@ -29,7 +29,7 @@ for (const width of [390, 768, 1440]) {
     );
     await page.goto('/?interest=coffee&budget=1000');
     await expect(page).toHaveURL(/\/discover\?.*budget=1000/, { timeout: 15000 });
-    await expect(page).toHaveURL(/interest=coffee/);
+    await expect(page).toHaveURL(/interest=food-drink/);
     await page.getByRole('searchbox', { name: 'Search gifts' }).fill('ceramic');
     await page.getByRole('button', { name: 'Find gifts', exact: true }).click();
     await expect(page).toHaveURL(/\/discover\?.*q=ceramic/, { timeout: 15000 });

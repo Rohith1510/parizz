@@ -92,8 +92,8 @@ export function ShareButton() {
     </div>
   );
 }
-export function ReportForm({ giftId }: { giftId: string }) {
-  const [reason, setReason] = useState('unavailable'),
+export function ReportForm({ giftId, hasSourceLink }: { giftId: string; hasSourceLink: boolean }) {
+  const [reason, setReason] = useState(hasSourceLink ? 'unavailable' : 'inappropriate'),
     [message, setMessage] = useState(''),
     [pending, start] = useTransition();
   const router = useRouter();
@@ -122,7 +122,7 @@ export function ReportForm({ giftId }: { giftId: string }) {
           disabled={pending}
           allowClear={false}
           options={[
-            { value: 'unavailable', label: 'Seller link unavailable' },
+            ...(hasSourceLink ? [{ value: 'unavailable', label: 'Source link unavailable' }] : []),
             { value: 'inappropriate', label: 'Inappropriate content' },
             { value: 'undisclosed-promotion', label: 'Undisclosed promotion' },
             { value: 'other', label: 'Something else' },

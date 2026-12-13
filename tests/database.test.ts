@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
+import { tagsForCategory } from '../lib/gift-categories';
 const alice = 'a0000000-0000-4000-8000-000000000001',
   bob = 'b0000000-0000-4000-8000-000000000001';
 const photo = alice + '/c0000000-0000-4000-8000-000000000001.webp';
@@ -146,6 +147,45 @@ test('Parizz migrations, RLS, storage, publication invariants in PostgreSQL', as
           ).rows[0].relation,
           null,
         );
+      }
+    },
+  );
+  await t.test(
+    'broader categories match earlier tags and linkless gifts can be saved',
+    async () => {
+      await db.exec(
+        await readFile(
+          new URL(
+            '../supabase/migrations/202612140001_gift_categories_optional_links.sql',
+            import.meta.url,
+          ),
+          'utf8',
+        ),
+      );
+      const match = () =>
+        as('anon', '', () =>
+          db.query<{ id: string }>(
+            'select id from public.gifts where id=$1 and interests && $2::text[]',
+            [gift, tagsForCategory('food-drink')],
+          ),
+        );
+      assert.equal((await match()).rows[0]?.id, gift);
+      await db.exec('begin');
+      try {
+        await as('authenticated', alice, () =>
+          db.query(
+            "update public.gifts set source_url=null, interests=array['food-drink'] where id=$1",
+            [gift],
+          ),
+        );
+        assert.equal((await match()).rows[0]?.id, gift);
+        const { rows } = await db.query<{ source_url: string | null }>(
+          'select source_url from public.gifts where id=$1',
+          [gift],
+        );
+        assert.equal(rows[0].source_url, null);
+      } finally {
+        await db.exec('rollback');
       }
     },
   );

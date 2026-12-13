@@ -3,6 +3,7 @@ import { PageBoundary } from '@/components/page-boundary';
 import Link from 'next/link';
 import { previewGifts } from '@/lib/gifts/preview';
 import { parseFilters } from '@/lib/domain';
+import { giftCategories } from '@/lib/gift-categories';
 import { DiscoveryHero, Budgets, SearchForm } from '@/components/discovery';
 import { FilterBar } from '@/components/filters';
 import { GiftCard } from '@/components/gift-card';
@@ -31,7 +32,7 @@ async function PreviewPage({
     (g) =>
       (!filters.budget ||
         (g.price_paise !== null && g.price_paise <= Number(filters.budget) * 100)) &&
-      (!filters.interest || g.interests.includes(filters.interest)) &&
+      (!filters.interest || giftCategories(g.interests).includes(filters.interest)) &&
       (!filters.recipient || g.recipient === filters.recipient) &&
       (!filters.occasion || g.occasion === filters.occasion) &&
       (!filters.q ||

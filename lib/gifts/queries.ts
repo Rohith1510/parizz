@@ -2,6 +2,7 @@ import 'server-only';
 import { serverClient, currentUser } from '@/lib/supabase/server';
 import type { GiftWithAuthor } from '@/lib/database.types';
 import { decodeCursor, type Filters } from '@/lib/domain';
+import { tagsForCategory } from '@/lib/gift-categories';
 export const PAGE_SIZE = 12;
 const selection = '*, profiles(display_name)';
 export async function discover(filters: Filters) {
@@ -27,7 +28,7 @@ export async function discover(filters: Filters) {
         config: 'simple',
       });
     if (filters.budget) query = query.lte('price_paise', Number(filters.budget) * 100);
-    if (filters.interest) query = query.contains('interests', [filters.interest]);
+    if (filters.interest) query = query.overlaps('interests', tagsForCategory(filters.interest));
     if (filters.recipient) query = query.eq('recipient', filters.recipient);
     if (filters.occasion) query = query.eq('occasion', filters.occasion);
     return query;

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Gift } from '@/lib/database.types';
@@ -9,35 +10,46 @@ import {
   recipients,
   occasions,
   label,
-  sourceFor,
   giftInput,
+  todayInIndia,
 } from '@/lib/domain';
+import { categoryFor, giftCategories } from '@/lib/gift-categories';
+import { detectShopLink, isGoogleMapsLink } from '@/lib/shop-links';
 import { publishGift } from '@/lib/gifts/actions';
 import { GiftMediaEditor } from './gift-media-editor';
 import { DeleteButton } from './gift-delete';
 import { RequiredMark } from './required-mark';
 import { GiftDatePicker, GiftSelect } from './gift-form-controls';
+import './shop-link.css';
+
+const disclosures = [
+  {
+    value: 'affiliate',
+    label: 'Affiliate commission',
+    text: 'I may earn a commission if you buy this gift.',
+  },
+  { value: 'sponsored', label: 'Paid promotion', text: 'I was paid to share this find.' },
+  {
+    value: 'gifted',
+    label: 'Received for free',
+    text: 'I received this item for free from the seller or maker.',
+  },
+];
+
 export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boolean }) {
   const router = useRouter();
   const [values, setValues] = useState(() => ({
     submission_key: gift?.submission_key || '',
     contribution_type: gift?.contribution_type || 'found',
-    title: gift?.title || '',
+    title: gift?.title ?? null,
     description: gift?.description || '',
     original_language: gift?.original_language || 'en',
     price:
       gift?.price_paise === null || gift?.price_paise === undefined
         ? ''
         : String(gift.price_paise / 100),
-    price_recorded_at:
-      gift?.price_recorded_at ||
-      new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).format(new Date()),
-    source_name: gift?.source_name || '',
+    price_recorded_at: gift?.price_paise != null ? gift.price_recorded_at : '',
+    source_name: gift?.source_name ?? null,
     source_url: gift?.source_url || '',
     photo_path: gift?.photo_path || '',
     additional_photo_paths: gift?.additional_photo_paths || [],
@@ -46,14 +58,27 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
     occasion: gift?.occasion || '',
     interests: gift?.interests || ([] as string[]),
     reaction: gift?.reaction || '',
-    commercial_disclosure: gift?.commercial_disclosure || '',
+    commercial_disclosure: disclosures.some(({ text }) => text === gift?.commercial_disclosure)
+      ? ''
+      : gift?.commercial_disclosure || '',
   }));
-  const [disclosed, setDisclosed] = useState(Boolean(gift?.commercial_disclosure)),
+  const [disclosure, setDisclosure] = useState(() =>
+      gift?.commercial_disclosure
+        ? (disclosures.find(({ text }) => text === gift.commercial_disclosure)?.value ?? 'other')
+        : '',
+    ),
     [error, setError] = useState(''),
     [uploading, setUploading] = useState(false),
     [deleting, setDeleting] = useState(false),
     [pending, start] = useTransition();
   const update = (field: string, value: string) => setValues((v) => ({ ...v, [field]: value }));
+  const shop = detectShopLink(values.source_url);
+  const maps = isGoogleMapsLink(values.source_url);
+  const selectedCategories = giftCategories(values.interests);
+  const title = values.title ?? shop?.title ?? '';
+  const shopName =
+    values.source_name ??
+    (shop?.profile || (values.contribution_type === 'made' ? '' : shop?.name) || '');
   return (
     <form
       className="gift-form"
@@ -67,10 +92,16 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
         }
         const input = {
           ...values,
+          title,
+          source_name: shopName,
+          price_recorded_at: values.price_recorded_at || todayInIndia(),
           submission_key: values.submission_key || crypto.randomUUID(),
-          commercial_disclosure: disclosed ? values.commercial_disclosure : '',
+          commercial_disclosure:
+            disclosure === 'other'
+              ? values.commercial_disclosure
+              : (disclosures.find(({ value }) => value === disclosure)?.text ?? ''),
         };
-        setValues(input);
+        setValues((v) => ({ ...v, submission_key: input.submission_key }));
         const parsed = giftInput.safeParse(input);
         if (!parsed.success) {
           setError(
@@ -98,7 +129,7 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
       <p className="field-hint form-required-note">* Required</p>
       <fieldset className="contribution-choice">
         <legend>
-          What’s the story? <RequiredMark />
+          What’s your connection to this gift? <RequiredMark />
         </legend>
         <div className="contribution-options">
           {Object.entries(contributionLabels).map(([value, text]) => (
@@ -142,7 +173,7 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
             <input
               id="title"
               name="title"
-              value={values.title}
+              value={title}
               onChange={(e) => update('title', e.target.value)}
               placeholder="e.g. A handmade ceramic mug"
               minLength={3}
@@ -150,40 +181,44 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
               required
             />
           </label>
-          <label htmlFor="source_url">
-            <span>
-              Product or shop link <RequiredMark />
-            </span>
+          <div className="shop-link-field">
+            <div className="shop-link-label">
+              <label htmlFor="source_url">Product, website or Maps link</label>
+              {(shop || maps) && (
+                <span className="shop-link-badge" id="shop-link-brand" role="status">
+                  <Image
+                    src={shop?.icon ?? '/shop-icons/google-maps.png'}
+                    width={18}
+                    height={18}
+                    alt=""
+                    unoptimized
+                  />
+                  {shop?.name ?? 'Google Maps'}
+                </span>
+              )}
+            </div>
             <input
               type="url"
               id="source_url"
               name="source_url"
               value={values.source_url}
-              onChange={(e) => {
-                const url = e.target.value;
-                update('source_url', url);
-                try {
-                  const derived = sourceFor(url, values.source_name);
-                  if (['Amazon', 'Flipkart', 'Meesho'].includes(derived))
-                    update('source_name', derived);
-                } catch {}
-              }}
+              onChange={(e) => update('source_url', e.target.value)}
+              aria-describedby={shop || maps ? 'shop-link-brand' : undefined}
               placeholder="https://…"
               maxLength={2048}
-              required
             />
-          </label>
+          </div>
           <label htmlFor="source_name">
             <span>
               {values.contribution_type === 'made'
                 ? 'Your maker or shop name'
-                : 'Shop or source name'}{' '}
+                : 'Shop, maker or place name'}{' '}
               <RequiredMark />
             </span>
             <input
               id="source_name"
               name="source_name"
-              value={values.source_name}
+              value={shopName}
               onChange={(e) => update('source_name', e.target.value)}
               placeholder="e.g. Little Clay Studio"
               minLength={2}
@@ -200,24 +235,34 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
                 id="price"
                 name="price"
                 value={values.price}
-                onChange={(e) => update('price', e.target.value)}
+                onChange={(e) => {
+                  const price = e.target.value;
+                  const priceDate = price ? todayInIndia() : '';
+                  setValues((v) => ({
+                    ...v,
+                    price,
+                    price_recorded_at: v.price_recorded_at || priceDate,
+                  }));
+                }}
                 placeholder="e.g. 450"
                 pattern="[0-9]+(\.[0-9]{1,2})?"
               />
             </label>
-            <GiftDatePicker
-              id="price_recorded_at"
-              title={
-                values.contribution_type === 'made'
-                  ? 'Price updated on'
-                  : values.contribution_type === 'gifted'
-                    ? 'Paid on'
-                    : 'Price seen on'
-              }
-              value={values.price_recorded_at}
-              onChange={(date) => update('price_recorded_at', date)}
-              disabled={pending}
-            />
+            {values.price !== '' && (
+              <GiftDatePicker
+                id="price_recorded_at"
+                title={
+                  values.contribution_type === 'made'
+                    ? 'Price updated on'
+                    : values.contribution_type === 'gifted'
+                      ? 'Paid on'
+                      : 'Price seen on'
+                }
+                value={values.price_recorded_at}
+                onChange={(date) => update('price_recorded_at', date)}
+                disabled={pending}
+              />
+            )}
           </div>
           <label htmlFor="description">
             <span>
@@ -239,7 +284,8 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
       </div>
       <fieldset className="interests-field">
         <legend>
-          What are they into? <RequiredMark /> <span className="optional">Pick 1–5</span>
+          What kind of gift is it? <RequiredMark />{' '}
+          <span className="optional">Pick 1–5 categories</span>
         </legend>
         <div className="interest-choices">
           {interests.map((value) => (
@@ -248,14 +294,14 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
                 type="checkbox"
                 name="interests"
                 value={value}
-                checked={values.interests.includes(value)}
-                disabled={!values.interests.includes(value) && values.interests.length >= 5}
+                checked={selectedCategories.includes(value)}
+                disabled={!selectedCategories.includes(value) && selectedCategories.length >= 5}
                 onChange={(e) =>
                   setValues((v) => ({
                     ...v,
                     interests: e.target.checked
-                      ? [...v.interests, value]
-                      : v.interests.filter((i) => i !== value),
+                      ? [...giftCategories(v.interests), value]
+                      : v.interests.filter((i) => categoryFor(i) !== value),
                   }))
                 }
               />
@@ -299,28 +345,28 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
         </label>
       )}
       <div className="disclosure-field">
-        <label className="checkbox-label">
-          <input
-            type="checkbox"
-            checked={disclosed}
-            onChange={(e) => setDisclosed(e.target.checked)}
-          />
-          I have an affiliate, sponsored or other commercial relationship.
-        </label>
-        {disclosed && (
+        <GiftSelect
+          id="sharing-disclosure"
+          title="Commercial disclosure"
+          value={disclosure}
+          placeholder="No commercial relationship"
+          options={[...disclosures, { value: 'other', label: 'Other or multiple relationships' }]}
+          onChange={setDisclosure}
+          disabled={pending}
+        />
+        {disclosure === 'other' && (
           <label htmlFor="commercial_disclosure">
             <span>
-              Tell shoppers about the relationship <RequiredMark />
+              What should shoppers know? <RequiredMark />
             </span>
-            <textarea
+            <input
               id="commercial_disclosure"
               name="commercial_disclosure"
               value={values.commercial_disclosure}
               onChange={(e) => update('commercial_disclosure', e.target.value)}
               minLength={3}
               maxLength={300}
-              rows={2}
-              placeholder="e.g. I earn a commission if you buy through this link."
+              placeholder="e.g. Paid post with an affiliate link"
               required
             />
           </label>

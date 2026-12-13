@@ -58,20 +58,20 @@ test('guided finder applies actual filters and lets shoppers edit them', async (
   await page.goto('/finder');
   await page.getByRole('radio', { name: 'Colleague', exact: true }).check();
   await page.getByRole('button', { name: 'Next question' }).click();
-  await page.getByRole('radio', { name: 'Coffee', exact: true }).check();
+  await page.getByRole('radio', { name: 'Food & drink', exact: true }).check();
   await page.getByRole('button', { name: 'Next question' }).click();
   await page.getByRole('radio', { name: 'Under ₹1,000', exact: true }).check();
   await page.getByRole('button', { name: 'Find their gift' }).click();
   await expect(page).toHaveURL(/recipient=colleague/);
-  await expect(page).toHaveURL(/interest=coffee/);
+  await expect(page).toHaveURL(/interest=food-drink/);
   await expect(page).toHaveURL(/budget=1000/);
   await expect(
     page.getByRole('heading', { name: 'A few things that feel like them.' }),
   ).toBeVisible();
   await page.getByRole('combobox', { name: 'Their interests', exact: true }).click();
-  await page.getByRole('option', { name: 'Books', exact: true }).click();
+  await page.getByRole('option', { name: 'Books & creativity', exact: true }).click();
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
-  await expect(page).toHaveURL(/interest=books/);
+  await expect(page).toHaveURL(/interest=books-creativity/);
 });
 test('publishing and admin require sign-in while preserving destination', async ({ page }) => {
   await page.goto('/share');
@@ -104,6 +104,57 @@ test('invalid upload is rejected and form input remains available', async ({ pag
   });
   await expect(page.getByText('Choose JPEG, PNG or WebP photos, or a video.')).toBeVisible();
   await expect(page.getByLabel('What did you find?')).toHaveValue('My original title');
+});
+test('seller links show local logos and fill only fields the contributor has not edited', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/preview/share');
+  const link = page.getByLabel('Product, website or Maps link');
+  const title = page.getByLabel('What did you find?');
+  const source = page.getByLabel('Shop, maker or place name');
+  const badge = page.locator('#shop-link-brand');
+  for (const [name, url] of [
+    ['Flipkart', 'https://www.flipkart.com/painted-coffee-mug/p/itm123'],
+    ['Amazon', 'https://amzn.in/d/abc'],
+    ['Meesho', 'https://www.meesho.com/ceramic-mug/p/f63zfb'],
+    ['AJIO', 'https://www.ajio.com/canvas-tote/p/123'],
+    ['eBay', 'https://www.ebay.com/itm/vintage-tin/123456789012'],
+    ['Etsy', 'https://www.etsy.com/listing/123/handmade-bowl'],
+    ['Myntra', 'https://www.myntra.com/mugs/a-maker/floral-mug/123/buy'],
+  ]) {
+    await link.fill(url);
+    await expect(badge).toHaveText(name);
+    await expect(source).toHaveValue(name);
+    await expect
+      .poll(() => badge.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  await expect(title).toHaveValue('Floral mug');
+  await expect(page.getByLabel('Price in rupees')).toHaveValue('');
+  await link.fill('https://maps.app.goo.gl/example');
+  await expect(badge).toHaveText('Google Maps');
+  await expect(source).toHaveValue('');
+  await expect(title).toHaveValue('');
+  await link.fill('https://flipkart.com.fake.example/painted-coffee-mug/p/itm123');
+  await expect(badge).toHaveCount(0);
+  await expect(title).toHaveValue('');
+  await expect(source).toHaveValue('');
+  await page.getByRole('radio', { name: 'I made this' }).check();
+  await link.fill('https://www.instagram.com/little.clay.studio/');
+  await expect(badge).toHaveText('Instagram');
+  await expect
+    .poll(() => badge.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  const maker = page.getByLabel('Your maker or shop name');
+  await expect(maker).toHaveValue('@little.clay.studio');
+  await maker.fill('Little Clay Studio');
+  await title.fill('My hand painted mug');
+  await link.fill('https://www.flipkart.com/painted-coffee-mug/p/itm123');
+  await expect(badge).toHaveText('Flipkart');
+  await expect(maker).toHaveValue('Little Clay Studio');
+  await expect(title).toHaveValue('My hand painted mug');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 test('preview is isolated, share link copies a stable UUID route', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);

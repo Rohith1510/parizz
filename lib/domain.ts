@@ -1,19 +1,7 @@
 import { z } from 'zod';
+import { categoryFor, categoryLabels, interests, legacyCategories } from './gift-categories';
 
-export const interests = [
-  'art',
-  'books',
-  'coffee',
-  'cooking',
-  'design',
-  'games',
-  'gardening',
-  'music',
-  'pets',
-  'travel',
-  'wellness',
-  'tech',
-] as const;
+export { interests } from './gift-categories';
 export const recipients = ['friend', 'colleague', 'partner', 'sibling', 'parent', 'child'] as const;
 export const occasions = [
   'secret-santa',
@@ -39,6 +27,8 @@ export function todayInIndia() {
   }).format(new Date());
 }
 export function label(value: string) {
+  if (Object.hasOwn(categoryLabels, value))
+    return categoryLabels[value as keyof typeof categoryLabels];
   return value.replaceAll('-', ' ').replace(/^./, (c) => c.toUpperCase());
 }
 export function safeNext(value: unknown): string {
@@ -68,23 +58,7 @@ export const sellerUrl = z
     } catch {
       return false;
     }
-  }, 'Use a public http or https shop link.');
-export function sourceFor(url: string, supplied: string) {
-  const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
-  if (
-    ['amazon.in', 'amazon.com', 'amzn.in', 'amzn.to'].some(
-      (d) => host === d || host.endsWith('.' + d),
-    )
-  )
-    return 'Amazon';
-  if (
-    ['flipkart.com', 'fkrt.it', 'dl.flipkart.com'].some((d) => host === d || host.endsWith('.' + d))
-  )
-    return 'Flipkart';
-  if (['meesho.com', 'meesho.in'].some((d) => host === d || host.endsWith('.' + d)))
-    return 'Meesho';
-  return supplied.trim();
-}
+  }, 'Use a public website or location link starting with https:// or http://.');
 const optionalText = (max: number) =>
   z
     .string()
@@ -108,7 +82,12 @@ export const giftInput = z
       .date()
       .refine((v) => v <= todayInIndia(), 'Choose today or an earlier date.'),
     source_name: z.string().trim().min(2).max(80),
-    source_url: sellerUrl,
+    source_url: z
+      .string()
+      .trim()
+      .pipe(z.union([z.literal(''), sellerUrl]))
+      .default('')
+      .transform((v) => v || null),
     photo_path: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/),
     additional_photo_paths: z
       .array(z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/))
@@ -121,12 +100,24 @@ export const giftInput = z
     recipient: z.union([z.enum(recipients), z.literal('')]).transform((v) => v || null),
     occasion: z.union([z.enum(occasions), z.literal('')]).transform((v) => v || null),
     interests: z
-      .array(z.enum(interests))
+      .array(
+        z
+          .string()
+          .refine(
+            (tag) => Object.hasOwn(categoryLabels, tag) || Object.hasOwn(legacyCategories, tag),
+            'Choose a gift category.',
+          ),
+      )
       .min(1)
       .max(5)
       .transform((v) => [...new Set(v)]),
     reaction: optionalText(500),
-    commercial_disclosure: optionalText(300),
+    commercial_disclosure: z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => !v || v.length >= 3, 'Enter at least 3 characters.')
+      .transform((v) => v || null),
   })
   .superRefine((v, ctx) => {
     const paths = [v.photo_path, ...v.additional_photo_paths];
@@ -140,7 +131,6 @@ export const giftInput = z
   .transform(({ price, ...v }) => ({
     ...v,
     price_paise: price,
-    source_name: sourceFor(v.source_url, v.source_name),
     reaction: v.contribution_type === 'gifted' ? v.reaction : null,
     price_context: ({ gifted: 'paid', found: 'seen', made: 'maker' } as const)[v.contribution_type],
   }));
@@ -169,7 +159,10 @@ export const filtersSchema = z.object({
   q: z.string().trim().max(100).catch(''),
   budget: z.enum(['500', '1000', '2000', '']).catch(''),
   recipient: z.union([z.enum(recipients), z.literal('')]).catch(''),
-  interest: z.union([z.enum(interests), z.literal('')]).catch(''),
+  interest: z.preprocess(
+    (value) => (typeof value === 'string' ? (categoryFor(value) ?? '') : ''),
+    z.enum([...interests, '']),
+  ),
   occasion: z.union([z.enum(occasions), z.literal('')]).catch(''),
   page: z.coerce.number().int().min(1).max(1000).catch(1),
   cursor: z

@@ -2,6 +2,7 @@
 
 import * as Select from '@radix-ui/react-select';
 import { Icon } from './icon';
+import { RequiredMark } from './required-mark';
 import './gift-select.css';
 
 export function GiftSelect({
@@ -15,6 +16,7 @@ export function GiftSelect({
   disabled,
   hideLabel = false,
   allowClear = true,
+  required = false,
 }: {
   id: string;
   name?: string;
@@ -26,18 +28,22 @@ export function GiftSelect({
   disabled?: boolean;
   hideLabel?: boolean;
   allowClear?: boolean;
+  required?: boolean;
 }) {
   const choices = allowClear ? [{ value: '__any__', label: placeholder }, ...options] : options;
   return (
     <div className="gift-control-field">
       <label id={`${id}-label`} htmlFor={id} className={hideLabel ? 'visually-hidden' : undefined}>
-        {title}
+        <span>
+          {title} {required && <RequiredMark />}
+        </span>
       </label>
       <Select.Root
         name={name}
         value={value}
         onValueChange={(next) => onChange(next === '__any__' ? '' : next)}
         disabled={disabled}
+        required={required}
       >
         <Select.Trigger id={id} aria-labelledby={`${id}-label`} className="gift-control-trigger">
           <Select.Value placeholder={placeholder} />

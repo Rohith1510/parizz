@@ -189,6 +189,29 @@ test('Parizz migrations, RLS, storage, publication invariants in PostgreSQL', as
       }
     },
   );
+  await t.test('a gift can omit its note without losing its searchable title', async () => {
+    await db.exec(
+      await readFile(
+        new URL('../supabase/migrations/202612140002_optional_gift_note.sql', import.meta.url),
+        'utf8',
+      ),
+    );
+    await db.exec('begin');
+    try {
+      await as('authenticated', alice, () =>
+        db.query("update public.gifts set description='' where id=$1", [gift]),
+      );
+      const result = await as('anon', '', () =>
+        db.query<{ description: string }>(
+          "select description from public.gifts where id=$1 and search_document @@ websearch_to_tsquery('simple', 'mug')",
+          [gift],
+        ),
+      );
+      assert.equal(result.rows[0]?.description, '');
+    } finally {
+      await db.exec('rollback');
+    }
+  });
   await t.test('duplicate submission constraint prevents a second publication', async () => {
     await db.query('insert into public.photo_uploads(path,user_id) values($1,$2)', [photo, alice]);
     await assert.rejects(

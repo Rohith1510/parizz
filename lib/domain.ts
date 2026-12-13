@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { disclosureOptions, noCommercialRelationship } from './gift-feedback';
 import { categoryFor, categoryLabels, interests, legacyCategories } from './gift-categories';
 
 export { interests } from './gift-categories';
@@ -70,7 +71,7 @@ export const giftInput = z
     submission_key: z.uuid(),
     contribution_type: z.enum(['gifted', 'found', 'made']),
     title: z.string().trim().min(3).max(100),
-    description: z.string().trim().min(20).max(1500),
+    description: z.string().trim().max(1500).default(''),
     original_language: z.enum(languages),
     price: z
       .string()
@@ -112,12 +113,11 @@ export const giftInput = z
       .max(5)
       .transform((v) => [...new Set(v)]),
     reaction: optionalText(500),
-    commercial_disclosure: z
-      .string()
-      .trim()
-      .max(300)
-      .refine((v) => !v || v.length >= 3, 'Enter at least 3 characters.')
-      .transform((v) => v || null),
+    disclosure_choice: z.enum(
+      disclosureOptions.map(({ value }) => value),
+      'Choose a commercial disclosure.',
+    ),
+    commercial_disclosure: z.string().trim().max(300).default(''),
   })
   .superRefine((v, ctx) => {
     const paths = [v.photo_path, ...v.additional_photo_paths];
@@ -127,10 +127,29 @@ export const giftInput = z
         path: ['additional_photo_paths'],
         message: 'Choose different photos for each position.',
       });
+    if (v.disclosure_choice === 'other' && v.commercial_disclosure.length < 3)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['commercial_disclosure'],
+        message: 'Describe the relationship in at least 3 characters.',
+      });
+    if (
+      v.disclosure_choice === 'other' &&
+      v.commercial_disclosure.toLowerCase() === noCommercialRelationship.toLowerCase()
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['disclosure_choice'],
+        message: 'Choose No commercial relationship if it applies.',
+      });
   })
-  .transform(({ price, ...v }) => ({
+  .transform(({ price, disclosure_choice, commercial_disclosure, ...v }) => ({
     ...v,
     price_paise: price,
+    commercial_disclosure:
+      disclosure_choice === 'other'
+        ? commercial_disclosure
+        : disclosureOptions.find(({ value }) => value === disclosure_choice)!.text,
     reaction: v.contribution_type === 'gifted' ? v.reaction : null,
     price_context: ({ gifted: 'paid', found: 'seen', made: 'maker' } as const)[v.contribution_type],
   }));

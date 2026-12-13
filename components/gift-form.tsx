@@ -14,6 +14,7 @@ import {
   todayInIndia,
 } from '@/lib/domain';
 import { categoryFor, giftCategories } from '@/lib/gift-categories';
+import { disclosureOptions, giftReactions } from '@/lib/gift-feedback';
 import { detectShopLink, isGoogleMapsLink } from '@/lib/shop-links';
 import { publishGift } from '@/lib/gifts/actions';
 import { GiftMediaEditor } from './gift-media-editor';
@@ -21,23 +22,13 @@ import { DeleteButton } from './gift-delete';
 import { RequiredMark } from './required-mark';
 import { GiftDatePicker, GiftSelect } from './gift-form-controls';
 import './shop-link.css';
-
-const disclosures = [
-  {
-    value: 'affiliate',
-    label: 'Affiliate commission',
-    text: 'I may earn a commission if you buy this gift.',
-  },
-  { value: 'sponsored', label: 'Paid promotion', text: 'I was paid to share this find.' },
-  {
-    value: 'gifted',
-    label: 'Received for free',
-    text: 'I received this item for free from the seller or maker.',
-  },
-];
+import './gift-feedback.css';
 
 export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boolean }) {
   const router = useRouter();
+  const savedDisclosure = disclosureOptions.find(
+    ({ text }) => text && text === gift?.commercial_disclosure,
+  );
   const [values, setValues] = useState(() => ({
     submission_key: gift?.submission_key || '',
     contribution_type: gift?.contribution_type || 'found',
@@ -58,14 +49,10 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
     occasion: gift?.occasion || '',
     interests: gift?.interests || ([] as string[]),
     reaction: gift?.reaction || '',
-    commercial_disclosure: disclosures.some(({ text }) => text === gift?.commercial_disclosure)
-      ? ''
-      : gift?.commercial_disclosure || '',
+    commercial_disclosure: savedDisclosure ? '' : gift?.commercial_disclosure || '',
   }));
-  const [disclosure, setDisclosure] = useState(() =>
-      gift?.commercial_disclosure
-        ? (disclosures.find(({ text }) => text === gift.commercial_disclosure)?.value ?? 'other')
-        : '',
+  const [disclosure, setDisclosure] = useState<string>(
+      savedDisclosure?.value ?? (gift?.commercial_disclosure ? 'other' : ''),
     ),
     [error, setError] = useState(''),
     [uploading, setUploading] = useState(false),
@@ -76,12 +63,24 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
   const maps = isGoogleMapsLink(values.source_url);
   const selectedCategories = giftCategories(values.interests);
   const title = values.title ?? shop?.title ?? '';
+  const previousReaction =
+    values.reaction && !giftReactions.some(({ value }) => value === values.reaction);
   const shopName =
     values.source_name ??
     (shop?.profile || (values.contribution_type === 'made' ? '' : shop?.name) || '');
   return (
     <form
       className="gift-form"
+      onInvalid={(event) => {
+        if (
+          event.target instanceof HTMLSelectElement &&
+          event.target.name === 'sharing-disclosure'
+        ) {
+          event.preventDefault();
+          setError('Choose a commercial disclosure before sharing.');
+          document.getElementById('sharing-disclosure')?.focus();
+        }
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         if (uploading || pending || deleting) return;
@@ -96,10 +95,8 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
           source_name: shopName,
           price_recorded_at: values.price_recorded_at || todayInIndia(),
           submission_key: values.submission_key || crypto.randomUUID(),
-          commercial_disclosure:
-            disclosure === 'other'
-              ? values.commercial_disclosure
-              : (disclosures.find(({ value }) => value === disclosure)?.text ?? ''),
+          disclosure_choice: disclosure,
+          commercial_disclosure: disclosure === 'other' ? values.commercial_disclosure : '',
         };
         setValues((v) => ({ ...v, submission_key: input.submission_key }));
         const parsed = giftInput.safeParse(input);
@@ -265,19 +262,15 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
             )}
           </div>
           <label htmlFor="description">
-            <span>
-              Why is it a lovely find? <RequiredMark />
-            </span>
+            A note about the gift
             <textarea
               id="description"
               name="description"
-              rows={4}
+              rows={2}
               value={values.description}
               onChange={(e) => update('description', e.target.value)}
-              placeholder="What makes it special?"
-              minLength={20}
+              placeholder="A detail someone would love to know"
               maxLength={1500}
-              required
             />
           </label>
         </section>
@@ -331,28 +324,48 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
         />
       </div>
       {values.contribution_type === 'gifted' && (
-        <label htmlFor="reaction">
-          How did they react?
-          <textarea
-            id="reaction"
-            name="reaction"
-            rows={3}
-            value={values.reaction}
-            onChange={(e) => update('reaction', e.target.value)}
-            placeholder="The moment that made it worth giving."
-            maxLength={500}
-          />
-        </label>
+        <fieldset className="gift-reaction-field" disabled={pending}>
+          <legend>How did they react?</legend>
+          <div className="gift-reaction-options">
+            {giftReactions.map(({ value, emoji, label }) => (
+              <button
+                type="button"
+                className="gift-reaction-option"
+                key={value}
+                aria-pressed={values.reaction === value}
+                onClick={() => update('reaction', values.reaction === value ? '' : value)}
+              >
+                <span className="gift-reaction-emoji" aria-hidden="true">
+                  {emoji}
+                </span>
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+          {previousReaction && (
+            <div className="gift-reaction-previous">
+              <p className="field-hint">Previous reaction: {values.reaction}</p>
+              <button type="button" className="text-button" onClick={() => update('reaction', '')}>
+                Clear reaction
+              </button>
+            </div>
+          )}
+        </fieldset>
       )}
       <div className="disclosure-field">
         <GiftSelect
           id="sharing-disclosure"
           title="Commercial disclosure"
           value={disclosure}
-          placeholder="No commercial relationship"
-          options={[...disclosures, { value: 'other', label: 'Other or multiple relationships' }]}
-          onChange={setDisclosure}
+          placeholder="Choose a disclosure"
+          options={[...disclosureOptions]}
+          onChange={(value) => {
+            setDisclosure(value);
+            setError('');
+          }}
           disabled={pending}
+          allowClear={false}
+          required
         />
         {disclosure === 'other' && (
           <label htmlFor="commercial_disclosure">

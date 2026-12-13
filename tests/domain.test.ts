@@ -9,6 +9,11 @@ import {
   formatPrice,
 } from '../lib/domain';
 import { detectShopLink, isGoogleMapsLink } from '../lib/shop-links';
+import {
+  giftReactions,
+  hasCommercialRelationship,
+  noCommercialRelationship,
+} from '../lib/gift-feedback';
 import { encodeCursor, decodeCursor } from '../lib/domain';
 import { sign, unsign, rateIdentityFrom } from '../lib/rate-limit-identity';
 const id = '00000000-0000-4000-8000-000000000001';
@@ -27,6 +32,7 @@ const valid = {
   occasion: 'secret-santa',
   interests: ['coffee'],
   reaction: 'Not applicable',
+  disclosure_choice: 'none',
   commercial_disclosure: '',
 };
 test('media input bounds photos and video paths without changing older single-photo inputs', () => {
@@ -137,7 +143,31 @@ test('sharing accepts an optional public link and a controlled gift category', (
   }
   assert.equal(isGoogleMapsLink('https://maps.app.goo.gl.example/maps'), false);
   assert.equal(giftInput.safeParse({ ...gift, interests: ['unknown'] }).success, false);
-  assert.equal(giftInput.safeParse({ ...gift, commercial_disclosure: 'a' }).success, false);
+});
+test('a short note and a reaction are optional, but disclosure must be explicit', () => {
+  assert.equal(giftInput.parse({ ...valid, description: '' }).description, '');
+  assert.equal(
+    giftInput.parse({ ...valid, description: 'Made locally.' }).description,
+    'Made locally.',
+  );
+  assert.equal(giftInput.safeParse({ ...valid, disclosure_choice: '' }).success, false);
+  assert.equal(giftInput.safeParse({ ...valid, disclosure_choice: undefined }).success, false);
+  assert.equal(
+    giftInput.safeParse({ ...valid, disclosure_choice: 'other', commercial_disclosure: 'a' })
+      .success,
+    false,
+  );
+  const none = giftInput.parse(valid).commercial_disclosure;
+  assert.equal(none, noCommercialRelationship);
+  assert.equal(hasCommercialRelationship(none), false);
+  const paid = giftInput.parse({ ...valid, disclosure_choice: 'sponsored' }).commercial_disclosure;
+  assert.equal(hasCommercialRelationship(paid), true);
+  const reaction = giftReactions[0].value;
+  assert.equal(
+    giftInput.parse({ ...valid, contribution_type: 'gifted', reaction }).reaction,
+    reaction,
+  );
+  assert.equal(giftInput.parse({ ...valid, reaction }).reaction, null);
 });
 test('discovery cursors preserve timestamp precision and reject filter injection', () => {
   const cursor = encodeCursor({

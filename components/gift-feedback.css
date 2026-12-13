@@ -1,0 +1,51 @@
+.gift-reaction-field {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.gift-reaction-field legend {
+  padding: 0;
+  margin-bottom: var(--space-sm);
+  font-weight: 600;
+}
+.gift-reaction-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.gift-reaction-option {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  color: var(--color-ink);
+  background: var(--grain), var(--color-card);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-input);
+  box-shadow: 0 2px 0 var(--color-edge);
+  font: 600 var(--text-sm) / 1.25 var(--font-body);
+  cursor: pointer;
+}
+.gift-reaction-option:hover:not(:disabled):not([aria-pressed='true']) {
+  background: var(--grain), var(--color-paper-2);
+}
+.gift-reaction-option[aria-pressed='true'] {
+  background: var(--grain), var(--color-accent);
+  border-color: var(--color-accent-deep);
+  box-shadow: 0 2px 0 var(--color-accent-deep);
+}
+.gift-reaction-emoji {
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', emoji;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.gift-reaction-previous {
+  margin-top: var(--space-sm);
+}
+.gift-reaction-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 600;
+}

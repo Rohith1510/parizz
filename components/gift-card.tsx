@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { GiftWithAuthor } from '@/lib/database.types';
 import { formatPrice, contributionLabels, label } from '@/lib/domain';
 import { giftCategories } from '@/lib/gift-categories';
+import { hasCommercialRelationship } from '@/lib/gift-feedback';
 import { photoUrl } from '@/lib/photos';
 import { SaveButton } from './gift-controls';
 export function GiftCard({
@@ -41,7 +42,7 @@ export function GiftCard({
       <div className="gift-card-copy">
         <p className="source-line">
           {gift.source_name}
-          {gift.commercial_disclosure && (
+          {hasCommercialRelationship(gift.commercial_disclosure) && (
             <span className="disclosure-label">Commercial relationship</span>
           )}
         </p>

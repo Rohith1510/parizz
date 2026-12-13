@@ -85,12 +85,22 @@ test('publishing and admin require sign-in while preserving destination', async 
 });
 test('contribution types ask reaction only for gifted and identify makers', async ({ page }) => {
   await page.goto('/preview/share');
-  await expect(page.getByLabel('How did they react?')).toHaveCount(0);
+  const reactions = page.getByRole('group', { name: 'How did they react?' });
+  await expect(reactions).toHaveCount(0);
   await page.getByRole('radio', { name: 'I gifted this', exact: true }).check();
-  await expect(page.getByLabel('How did they react?')).toBeVisible();
+  await expect(reactions.getByRole('button')).toHaveCount(5);
+  const loved = reactions.getByRole('button', { name: 'Loved it', exact: true });
+  const surprised = reactions.getByRole('button', { name: 'Surprised', exact: true });
+  await loved.click();
+  await expect(loved).toHaveAttribute('aria-pressed', 'true');
+  await surprised.click();
+  await expect(loved).toHaveAttribute('aria-pressed', 'false');
+  await expect(surprised).toHaveAttribute('aria-pressed', 'true');
+  await surprised.press('Space');
+  await expect(surprised).toHaveAttribute('aria-pressed', 'false');
   await page.getByLabel('What did you find?').fill('A thoughtful gift');
   await page.getByRole('radio', { name: 'I made this', exact: true }).check();
-  await expect(page.getByLabel('How did they react?')).toHaveCount(0);
+  await expect(reactions).toHaveCount(0);
   await expect(page.getByText('Your post will clearly say you’re the maker.')).toBeVisible();
   await expect(page.getByLabel('What did you find?')).toHaveValue('A thoughtful gift');
 });

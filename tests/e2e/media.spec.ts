@@ -204,24 +204,46 @@ test('required labels use stars and optional fields have no Optional label or st
 }) => {
   await page.goto('/preview/share');
   await expect(page.getByText('Optional', { exact: true })).toHaveCount(0);
-  for (const id of ['title', 'source_name', 'description']) {
+  for (const id of ['title', 'source_name', 'sharing-disclosure']) {
     await expect(page.locator(`label[for="${id}"] .required-mark`)).toHaveText('*');
-    await expect(page.locator(`#${id}`)).toHaveAttribute('required', '');
   }
+  await expect(page.locator('#title')).toHaveAttribute('required', '');
+  await expect(page.locator('#source_name')).toHaveAttribute('required', '');
   await expect(page.locator('#price_recorded_at')).toHaveCount(0);
   await page.getByLabel('Price in rupees', { exact: true }).fill('450');
   await expect(page.locator('label[for="price_recorded_at"] .required-mark')).toHaveText('*');
   await expect(page.locator('label[for="media"] .required-mark')).toHaveText('*');
   await expect(page.locator('.interests-field legend .required-mark')).toHaveText('*');
   await expect(page.locator('input[name="interests"]')).toHaveCount(9);
-  for (const id of ['price', 'source_url', 'recipient', 'occasion']) {
+  for (const id of ['price', 'source_url', 'description', 'recipient', 'occasion']) {
     await expect(page.locator(`label[for="${id}"] .required-mark`)).toHaveCount(0);
     await expect(page.locator(`#${id}`)).not.toHaveAttribute('required');
   }
   await expect(page.getByLabel('Price in rupees', { exact: true })).toBeVisible();
   await page.getByRole('radio', { name: 'I gifted this', exact: true }).check();
-  await expect(page.locator('label[for="reaction"] .required-mark')).toHaveCount(0);
+  await expect(
+    page.getByRole('group', { name: 'How did they react?' }).locator('.required-mark'),
+  ).toHaveCount(0);
   const disclosure = page.getByRole('combobox', { name: 'Commercial disclosure' });
+  await expect(disclosure).toHaveAttribute('aria-required', 'true');
+  await expect(disclosure).toHaveText('Choose a disclosure');
+  await page.getByLabel('What did you find?').fill('A thoughtful gift');
+  await page.getByLabel('Shop, maker or place name').fill('Little Clay Studio');
+  await page
+    .getByLabel('Photos and video', { exact: true })
+    .setInputFiles('public/photos/cup.webp');
+  await page.getByRole('checkbox', { name: 'Home & living', exact: true }).check();
+  const submit = page.getByRole('button', { name: 'Preview publishing' });
+  await submit.click();
+  await expect(page.getByText('Choose a commercial disclosure before sharing.')).toBeVisible();
+  await expect(disclosure).toBeFocused();
+  await disclosure.click();
+  await page.getByRole('option', { name: 'No commercial relationship', exact: true }).click();
+  await expect(disclosure).toHaveText('No commercial relationship');
+  await submit.click();
+  await expect(
+    page.getByText('This is a form preview. Sign in to publish a real find.'),
+  ).toBeVisible();
   await disclosure.click();
   await page.getByRole('option', { name: 'Affiliate commission', exact: true }).click();
   await expect(disclosure).toHaveText('Affiliate commission');

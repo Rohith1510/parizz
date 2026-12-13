@@ -3,6 +3,7 @@ import type { GiftWithAuthor } from '@/lib/database.types';
 import { GiftGallery } from './gift-gallery';
 import { formatPrice, dateLabel, label, contributionLabels, filterUrl } from '@/lib/domain';
 import { giftCategories } from '@/lib/gift-categories';
+import { hasCommercialRelationship, noCommercialRelationship } from '@/lib/gift-feedback';
 import { isGoogleMapsLink } from '@/lib/shop-links';
 import { GiftStory } from './gift-story';
 import { SaveButton, ShareButton, ReportForm } from './gift-controls';
@@ -10,6 +11,7 @@ import { Icon } from './icon';
 import { GiftDetailToolbar } from './gift-detail-toolbar';
 export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owner?: boolean }) {
   const maps = isGoogleMapsLink(gift.source_url);
+  const commercial = hasCommercialRelationship(gift.commercial_disclosure);
   return (
     <div className="container page detail-page">
       <GiftDetailToolbar id={gift.id} owner={owner} preview={gift.preview} />
@@ -90,10 +92,14 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
               </Link>
             ))}
           </div>
-          {gift.commercial_disclosure && (
+          {!gift.preview && (
             <div className="commercial-note">
-              <strong>Commercial relationship disclosed</strong>
-              <p>{gift.commercial_disclosure}</p>
+              <strong>Commercial disclosure</strong>
+              <p>
+                {gift.commercial_disclosure === noCommercialRelationship
+                  ? 'The contributor declared no commercial relationship.'
+                  : gift.commercial_disclosure || 'The contributor hasn’t provided a disclosure.'}
+              </p>
             </div>
           )}
           <div className="detail-actions">
@@ -106,7 +112,7 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
                 <a
                   href={'/go/' + gift.id}
                   target="_blank"
-                  rel={'noopener noreferrer' + (gift.commercial_disclosure ? ' sponsored' : '')}
+                  rel={'noopener noreferrer' + (commercial ? ' sponsored' : '')}
                   className="btn primary"
                 >
                   {maps

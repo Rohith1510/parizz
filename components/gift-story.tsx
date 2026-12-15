@@ -1,39 +1,71 @@
-import type { Language } from '@/lib/domain';
+import Link from 'next/link';
+import type { GiftWithAuthor } from '@/lib/database.types';
+import { contributionLabels, filterUrl, label } from '@/lib/domain';
+import { giftCategories } from '@/lib/gift-categories';
 import { giftReactions } from '@/lib/gift-feedback';
 import './gift-feedback.css';
-type Story = { title: string; description: string; reaction: string | null };
-export function GiftStory({ original, language }: { original: Story; language: Language }) {
-  const reaction = giftReactions.find(({ value }) => value === original.reaction);
+
+export function GiftStory({ gift }: { gift: GiftWithAuthor }) {
+  const reaction = giftReactions.find(({ value }) => value === gift.reaction);
+  const maker = gift.contribution_type === 'made';
+  const name = gift.profiles?.display_name || 'Gift explorer';
   return (
-    <>
-      <div className="story-heading" lang={language}>
-        <h1>{original.title}</h1>
+    <div className="gift-story">
+      {gift.description && (
+        <>
+          <h2>About this find</h2>
+          <p className="story-description" lang={gift.original_language}>
+            {gift.description}
+          </p>
+        </>
+      )}
+      <div className="interest-tags">
+        {giftCategories(gift.interests).map((interest) => (
+          <Link href={filterUrl({ interest })} className="tag" key={interest}>
+            {label(interest)}
+          </Link>
+        ))}
       </div>
-      {(original.description || original.reaction) && (
-        <div className="gift-story" lang={language}>
-          {original.description && (
-            <>
-              <h2>About this find</h2>
-              <p className="story-description">{original.description}</p>
-            </>
+      <div className="detail-byline">
+        <span className={'contribution-label' + (maker ? ' made' : '')}>
+          {contributionLabels[gift.contribution_type]}
+        </span>
+        <span>
+          {maker ? 'Shared by the maker, ' : 'Shared by '}
+          {name}
+        </span>
+      </div>
+      {(gift.recipient || gift.occasion || gift.reaction) && (
+        <dl className="gift-context">
+          {gift.recipient && (
+            <div>
+              <dt>{gift.contribution_type === 'gifted' ? 'Gifted to' : 'For'}</dt>
+              <dd>{label(gift.recipient)}</dd>
+            </div>
           )}
-          {original.reaction && (
-            <blockquote>
+          {gift.occasion && (
+            <div>
+              <dt>Occasion</dt>
+              <dd>{gift.occasion === 'secret-santa' ? 'Secret Santa' : label(gift.occasion)}</dd>
+            </div>
+          )}
+          {gift.reaction && (
+            <div>
+              <dt>Recipient’s reaction</dt>
               {reaction ? (
-                <p className="gift-reaction-summary" lang="en">
+                <dd className="gift-reaction-summary">
                   <span className="gift-reaction-emoji" aria-hidden="true">
                     {reaction.emoji}
                   </span>
                   {reaction.label}
-                </p>
+                </dd>
               ) : (
-                <p>“{original.reaction}”</p>
+                <dd lang={gift.original_language}>“{gift.reaction}”</dd>
               )}
-              <footer lang="en">The recipient’s reaction, as shared by the contributor</footer>
-            </blockquote>
+            </div>
           )}
-        </div>
+        </dl>
       )}
-    </>
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import { parseFilters, filterUrl } from '@/lib/domain';
 import { discover } from '@/lib/gifts/queries';
 import { DiscoveryHero, EmptyState } from '@/components/discovery';
 import { GiftCard } from '@/components/gift-card';
+import { Icon } from '@/components/icon';
 export default function Page(props: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
@@ -31,15 +32,12 @@ async function Home({ searchParams }: Parameters<typeof Page>[0]) {
     <div className="page discovery-page hum-discovery-page">
       <DiscoveryHero />
       <div className="container discovery-content">
-        <section className="feed-section">
+        <section className="feed-section home-finds">
           <div className="section-heading">
             <div>
               <h2>A few good finds.</h2>
               <p>A little inspiration from the community.</p>
             </div>
-            <Link href="/discover" className="text-link">
-              Explore all gifts
-            </Link>
           </div>
           {result.gifts.length ? (
             <div className="gift-grid">
@@ -50,6 +48,10 @@ async function Home({ searchParams }: Parameters<typeof Page>[0]) {
           ) : (
             <EmptyState error={result.error} />
           )}
+          <Link href="/discover" className="btn primary small browse-gifts">
+            Browse all gifts
+            <Icon name="forward" size={18} />
+          </Link>
         </section>
         <section className="community-band">
           <div>

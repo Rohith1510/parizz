@@ -1,16 +1,20 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import type { GiftWithAuthor } from '@/lib/database.types';
 import { GiftGallery } from './gift-gallery';
-import { formatPrice, dateLabel, label, contributionLabels, filterUrl } from '@/lib/domain';
-import { giftCategories } from '@/lib/gift-categories';
-import { hasCommercialRelationship, noCommercialRelationship } from '@/lib/gift-feedback';
-import { isGoogleMapsLink } from '@/lib/shop-links';
+import { formatPrice, dateLabel } from '@/lib/domain';
+import { hasCommercialRelationship } from '@/lib/gift-feedback';
+import { detectShopLink, isGoogleMapsLink } from '@/lib/shop-links';
 import { GiftStory } from './gift-story';
 import { SaveButton, ShareButton, ReportForm } from './gift-controls';
 import { Icon } from './icon';
 import { GiftDetailToolbar } from './gift-detail-toolbar';
+import './gift-detail.css';
 export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owner?: boolean }) {
   const maps = isGoogleMapsLink(gift.source_url);
+  const shopIcon = maps
+    ? '/shop-icons/google-maps.png'
+    : detectShopLink(gift.source_url || '')?.icon;
   const commercial = hasCommercialRelationship(gift.commercial_disclosure);
   return (
     <div className="container page detail-page">
@@ -22,85 +26,49 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
         </p>
       )}
       <div className="detail-grid">
-        <div className="detail-visual">
-          <GiftGallery
-            title={gift.title}
-            photos={[gift.photo_path, ...(gift.additional_photo_paths || [])]}
-            video={gift.video_path}
-          />
-          <p className="photo-caption">
-            {gift.preview
-              ? 'Editorial photograph; not a product listing.'
-              : gift.contribution_type === 'made'
-                ? 'A photograph shared by the maker.'
-                : 'A photograph shared by the contributor.'}
-          </p>
-        </div>
-        <div className="detail-content">
-          <div className="detail-byline">
-            <span
-              className={'contribution-label ' + (gift.contribution_type === 'made' ? 'made' : '')}
-            >
-              {contributionLabels[gift.contribution_type]}
-              {gift.contribution_type === 'made' ? ' (maker post)' : ''}
-            </span>
-            <span>{gift.profiles?.display_name || 'Gift explorer'}</span>
-          </div>
+        <div className="detail-summary">
           {gift.moderation_status !== 'published' && (
             <p className="form-notice">
               This find is {gift.moderation_status}. Only you and administrators can see it.
             </p>
           )}
-          <GiftStory
-            original={{ title: gift.title, description: gift.description, reaction: gift.reaction }}
-            language={gift.original_language}
-          />
-          <dl className="gift-facts">
+          <h1 lang={gift.original_language}>{gift.title}</h1>
+          <dl className="gift-offer">
             <div>
-              <dt>Price</dt>
+              <dt className="visually-hidden">Price</dt>
               <dd>
-                {formatPrice(gift)}
+                <strong>{formatPrice(gift)}</strong>
                 {gift.price_paise !== null && (
                   <small>
                     {gift.price_context === 'maker' ? 'Updated' : 'Recorded'}{' '}
-                    {dateLabel(gift.price_recorded_at)}
+                    <time dateTime={gift.price_recorded_at}>
+                      {dateLabel(gift.price_recorded_at)}
+                    </time>
                   </small>
                 )}
               </dd>
             </div>
             <div>
               <dt>{gift.contribution_type === 'made' ? 'Maker' : 'Found at'}</dt>
-              <dd>{gift.source_name}</dd>
+              <dd className="gift-source">
+                {shopIcon && <Image src={shopIcon} alt="" width={20} height={20} unoptimized />}
+                {gift.source_name}
+              </dd>
             </div>
-            {gift.recipient && (
-              <div>
-                <dt>{gift.contribution_type === 'gifted' ? 'Gifted to' : 'For'}</dt>
-                <dd>{label(gift.recipient)}</dd>
-              </div>
-            )}
-            {gift.occasion && (
-              <div>
-                <dt>Occasion</dt>
-                <dd>{label(gift.occasion)}</dd>
-              </div>
-            )}
           </dl>
-          <div className="interest-tags">
-            {giftCategories(gift.interests).map((interest) => (
-              <Link href={filterUrl({ interest })} className="tag" key={interest}>
-                {label(interest)}
-              </Link>
-            ))}
-          </div>
-          {!gift.preview && (
-            <div className="commercial-note">
-              <strong>Commercial disclosure</strong>
-              <p>
-                {gift.commercial_disclosure === noCommercialRelationship
-                  ? 'The contributor declared no commercial relationship.'
-                  : gift.commercial_disclosure || 'The contributor hasn’t provided a disclosure.'}
-              </p>
-            </div>
+        </div>
+        <div className="detail-visual">
+          <GiftGallery
+            title={gift.title}
+            photos={[gift.photo_path, ...(gift.additional_photo_paths || [])]}
+            video={gift.video_path}
+          />
+        </div>
+        <div className="detail-content">
+          {!gift.preview && commercial && (
+            <p className="commercial-note">
+              <strong>Contributor disclosure</strong> “{gift.commercial_disclosure}”
+            </p>
           )}
           <div className="detail-actions">
             {gift.preview ? (
@@ -129,6 +97,14 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
           </div>
           {!gift.preview && gift.source_url && !maps && (
             <p className="seller-note">Check availability and current prices with the seller.</p>
+          )}
+          <GiftStory gift={gift} />
+          {!gift.preview && !commercial && (
+            <p className="seller-note">
+              {gift.commercial_disclosure
+                ? 'The contributor declared no commercial relationship.'
+                : 'The contributor hasn’t provided a disclosure.'}
+            </p>
           )}
           {!gift.preview && (
             <ReportForm giftId={gift.id} hasSourceLink={Boolean(gift.source_url)} />

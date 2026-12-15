@@ -5,6 +5,10 @@ for (const width of [390, 768, 1440]) {
     await page.goto('/');
     await expect(page.getByRole('region', { name: 'Gifts worth finding' })).toBeVisible();
     await expect(page.getByRole('searchbox', { name: 'Search gifts' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Browse all gifts', exact: true })).toHaveAttribute(
+      'href',
+      '/discover',
+    );
     await page.getByRole('link', { name: 'Explore the finds', exact: true }).click();
     await expect(page).toHaveURL('/discover', { timeout: 15000 });
     await expect(

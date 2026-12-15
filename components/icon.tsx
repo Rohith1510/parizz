@@ -15,6 +15,7 @@ type Name =
   | 'sliders'
   | 'chevron'
   | 'back'
+  | 'forward'
   | 'eye'
   | 'eye-off'
   | 'play'
@@ -101,6 +102,7 @@ export function Icon({
     ),
     chevron: <path d="m8 10 4 4 4-4" />,
     back: <path d="m14 5-7 7 7 7M7 12h14" />,
+    forward: <path d="m10 5 7 7-7 7M17 12H3" />,
     eye: (
       <>
         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />

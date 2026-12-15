@@ -42,7 +42,7 @@ export function SearchForm({ filters, base = '/discover' }: { filters: Filters; 
         id="gift-search"
         key={filters.q}
         defaultValue={filters.q}
-        placeholder="Something for a coffee person?"
+        placeholder="Search gifts"
         maxLength={100}
       />
       {Object.entries(filters)

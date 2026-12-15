@@ -210,7 +210,7 @@ test('keyboard focus is visible and form fields fit a mobile viewport', async ({
   expect(parseFloat(style.font)).toBeGreaterThanOrEqual(16);
   expect(parseFloat(style.outline)).toBeGreaterThanOrEqual(2);
 });
-test('mobile budget controls fit and advanced filters expand', async ({ page }) => {
+test('mobile filters keep the feed in view and apply a choice immediately', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/discover?budget=2000');
   await expect(page.locator('.pill').first()).toBeVisible();
@@ -218,13 +218,38 @@ test('mobile budget controls fit and advanced filters expand', async ({ page }) 
     .locator('.pill')
     .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().right));
   expect(Math.max(...pills)).toBeLessThanOrEqual(390);
-  await expect(page.getByLabel('Who’s it for?')).not.toBeVisible();
-  await page.getByRole('button', { name: 'Make it personal', exact: true }).click();
-  await expect(page.getByLabel('Who’s it for?')).toBeVisible();
-  await page.getByRole('combobox', { name: 'Who’s it for?', exact: true }).click();
+  const feed = page.locator('#finds');
+  const recipient = page.getByRole('combobox', { name: 'Recipient', exact: true });
+  const more = page.getByRole('button', { name: 'More filters' });
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await expect(more).toHaveText('');
+  await expect(more.locator('svg')).toBeVisible();
+  expect((await more.boundingBox())!.x).toBeGreaterThanOrEqual(Math.max(...pills));
+  await expect(page.locator('#personal-filters')).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Under ₹2,000', exact: true })).toBeVisible();
+  await more.click();
+  await expect(recipient).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const top = (await feed.boundingBox())!.y;
+  expect(top).toBeLessThan(420);
+  const trigger = (await recipient.boundingBox())!;
+  await recipient.click();
+  const menu = (await page.getByRole('listbox').boundingBox())!;
+  expect(menu.y).toBeGreaterThanOrEqual(trigger.y + trigger.height);
+  expect(menu.height).toBeLessThanOrEqual(230);
+  expect((await feed.boundingBox())!.y).toBe(top);
   await page.getByRole('option', { name: 'Friend', exact: true }).click();
-  await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page).toHaveURL(/recipient=friend/, { timeout: 15000 });
+  await expect(page).toHaveURL(/budget=2000/);
+  await expect(page.getByRole('listbox')).toBeHidden();
+  await page.getByRole('button', { name: 'Fewer filters' }).click();
+  await expect(recipient).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Remove recipient filter' })).toBeVisible();
+  await page.reload();
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('link', { name: 'Remove recipient filter' }).click();
+  await expect(page).not.toHaveURL(/recipient=friend/, { timeout: 15000 });
+  await expect(page).toHaveURL(/budget=2000/);
 });
 test('client navigation streams URL-dependent pages without framework errors', async ({ page }) => {
   const errors: string[] = [];

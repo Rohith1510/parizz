@@ -648,10 +648,13 @@ legend {
   padding-inline: var(--space-xs);
   text-decoration: underline;
 }
-.active-filters {
+.active-filters,
+.filter-chips {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
+}
+.active-filters {
   margin-top: var(--space-md);
 }
 .active-filter {
@@ -1097,13 +1100,19 @@ legend {
   margin-top: var(--space-2xs);
 }
 .tag {
-  background: var(--color-paper-2);
+  background: var(--color-mint-paper);
+  border: 1px solid var(--color-mint-deep);
+  color: var(--color-ink);
   padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-pill);
   font-size: var(--text-sm);
-  min-height: 40px;
+  font-weight: 600;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
+}
+.tag:hover {
+  background: var(--color-mint);
 }
 .commercial-note {
   border-top: 1px solid var(--color-rule);
@@ -1630,9 +1639,6 @@ td a {
   background: var(--color-paper-2);
   border-radius: var(--radius-card);
 }
-.mobile-filter-toggle {
-  display: none;
-}
 .photo-focal-cup {
   object-position: 20% 65%;
 }
@@ -1827,8 +1833,10 @@ td a {
   .search-form > svg {
     width: 19px;
   }
-  .search-form input {
+  .search-form input[type='search'] {
     font-size: var(--text-md);
+    min-height: 44px;
+    padding-block: var(--space-xs);
   }
   .search-form button {
     min-width: 80px;
@@ -1838,7 +1846,7 @@ td a {
     font-size: var(--text-sm);
   }
   .budget-row {
-    padding-block: var(--space-lg);
+    padding-block: var(--space-md) var(--space-sm);
     gap: var(--space-sm);
   }
   .budget-row > span {
@@ -1865,44 +1873,73 @@ td a {
     flex: 1.4;
   }
   .filter-area {
-    padding-block: var(--space-md);
+    padding: 0 0 var(--space-md);
+    border-top: 0;
   }
   .filter-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+  .filter-intro,
+  .filter-bar > .btn {
     display: none;
-    gap: var(--space-sm);
-    margin-top: var(--space-md);
-  }
-  .filter-area[data-open='true'] .filter-bar {
-    display: flex;
-  }
-  .filter-intro {
-    display: none;
-  }
-  .mobile-filter-toggle {
-    background: none;
-    color: var(--color-ink);
-    border: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    font-size: var(--text-sm);
-    min-height: 44px;
-    width: 100%;
-    padding: 0;
-  }
-  .mobile-filter-toggle > svg:last-child {
-    margin-left: auto;
   }
   .select-wrap {
     min-width: 0;
-    flex-basis: 100%;
     max-width: none;
   }
-  .filter-bar > .btn {
-    flex: 1;
+  .filter-bar .gift-control-trigger {
+    justify-content: center;
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-2xs);
+    gap: var(--space-2xs);
+    font-size: clamp(0.75rem, 3.65vw, var(--text-sm));
+    font-weight: 600;
+    border-radius: var(--radius-input);
+    border-color: var(--color-edge);
+    background: var(--fibre), var(--color-card);
+    box-shadow: 0 2px 0 var(--color-edge);
   }
-  .clear-link {
+  .filter-bar .gift-control-trigger svg {
+    width: 15px;
+  }
+  .filter-bar .gift-control-trigger:not([data-placeholder]) {
+    background: var(--color-mint-paper);
+    border-color: var(--color-mint-deep);
+    box-shadow: 0 2px 0 var(--color-mint-deep);
+  }
+  .filter-bar .gift-control-trigger[data-state='open'] {
+    border-color: var(--color-ink);
+  }
+  .filter-bar .gift-control-trigger[data-state='open'] svg {
+    transform: rotate(180deg);
+  }
+  .active-filters {
+    margin-top: var(--space-sm);
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: calc(-1 * var(--space-xs));
+  }
+  .filter-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    align-items: center;
+    scrollbar-width: thin;
+  }
+  .active-filter,
+  .active-filters .clear-link {
+    flex: none;
+    white-space: nowrap;
     font-size: var(--text-sm);
+    color: var(--color-ink);
+  }
+  .active-filter:focus-visible {
+    outline-offset: -3px;
+  }
+  .active-filters .clear-link {
+    padding-right: 0;
   }
   .gift-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

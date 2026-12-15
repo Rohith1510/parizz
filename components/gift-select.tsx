@@ -1,6 +1,8 @@
 'use client';
 
 import * as Select from '@radix-ui/react-select';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from './icon';
 import { RequiredMark } from './required-mark';
 import './gift-select.css';
@@ -17,6 +19,7 @@ export function GiftSelect({
   hideLabel = false,
   allowClear = true,
   required = false,
+  compact = false,
 }: {
   id: string;
   name?: string;
@@ -29,7 +32,9 @@ export function GiftSelect({
   hideLabel?: boolean;
   allowClear?: boolean;
   required?: boolean;
+  compact?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
   const choices = allowClear ? [{ value: '__any__', label: placeholder }, ...options] : options;
   return (
     <div className="gift-control-field">
@@ -39,23 +44,44 @@ export function GiftSelect({
         </span>
       </label>
       <Select.Root
+        open={open}
+        onOpenChange={setOpen}
         name={name}
         value={value}
         onValueChange={(next) => onChange(next === '__any__' ? '' : next)}
         disabled={disabled}
         required={required}
       >
-        <Select.Trigger id={id} aria-labelledby={`${id}-label`} className="gift-control-trigger">
-          <Select.Value placeholder={placeholder} />
+        <Select.Trigger
+          id={id}
+          aria-labelledby={`${id}-label`}
+          aria-description={
+            compact ? options.find((option) => option.value === value)?.label : undefined
+          }
+          className="gift-control-trigger"
+        >
+          {compact ? <span>{title}</span> : <Select.Value placeholder={placeholder} />}
           <Select.Icon>
             <Icon name="chevron" size={18} />
           </Select.Icon>
         </Select.Trigger>
+        {/* Keep the tap on the dismissal surface through click, so it cannot reopen the trigger. */}
+        {open &&
+          createPortal(
+            <div
+              aria-hidden="true"
+              className="gift-select-dismiss"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => setOpen(false)}
+            />,
+            document.body,
+          )}
         <Select.Portal>
           <Select.Content
-            className="gift-select-menu"
+            className={compact ? 'gift-select-menu gift-select-menu--compact' : 'gift-select-menu'}
             position="popper"
-            align="start"
+            side="bottom"
+            align={compact ? 'center' : 'start'}
             sideOffset={6}
             collisionPadding={12}
           >

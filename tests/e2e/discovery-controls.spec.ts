@@ -11,20 +11,71 @@ async function expectMenuFits(menu: Locator, width: number, height: number) {
   expect(await menu.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 }
 
+test.describe('Mobile discovery', () => {
+  test.use({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true });
+
+  test('touch dismissal closes the menu without selecting or tapping through', async ({ page }) => {
+    await page.goto('/discover');
+    const category = page.getByRole('combobox', { name: 'Category', exact: true });
+    await page.getByRole('button', { name: 'More filters' }).tap();
+    await expect(category).toBeVisible();
+    const menu = page.getByRole('listbox');
+    const trigger = (await category.boundingBox())!;
+    const outside = (await page
+      .getByRole('combobox', { name: 'Occasion', exact: true })
+      .boundingBox())!;
+    for (const target of [trigger, outside]) {
+      await category.tap();
+      await expect(menu).toBeVisible();
+      await page.touchscreen.tap(target.x + target.width / 2, target.y + target.height / 2);
+      await expect(menu).toHaveCount(0);
+      await expect(category).toBeFocused();
+      await expect(page).toHaveURL('/discover');
+    }
+  });
+
+  test('scroll direction hides and returns usable mobile filters', async ({ page }) => {
+    await page.goto('/discover');
+    const bar = page.locator('.discover-toolbar');
+    const category = page.getByRole('combobox', { name: 'Category', exact: true });
+    const more = page.getByRole('button', { name: 'More filters' });
+    await expect(more).toBeVisible();
+    // Ensure a long page even when there are only a few published gifts.
+    await page.addStyleTag({ content: '#finds { min-height: 2200px }' });
+    const bottom = () => bar.evaluate((el) => el.getBoundingClientRect().bottom);
+    await page.evaluate(() => window.scrollTo(0, 560));
+    await expect.poll(bottom).toBeLessThanOrEqual(1);
+    await page.evaluate(() => window.scrollTo(0, 490));
+    await expect.poll(() => bar.evaluate((el) => el.getBoundingClientRect().top)).toBeCloseTo(0, 0);
+    await more.tap();
+    await category.tap();
+    await expectMenuFits(page.getByRole('listbox'), 390, 760);
+    await page.touchscreen.tap(20, 600);
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, 610));
+    await expect.poll(bottom).toBeLessThanOrEqual(1);
+  });
+});
+
 for (const width of [320, 390, 768, 1440]) {
   test(`personal filters use bounded paper menus and preserve URL navigation at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/discover?budget=1000');
-    if (width <= 600)
-      await page.getByRole('button', { name: 'Make it personal', exact: true }).click();
-    for (const [title, choice] of [
-      ['Who’s it for?', 'Friend'],
-      ['Their interests', 'Tech & games'],
-      ['The occasion', 'Birthday'],
+    const mobile = width <= 600;
+    const more = page.getByRole('button', { name: 'More filters' });
+    if (mobile) await more.click();
+    else await expect(more).toBeHidden();
+    for (const [title, shortTitle, choice] of [
+      ['Who’s it for?', 'Recipient', 'Friend'],
+      ['Their interests', 'Category', 'Tech & games'],
+      ['The occasion', 'Occasion', 'Birthday'],
     ]) {
-      const trigger = page.getByRole('combobox', { name: title, exact: true });
+      const trigger = page.getByRole('combobox', {
+        name: mobile ? shortTitle : title,
+        exact: true,
+      });
       await trigger.click();
       const menu = page.getByRole('listbox');
       await expectMenuFits(menu, width, 844);
@@ -32,9 +83,10 @@ for (const width of [320, 390, 768, 1440]) {
         await page.screenshot({ path: `.hallmark/screens/discover-menu-${width}.png` });
       await page.getByRole('option', { name: choice, exact: true }).click();
       await expect(trigger).toBeFocused();
-      await expect(trigger).toHaveText(choice);
+      if (mobile) await expect(trigger).toHaveAccessibleDescription(choice);
+      else await expect(trigger).toHaveText(choice);
     }
-    await page.getByRole('button', { name: 'Apply', exact: true }).click();
+    if (!mobile) await page.getByRole('button', { name: 'Apply', exact: true }).click();
     await expect(page).toHaveURL(/recipient=friend/, { timeout: 15000 });
     await expect(page).toHaveURL(/interest=tech-games/);
     await expect(page).toHaveURL(/occasion=birthday/);
@@ -43,17 +95,21 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(page).not.toHaveURL(/interest=tech-games/);
     await page.goBack();
     await expect(page).toHaveURL(/interest=tech-games/);
-    const interests = page.getByRole('combobox', { name: 'Their interests', exact: true });
-    if (!(await interests.isVisible()))
-      await page.getByRole('button', { name: 'Make it personal', exact: true }).click();
-    await expect(interests).toHaveText('Tech & games');
+    const interests = page.getByRole('combobox', {
+      name: mobile ? 'Category' : 'Their interests',
+      exact: true,
+    });
+    if (mobile) await expect(interests).toHaveAccessibleDescription('Tech & games');
+    else await expect(interests).toHaveText('Tech & games');
     await interests.focus();
     await page.keyboard.press('Space');
     await page.keyboard.press('Escape');
     await expect(interests).toBeFocused();
     await interests.click();
-    await page.getByRole('option', { name: 'Their interests', exact: true }).click();
-    await page.getByRole('button', { name: 'Apply', exact: true }).click();
+    await page
+      .getByRole('option', { name: mobile ? 'Any category' : 'Their interests', exact: true })
+      .click();
+    if (!mobile) await page.getByRole('button', { name: 'Apply', exact: true }).click();
     await expect(page).not.toHaveURL(/interest=tech-games/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,

@@ -16,6 +16,26 @@ for (const width of [390, 768, 1440]) {
       true,
     );
     await page.evaluate(() => document.fonts.ready);
+    const searchbox = page.getByRole('searchbox', { name: 'Search gifts' });
+    await searchbox.focus();
+    const focusBottom = await page.locator('.search-form').evaluate((form) => {
+      const style = getComputedStyle(form);
+      return (
+        form.getBoundingClientRect().bottom +
+        parseFloat(style.outlineOffset) +
+        parseFloat(style.outlineWidth)
+      );
+    });
+    expect((await page.locator('.discover-toolbar').boundingBox())!.y).toBeGreaterThanOrEqual(
+      focusBottom,
+    );
+    await searchbox.blur();
+    if (width === 1440) {
+      const heading = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+      const search = (await page.getByRole('searchbox').boundingBox())!;
+      expect(Math.abs(heading.y - search.y)).toBeLessThan(24);
+      expect((await page.locator('#finds').boundingBox())!.y).toBeLessThan(300);
+    }
     await page.screenshot({
       path: `.hallmark/screens/discover-route-${width}.png`,
       fullPage: true,

@@ -9,6 +9,7 @@ import { parseFilters } from '@/lib/domain';
 import { discover } from '@/lib/gifts/queries';
 import { SearchForm, Budgets, EmptyState, Pagination } from '@/components/discovery';
 import { FilterBar } from '@/components/filters';
+import { DiscoveryToolbar } from '@/components/discovery-toolbar';
 import { GiftCard } from '@/components/gift-card';
 export default function Page(props: Parameters<typeof DiscoverPage>[0]) {
   return (
@@ -33,25 +34,21 @@ async function DiscoverPage({
     filters.page > 1 ||
     filters.cursor,
   );
-  const content = (
-    <>
-      <section aria-label="Find a gift">
-        <SearchForm filters={filters} />
-        <Budgets filters={filters} />
+  return (
+    <section aria-label="Find a gift" className="container page discovery-page discover-results">
+      <DiscoveryToolbar
+        search={<SearchForm filters={filters} />}
+        budgets={<Budgets filters={filters} />}
+      >
         <FilterBar filters={filters} />
-      </section>
+      </DiscoveryToolbar>
       <section className="feed-section" id="finds">
-        <div className="section-heading">
-          <div>
-            <h2>{filtered ? 'Your kind of finds' : 'Good finds, passed along.'}</h2>
-            <p>
-              {result.count
-                ? `${result.count} ${result.count === 1 ? 'gift' : 'gifts'} from the community`
-                : 'Thoughtful things. A story behind each one.'}
-            </p>
-          </div>
-          <span className="sort-label">Curated for a good surprise</span>
-        </div>
+        <h2 className="visually-hidden">{filtered ? 'Your kind of finds' : 'Community gifts'}</h2>
+        {result.count > 0 && (
+          <p className="discover-count" role="status">
+            {result.count} {result.count === 1 ? 'gift' : 'gifts'} from the community
+          </p>
+        )}
         {result.gifts.length ? (
           <div className="gift-grid">
             {result.gifts.map((gift, i) => (
@@ -70,15 +67,6 @@ async function DiscoverPage({
           hasPrevious={result.hasPrevious}
         />
       </section>
-    </>
-  );
-  return (
-    <div className="container page discovery-page">
-      <div className="page-intro">
-        <h1>Discover thoughtful gifts.</h1>
-        <p>Good finds from people and small makers. Find something that feels like them.</p>
-      </div>
-      {content}
-    </div>
+    </section>
   );
 }

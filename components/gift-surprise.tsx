@@ -1,11 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { createScope, createTimeline } from 'animejs';
 import { HeroSurpriseArt } from './hero-surprise-art';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { observeScrollActivity } from '@/lib/scroll-activity';
 
 gsap.registerPlugin(useGSAP);
 export function GiftSurprise() {
@@ -16,7 +15,7 @@ export function GiftSurprise() {
     ribbon = useRef<ReturnType<typeof createTimeline> | null>(null),
     paperMotion = useRef<ReturnType<typeof createScope> | null>(null),
     tilt = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc; z: gsap.QuickToFunc } | null>(null),
-    scrolling = useRef(false),
+    pointer = useRef<{ x: number; y: number } | null>(null),
     transitioning = useRef(false);
   const [opened, setOpened] = useState(false),
     [busy, setBusy] = useState(false),
@@ -24,7 +23,7 @@ export function GiftSurprise() {
   useEffect(() => () => paperMotion.current?.revert(), []);
   const id = useId();
   const { contextSafe } = useGSAP({ scope });
-  const stopTilt = useCallback(() => {
+  const stopTilt = () => {
     if (tilt.current) {
       tilt.current.x.tween.kill();
       tilt.current.y.tween.kill();
@@ -32,32 +31,8 @@ export function GiftSurprise() {
       tilt.current = null;
     }
     gsap.killTweensOf('.parcel-object, .parcel-bow, .parcel-shadow');
-  }, []);
-  useEffect(
-    () =>
-      observeScrollActivity(
-        contextSafe((active: boolean) => {
-          scrolling.current = active;
-          if (!active || busy || opened || transitioning.current) return;
-          if (!tilt.current && !gsap.isTweening('.parcel-object, .parcel-bow, .parcel-shadow'))
-            return;
-          stopTilt();
-          gsap.set('.parcel-object', { rotationX: 0, rotationY: 0, rotation: -4, y: 0 });
-          gsap.set('.parcel-shadow', { scaleX: 1, opacity: 1 });
-          gsap.set('.parcel-bow', { rotation: 0 });
-        }),
-      ),
-    [busy, opened, contextSafe, stopTilt],
-  );
-  const canTilt = (event: PointerEvent<HTMLButtonElement>) =>
-    event.pointerType === 'mouse' &&
-    !busy &&
-    !opened &&
-    !scrolling.current &&
-    !transitioning.current &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const enter = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!canTilt(event)) return;
+  };
+  const startTilt = () => {
     stopTilt();
     const settings = { duration: 0.35, ease: 'power2.out' };
     tilt.current = {
@@ -75,23 +50,27 @@ export function GiftSurprise() {
       ],
       ease: 'power2.inOut',
     });
+    return tilt.current;
   };
   const move = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!canTilt(event)) return;
-    if (!tilt.current) enter(event);
-    if (!tilt.current) return;
+    if (event.pointerType !== 'mouse' || busy || opened || transitioning.current) return;
+    // Scrolling can move the parcel under a stationary pointer.
+    if (pointer.current?.x === event.clientX && pointer.current.y === event.clientY) return;
+    pointer.current = { x: event.clientX, y: event.clientY };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const bounds = event.currentTarget.getBoundingClientRect();
+    const motion = tilt.current ?? contextSafe(startTilt)();
     const x = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width) * 2 - 1));
     const y = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height) * 2 - 1));
-    tilt.current.x(-y * 10);
-    tilt.current.y(x * 14);
-    tilt.current.z(-4 + x * 3);
+    motion.x(-y * 10);
+    motion.y(x * 14);
+    motion.z(-4 + x * 3);
   };
-  const leave = () => {
-    if (busy || opened || transitioning.current) return;
+  const leave = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === 'mouse') pointer.current = { x: event.clientX, y: event.clientY };
+    if (!tilt.current || busy || opened || transitioning.current) return;
     stopTilt();
-    const duration =
-      scrolling.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.5;
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.5;
     gsap.to('.parcel-object', {
       rotationX: 0,
       rotationY: 0,
@@ -246,9 +225,8 @@ export function GiftSurprise() {
         className="present-trigger"
         type="button"
         onClick={() => contextSafe(open)()}
-        onPointerEnter={(event) => contextSafe(enter)(event)}
-        onPointerMove={(event) => contextSafe(move)(event)}
-        onPointerLeave={() => contextSafe(leave)()}
+        onPointerMove={move}
+        onPointerLeave={(event) => contextSafe(leave)(event)}
         disabled={busy}
         aria-expanded={opened}
         aria-controls={id}

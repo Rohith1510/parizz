@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { waapi, createScope, stagger } from 'animejs';
-import { observeScrollActivity } from '@/lib/scroll-activity';
 
 type Flower = {
   x: number;
@@ -82,12 +81,11 @@ function Plant({ flower }: { flower: Flower }) {
 
 export function HumScenery({ footer = false }: { footer?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
-  const syncMotion = useRef(() => {});
   useEffect(() => {
     const element = root.current;
     if (!element) return;
     let visible = false;
-    let scrolling = false;
+    let syncMotion = () => {};
     const scope = createScope({
       root,
       mediaQueries: { reduced: '(prefers-reduced-motion: reduce)' },
@@ -96,7 +94,7 @@ export function HumScenery({ footer = false }: { footer?: boolean }) {
       const motions: ReturnType<typeof waapi.animate>[] = [];
       let playing = false;
       if (!reduced) {
-        const breeze = { alternate: true, loop: true, ease: 'inOutSine', autoplay: false };
+        const breeze = { alternate: true, loop: true, ease: 'ease-in-out', autoplay: false };
         // Whole transform strings use native compositor animation, with no per-frame JS writes.
         if (!footer)
           motions.push(
@@ -107,52 +105,42 @@ export function HumScenery({ footer = false }: { footer?: boolean }) {
               delay: stagger(75),
             }),
           );
+        // Keep the horizon anchored to the page during even a one-pixel vertical scroll.
         motions.push(
           waapi.animate('.hum-soil--mint', {
             ...breeze,
-            transform: ['translate3d(-24px, -4px, 0)', 'translate3d(24px, 4px, 0)'],
+            transform: ['translateX(-24px)', 'translateX(24px)'],
             duration: 3800,
           }),
           waapi.animate('.hum-soil--green', {
             ...breeze,
-            transform: ['translate3d(18px, 3px, 0)', 'translate3d(-18px, -3px, 0)'],
+            transform: ['translateX(18px)', 'translateX(-18px)'],
             duration: 3100,
           }),
         );
       }
-      syncMotion.current = () => {
-        const running = !reduced && visible && !document.hidden && !scrolling;
+      // Let the compositor carry the breeze through slow scroll gestures.
+      syncMotion = () => {
+        const running = !reduced && visible && !document.hidden;
         if (playing !== running) {
           playing = running;
           motions.forEach((motion) => (running ? motion.resume() : motion.pause()));
         }
-        const state = reduced
-          ? 'reduced'
-          : !visible || document.hidden
-            ? 'offscreen'
-            : scrolling
-              ? 'scrolling'
-              : 'running';
+        const state = reduced ? 'reduced' : running ? 'running' : 'offscreen';
         if (element.dataset.motion !== state) element.dataset.motion = state;
       };
-      syncMotion.current();
-    });
-    const stopObservingScroll = observeScrollActivity((active) => {
-      scrolling = active;
-      syncMotion.current();
+      syncMotion();
     });
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      syncMotion.current();
+      syncMotion();
     });
     observer.observe(element);
-    const onVisibility = () => syncMotion.current();
+    const onVisibility = () => syncMotion();
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       observer.disconnect();
-      stopObservingScroll();
       document.removeEventListener('visibilitychange', onVisibility);
-      syncMotion.current = () => {};
       scope.revert();
     };
   }, [footer]);

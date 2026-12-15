@@ -20,29 +20,8 @@ for (const width of [390, 768, 1440]) {
     await expect(
       page.getByRole('button', { name: /(?:Play|Pause) (?:hero|footer) scenery/ }),
     ).toHaveCount(0);
-    // Capture the transient state inside the real scroll event, without racing its idle timer.
-    await hero.evaluate((element) => {
-      window.addEventListener(
-        'scroll',
-        () => {
-          element.setAttribute(
-            'data-scroll-check',
-            JSON.stringify({
-              state: element.getAttribute('data-motion'),
-              paused: element
-                .getAnimations({ subtree: true })
-                .every((animation) => animation.playState === 'paused'),
-            }),
-          );
-        },
-        { once: true, passive: true },
-      );
-    });
     await page.mouse.wheel(0, 100);
-    await expect(hero).toHaveAttribute(
-      'data-scroll-check',
-      JSON.stringify({ state: 'scrolling', paused: true }),
-    );
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
     await expect(hero).toHaveAttribute('data-motion', 'running');
     await footer.scrollIntoViewIfNeeded();
     await expect(footer).toHaveAttribute('data-motion', 'running');

@@ -270,8 +270,8 @@ test('client navigation streams URL-dependent pages without framework errors', a
   ).toBeVisible();
   await page
     .getByRole('navigation', { name: 'Main navigation' })
-    .getByRole('link', { name: 'Find my gift', exact: true })
+    .getByRole('link', { name: 'Discover', exact: true })
     .click();
-  await expect(page.getByRole('heading', { name: 'A good gift starts with them.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Discover thoughtful gifts.' })).toBeVisible();
   expect(errors).toEqual([]);
 });

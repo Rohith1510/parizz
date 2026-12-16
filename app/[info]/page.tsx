@@ -54,8 +54,8 @@ async function InfoPage({ params }: { params: Promise<{ info: string }> }) {
             ready, visit the original seller. Prices are what contributors paid, saw, or stated on
             the date shown. Confirm availability, delivery and current prices with the seller.
           </p>
-          <Link className="btn primary" href="/finder">
-            Find their gift
+          <Link className="btn primary" href="/discover">
+            Browse gifts
           </Link>
         </>
       ) : info === 'guidelines' ? (

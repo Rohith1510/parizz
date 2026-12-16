@@ -13,7 +13,6 @@ export async function Header() {
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           <Link href="/discover">Discover</Link>
-          <Link href="/finder">Find my gift</Link>
           <Link href="/saved">
             <Icon name="heart" size={17} />
             Saved
@@ -61,7 +60,6 @@ export function Footer() {
             <p className="hum-mast__line">Good finds deserve to be shared.</p>
             <nav className="hum-mast__links" aria-label="Footer">
               <Link href="/discover">Discover</Link>
-              <Link href="/finder">Find my gift</Link>
               <Link href="/about">How Parizz works</Link>
               <Link href="/share">Share a find</Link>
             </nav>
@@ -90,10 +88,6 @@ export function Footer() {
         <Link href="/discover">
           <Icon name="search" />
           <span>Discover</span>
-        </Link>
-        <Link href="/finder">
-          <Icon name="gift" />
-          <span>Find my gift</span>
         </Link>
         <Link href="/saved">
           <Icon name="heart" />

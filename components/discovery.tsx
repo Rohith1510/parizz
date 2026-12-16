@@ -15,10 +15,7 @@ export function DiscoveryHero() {
           </h1>
           <p>Find gifts you wouldn’t spot in your usual shops.</p>
           <div className="hum-hero__actions">
-            <Link className="btn primary" href="/finder">
-              Find their gift
-            </Link>
-            <Link className="btn secondary" href="/discover">
+            <Link className="btn primary" href="/discover">
               Explore the finds
             </Link>
           </div>

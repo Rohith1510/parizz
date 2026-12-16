@@ -1,6 +1,6 @@
 'use client';
 import { GiftSelect } from './gift-select';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toggleSave, reportGift } from '@/lib/gifts/actions';
 import { Icon } from './icon';
@@ -13,7 +13,7 @@ export function SaveButton({
   saved: boolean;
   compact?: boolean;
 }) {
-  const [active, setActive] = useState(saved),
+  const [confirmed, setConfirmed] = useState(false),
     [error, setError] = useState('');
   const [pending, start] = useTransition();
   const router = useRouter(),
@@ -23,9 +23,16 @@ export function SaveButton({
     <div className={compact ? 'save-wrap' : 'save-control'}>
       <button
         type="button"
-        className={compact ? 'save-icon ' + (active ? 'is-saved' : '') : 'btn secondary'}
-        aria-label={active ? 'Unsave gift' : 'Save gift'}
-        aria-pressed={active}
+        className={[
+          compact ? 'save-icon' : 'btn secondary',
+          saved && 'is-saved',
+          confirmed && saved && 'save-confirmed',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        aria-label={saved ? 'Unsave gift' : 'Save gift'}
+        aria-pressed={saved}
+        aria-busy={pending}
         disabled={pending}
         onClick={() =>
           start(async () => {
@@ -33,7 +40,7 @@ export function SaveButton({
             try {
               const result = await toggleSave(
                 giftId,
-                !active,
+                !saved,
                 pathname + (params.size ? '?' + params : ''),
               );
               if (result.signIn) {
@@ -42,7 +49,7 @@ export function SaveButton({
               }
               if (result.error) setError(result.error);
               else {
-                setActive(Boolean(result.saved));
+                setConfirmed(Boolean(result.saved));
                 router.refresh();
               }
             } catch {
@@ -52,7 +59,7 @@ export function SaveButton({
         }
       >
         <Icon name="heart" size={compact ? 20 : 18} />
-        {!compact && (pending ? 'Saving…' : active ? 'Saved' : 'Save gift')}
+        {!compact && (pending ? (saved ? 'Removing…' : 'Saving…') : saved ? 'Saved' : 'Save gift')}
       </button>
       {error && (
         <p className="control-error" role="alert">
@@ -64,10 +71,16 @@ export function SaveButton({
 }
 export function ShareButton() {
   const [message, setMessage] = useState('');
+  const copied = message === 'Link copied';
+  useEffect(() => {
+    if (!copied) return;
+    const timeout = window.setTimeout(() => setMessage(''), 2500);
+    return () => window.clearTimeout(timeout);
+  }, [copied]);
   return (
     <div className="share-control">
       <button
-        className="btn secondary"
+        className={copied ? 'btn secondary copied' : 'btn secondary'}
         type="button"
         onClick={async () => {
           try {
@@ -83,10 +96,10 @@ export function ShareButton() {
           }
         }}
       >
-        <Icon name="link" size={18} />
-        Share
+        <Icon name={copied ? 'check' : 'link'} size={18} />
+        {copied ? 'Copied' : 'Share'}
       </button>
-      <span className="status-text" role="status">
+      <span className={copied ? 'visually-hidden' : 'status-text'} role="status">
         {message}
       </span>
     </div>

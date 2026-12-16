@@ -55,7 +55,9 @@ export function DiscoveryToolbar({
   return (
     <>
       <div className="discover-heading" ref={heading}>
-        <h1>Discover thoughtful gifts.</h1>
+        <h1>
+          Discover thoughtful <span className="ink-stroke">gifts.</span>
+        </h1>
         {search}
       </div>
       <div className="discover-toolbar" ref={toolbar}>

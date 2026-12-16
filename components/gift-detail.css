@@ -218,7 +218,8 @@
     width: clamp(48px, 14vw, 64px);
     height: auto;
     aspect-ratio: 1;
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 44px;
   }
   .detail-grid .gallery-position {
     margin-block: var(--space-xs) 0;

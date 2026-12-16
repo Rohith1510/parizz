@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { Header, HeaderFallback, Footer } from '@/components/shell';
 import './globals.css';
+import './interactions.css';
 
 export const metadata: Metadata = {
   icons: { icon: '/nav_logo.png', apple: '/Logo.png' },

@@ -1,0 +1,132 @@
+.auth-page {
+  display: grid;
+  justify-items: center;
+  padding-block: clamp(48px, 7svh, 80px) 32px;
+}
+.auth-form {
+  position: relative;
+  width: min(100%, 460px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  background: var(--grain), var(--color-card);
+  border: 1px solid var(--color-rule);
+  padding: 40px;
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 4px 0 var(--color-edge),
+    var(--shadow-card);
+}
+.auth-form::before {
+  content: '';
+  position: absolute;
+  width: 98px;
+  height: 26px;
+  left: 50%;
+  top: -12px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: var(--grain), var(--color-accent);
+  opacity: 0.86;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    98% 22%,
+    100% 43%,
+    98% 69%,
+    100% 100%,
+    0 100%,
+    2% 74%,
+    0 46%,
+    2% 23%
+  );
+}
+.auth-form h1 {
+  text-align: center;
+  font-size: clamp(1.75rem, 5vw, 2.1rem);
+  margin: 0 auto 4px;
+  line-height: 1.24;
+}
+.auth-form h1 .ink-stroke {
+  white-space: normal;
+}
+.auth-form h1 .ink-stroke::after {
+  animation: none;
+}
+.social-sign-in {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.provider-button {
+  display: grid;
+  place-items: center;
+  height: 58px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-input);
+  box-shadow: 0 3px 0 var(--color-edge);
+  background: var(--fibre), var(--color-fringe);
+  color: var(--color-ink);
+}
+.provider-button > svg {
+  width: 32px;
+  height: 32px;
+}
+.provider-button:hover,
+.provider-button[aria-busy='true'] {
+  background-color: var(--color-paper-2);
+}
+.provider-button[aria-busy='true'] {
+  opacity: 1;
+  border-color: var(--color-accent-deep);
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  height: 1px;
+  background: var(--color-rule);
+  flex: 1;
+}
+.auth-divider,
+.auth-note {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  text-align: center;
+}
+.auth-form :is(.text-button, .back-link) {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.auth-form .back-link {
+  justify-self: center;
+  margin: 0;
+}
+.auth-form .password-field {
+  gap: var(--space-xs);
+}
+.auth-form .btn {
+  margin-bottom: 6px;
+}
+.auth-form .field-hint {
+  margin-top: -12px;
+}
+@media (max-width: 540px) {
+  .auth-page {
+    padding-block: 36px 12px;
+  }
+  .auth-form {
+    padding: 28px clamp(16px, 5vw, 24px) 22px;
+    gap: 16px;
+  }
+  .auth-form::before {
+    width: 78px;
+    height: 22px;
+  }
+  .password-heading .text-button {
+    font-size: 0.8125rem;
+  }
+}

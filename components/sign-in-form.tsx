@@ -1,5 +1,5 @@
 ﻿'use client';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { authenticate, authenticateWithProvider } from '@/lib/auth-actions';
 import { authProviders, providerNames, type AuthProvider } from '@/lib/auth-providers';
@@ -26,12 +26,14 @@ export function SignInForm({
   const [pending, start] = useTransition();
   const [socialProvider, setSocialProvider] = useState<AuthProvider | null>(null);
   const router = useRouter();
+  const heading = useRef<HTMLHeadingElement>(null);
   const changeMode = (value: Mode) => {
     setMode(value);
     setError('');
     setMessage('');
     setPassword('');
     setVisible(false);
+    requestAnimationFrame(() => heading.current?.focus());
   };
   return (
     <form
@@ -56,24 +58,61 @@ export function SignInForm({
       }}
     >
       {!configured && (
-        <p className="form-notice">
-          Sign-in is waiting for the Parizz service to be connected. You can still browse
-          discoveries.
-        </p>
+        <p className="form-notice">Sign-in is unavailable. You can still browse gifts.</p>
       )}
-      <h2>
-        {mode === 'signup'
-          ? 'Create your account'
-          : mode === 'forgot'
-            ? 'Reset your password'
-            : mode === 'reset'
-              ? 'Choose a new password'
-              : 'Sign in'}
-      </h2>
+      <h1 key={mode} ref={heading} tabIndex={-1}>
+        <span className="ink-stroke">
+          {mode === 'signup'
+            ? 'Create your account'
+            : mode === 'forgot'
+              ? 'Reset your password'
+              : mode === 'reset'
+                ? 'Choose a new password'
+                : 'Sign in'}
+        </span>
+      </h1>
       {error && (
         <p className="form-error" role="alert">
           {error}
         </p>
+      )}
+      {(mode === 'login' || mode === 'signup') && (
+        <>
+          <div className="social-sign-in" role="group" aria-label="Sign in with a social account">
+            {authProviders.map((provider) => (
+              <button
+                key={provider}
+                type="button"
+                className="provider-button"
+                aria-label={'Continue with ' + providerNames[provider]}
+                title={'Continue with ' + providerNames[provider]}
+                aria-busy={pending && socialProvider === provider}
+                disabled={pending || !configured}
+                onClick={() => {
+                  setError('');
+                  setMessage('');
+                  setSocialProvider(provider);
+                  start(async () => {
+                    try {
+                      const result = await authenticateWithProvider({ provider, next });
+                      if ('url' in result) window.location.assign(result.url);
+                      else setError(result.error);
+                    } catch {
+                      setError('Connection interrupted. Please try signing in again.');
+                    } finally {
+                      setSocialProvider(null);
+                    }
+                  });
+                }}
+              >
+                <ProviderIcon provider={provider} />
+              </button>
+            ))}
+          </div>
+          <div className="auth-divider">
+            <span>or use email</span>
+          </div>
+        </>
       )}
       <label htmlFor="email">
         Your email
@@ -158,58 +197,18 @@ export function SignInForm({
                 ? 'Save password'
                 : 'Sign in'}
       </button>
-      {(mode === 'login' || mode === 'signup') && (
-        <>
-          <div className="auth-divider">
-            <span>or sign in with</span>
-          </div>
-          <div className="social-sign-in" aria-label="Sign in with a social account">
-            {authProviders.map((provider) => (
-              <button
-                key={provider}
-                type="button"
-                className="provider-button"
-                aria-label={'Continue with ' + providerNames[provider]}
-                title={'Continue with ' + providerNames[provider]}
-                aria-busy={pending && socialProvider === provider}
-                disabled={pending || !configured}
-                onClick={() => {
-                  setError('');
-                  setMessage('');
-                  setSocialProvider(provider);
-                  start(async () => {
-                    try {
-                      const result = await authenticateWithProvider({ provider, next });
-                      if ('url' in result) window.location.assign(result.url);
-                      else setError(result.error);
-                    } catch {
-                      setError('Connection interrupted. Please try signing in again.');
-                    } finally {
-                      setSocialProvider(null);
-                    }
-                  });
-                }}
-              >
-                <ProviderIcon provider={provider} />
-              </button>
-            ))}
-          </div>
-        </>
-      )}
       {mode === 'login' ? (
-        <>
-          <p className="auth-note">
-            New to Parizz?{' '}
-            <button
-              className="text-button"
-              type="button"
-              disabled={pending}
-              onClick={() => changeMode('signup')}
-            >
-              Create an account
-            </button>
-          </p>
-        </>
+        <p className="auth-note">
+          New to Parizz?{' '}
+          <button
+            className="text-button"
+            type="button"
+            disabled={pending}
+            onClick={() => changeMode('signup')}
+          >
+            Create an account
+          </button>
+        </p>
       ) : (
         <button
           className="back-link"

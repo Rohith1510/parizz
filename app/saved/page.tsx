@@ -26,7 +26,9 @@ async function SavedPage({
   return (
     <div className="container page">
       <div className="page-intro">
-        <h1>The good ones, kept close.</h1>
+        <h1>
+          The good ones, kept <span className="ink-stroke">close.</span>
+        </h1>
         <p>Your little collection of “they’d love that”.</p>
       </div>
       {!user ? (

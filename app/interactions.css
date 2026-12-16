@@ -1,0 +1,233 @@
+/* Parizz's cut-paper accents and shared interaction states. */
+.ink-stroke {
+  position: relative;
+  white-space: nowrap;
+  isolation: isolate;
+}
+.ink-stroke::after,
+:is(.desktop-nav a, .account-link)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--grain), var(--color-accent);
+  clip-path: polygon(
+    0 47%,
+    12% 28%,
+    37% 14%,
+    53% 13%,
+    71% 5%,
+    100% 18%,
+    98% 44%,
+    100% 76%,
+    67% 62%,
+    39% 68%,
+    16% 85%,
+    1% 100%,
+    2% 69%
+  );
+  transform-origin: left center;
+}
+.ink-stroke::after {
+  inset: auto -0.03em 0.015em;
+  height: 0.21em;
+}
+:is(.desktop-nav a, .account-link, .mobile-nav a) {
+  position: relative;
+  isolation: isolate;
+  text-decoration: none;
+}
+:is(.desktop-nav a, .account-link)::before {
+  inset: auto -4px 6px;
+  height: 8px;
+  transform: scaleX(0);
+}
+:is(.desktop-nav a, .account-link)[aria-current]::before {
+  transform: scaleX(1);
+}
+.mobile-nav a {
+  flex: 1;
+}
+.mobile-nav a::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 50px;
+  height: 26px;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: var(--grain), var(--color-accent);
+  opacity: 0;
+  transform: scaleX(0.4);
+}
+.mobile-nav a[aria-current]::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+.mobile-nav a[aria-current] {
+  font-weight: 600;
+}
+.gift-card h3 a:hover {
+  text-decoration-thickness: 0.13em;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 0.15em;
+}
+.gift-card .gift-photo {
+  box-shadow: var(--shadow-card);
+}
+.gallery-thumbnails button[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+.auth-form h1:focus {
+  outline: none;
+}
+@keyframes stroke-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes paper-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes unfold {
+  from {
+    transform: scale(0.985, 0.94);
+    opacity: 0.55;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes press-confirm {
+  0% {
+    transform: scale(0.82);
+  }
+  54% {
+    transform: scale(1.14) rotate(-5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes save-pending {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ink-stroke::after {
+    animation: stroke-in var(--dur-long) var(--ease-snap) 100ms backwards;
+  }
+  :is(.desktop-nav a, .account-link, .mobile-nav a)::before {
+    transition:
+      transform var(--dur-short) var(--ease-snap),
+      opacity var(--dur-micro);
+  }
+  .hum-hero__copy > p,
+  .hum-hero__actions {
+    animation: paper-in var(--dur-long) var(--ease-snap) backwards;
+  }
+  .hum-hero__actions {
+    animation-delay: 65ms;
+  }
+  :is(.btn, .gift-control-trigger, .media-expand, .gift-surprise__reset) svg,
+  .brand-logo,
+  .gallery-thumbnails button,
+  .choice span,
+  .provider-button,
+  .gift-reaction-option,
+  .save-icon,
+  .pill,
+  .discover-refine {
+    transition:
+      transform var(--dur-short) var(--ease-snap),
+      background-color var(--dur-micro);
+  }
+  .gift-photo img,
+  .media-thumb img {
+    transition: transform var(--dur-long) var(--ease-snap);
+  }
+  :is(
+    .choice:active span,
+    .save-icon:active,
+    .pill:active,
+    .provider-button:active,
+    .discover-refine:active,
+    .gift-reaction-option:active,
+    .gallery-thumbnails button:active
+  ) {
+    transform: scale(0.95);
+    transition-duration: 80ms;
+  }
+  .gift-select-menu[data-state='open'] {
+    transform-origin: var(--radix-select-content-transform-origin);
+    animation: unfold 160ms var(--ease-snap);
+  }
+  .gift-date-popover[data-state='open'] {
+    transform-origin: var(--radix-popover-content-transform-origin);
+    animation: unfold 160ms var(--ease-snap);
+  }
+  .gift-control-trigger[role='combobox'][data-state='open'] svg {
+    transform: rotate(180deg);
+  }
+  .media-preview-dialog[open] .media-preview-sheet,
+  .report[open] form,
+  .gift-reaction-field,
+  .shop-link-badge,
+  .form-error,
+  .form-notice,
+  .gift-surprise__reset,
+  .discover-refine[aria-expanded='true'] + .filter-area .filter-bar {
+    animation: paper-in var(--dur-short) var(--ease-snap);
+  }
+  .gift-reaction-option[aria-pressed='true'] .gift-reaction-emoji,
+  .save-confirmed svg,
+  .share-control .copied svg {
+    animation: press-confirm 320ms var(--ease-in-out);
+  }
+  :is(.save-wrap, .save-control) [aria-busy='true'] svg {
+    animation: save-pending 550ms ease-in-out 4 alternate;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.desktop-nav a, .account-link):hover::before {
+    transform: scaleX(1);
+  }
+  .wordmark:hover .brand-logo {
+    transform: rotate(-9deg);
+  }
+  :is(.hum-hero__actions, .home-finds) .btn:hover svg {
+    transform: translateX(3px);
+  }
+  .header-actions .primary:hover svg {
+    transform: rotate(90deg);
+  }
+  .gift-surprise__reset:hover svg {
+    transform: rotate(-35deg);
+  }
+  .gift-card:has(h3 a:hover) .gift-photo img,
+  .media-thumb:has(button:hover:not(.media-remove)) img {
+    transform: scale(1.035);
+  }
+  .provider-button:hover,
+  .gallery-thumbnails button:hover,
+  .save-icon:hover:not(:disabled),
+  .pill:not(.selected):hover {
+    transform: translateY(-2px);
+  }
+}

@@ -9,6 +9,11 @@ for (const width of [390, 768, 1440]) {
       await expect(button).toHaveAttribute('type', 'button');
     }
     const email = page.getByLabel('Your email');
+    const providers = page.getByRole('group', { name: 'Sign in with a social account' });
+    await expect(providers.getByRole('button')).toHaveCount(3);
+    expect((await providers.boundingBox())!.y).toBeLessThan((await email.boundingBox())!.y);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in');
+    await expect(page.locator('.sign-in-garden')).toHaveCount(0);
     await email.fill('shopper@example.com');
     const password = page.getByLabel('Password', { exact: true });
     await expect(password).toHaveAttribute('autocomplete', 'current-password');

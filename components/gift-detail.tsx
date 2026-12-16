@@ -4,7 +4,7 @@ import type { GiftWithAuthor } from '@/lib/database.types';
 import { GiftGallery } from './gift-gallery';
 import { formatPrice, dateLabel } from '@/lib/domain';
 import { hasCommercialRelationship } from '@/lib/gift-feedback';
-import { detectShopLink, isGoogleMapsLink } from '@/lib/shop-links';
+import { shopIconFor, isGoogleMapsLink } from '@/lib/shop-links';
 import { GiftStory } from './gift-story';
 import { SaveButton, ShareButton, ReportForm } from './gift-controls';
 import { Icon } from './icon';
@@ -12,9 +12,7 @@ import { GiftDetailToolbar } from './gift-detail-toolbar';
 import './gift-detail.css';
 export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owner?: boolean }) {
   const maps = isGoogleMapsLink(gift.source_url);
-  const shopIcon = maps
-    ? '/shop-icons/google-maps.png'
-    : detectShopLink(gift.source_url || '')?.icon;
+  const shopIcon = shopIconFor(gift.source_url);
   const commercial = hasCommercialRelationship(gift.commercial_disclosure);
   return (
     <div className="container page detail-page">
@@ -73,7 +71,7 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
           <div className="detail-actions">
             {gift.preview ? (
               <Link href="/discover" className="btn primary">
-                Explore real discoveries
+                Browse all gifts
               </Link>
             ) : (
               gift.source_url && (

@@ -107,6 +107,11 @@ export function detectShopLink(value: string) {
   };
 }
 
+export function shopIconFor(value: string | null) {
+  if (!value) return undefined;
+  return isGoogleMapsLink(value) ? '/shop-icons/google-maps.png' : detectShopLink(value)?.icon;
+}
+
 export function isGoogleMapsLink(value: string | null) {
   if (!value || !URL.canParse(value)) return false;
   const url = new URL(value);

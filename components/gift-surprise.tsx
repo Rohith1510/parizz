@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { createScope, createTimeline } from 'animejs';
 import { HeroSurpriseArt } from './hero-surprise-art';
 import gsap from 'gsap';
@@ -17,10 +17,26 @@ export function GiftSurprise() {
     tilt = useRef<{ x: gsap.QuickToFunc; y: gsap.QuickToFunc; z: gsap.QuickToFunc } | null>(null),
     pointer = useRef<{ x: number; y: number } | null>(null),
     transitioning = useRef(false);
-  const [opened, setOpened] = useState(false),
-    [busy, setBusy] = useState(false),
-    [closing, setClosing] = useState(false);
-  useEffect(() => () => paperMotion.current?.revert(), []);
+  const [phase, setPhase] = useState<'closed' | 'opening' | 'open' | 'closing'>('closed');
+  const closing = phase === 'closing';
+  const opened = phase === 'open' || closing;
+  const busy = phase === 'opening' || closing;
+  // Next preserves this page on Back, but animation contexts revert while hidden.
+  // Complete the user's last intent and let CSS render that resting state.
+  useLayoutEffect(
+    () => () => {
+      animation.current?.kill();
+      paperMotion.current?.revert();
+      animation.current = null;
+      paperMotion.current = null;
+      ribbon.current = null;
+      tilt.current = null;
+      pointer.current = null;
+      transitioning.current = false;
+      setPhase((previous) => (previous === 'opening' || previous === 'open' ? 'open' : 'closed'));
+    },
+    [],
+  );
   const id = useId();
   const { contextSafe } = useGSAP({ scope });
   const stopTilt = () => {
@@ -87,18 +103,16 @@ export function GiftSurprise() {
     transitioning.current = true;
     stopTilt();
     gsap.set('.parcel-bow', { rotation: 0 });
-    setBusy(true);
+    setPhase('opening');
     const finish = () => {
       transitioning.current = false;
-      setOpened(true);
-      setBusy(false);
-      requestAnimationFrame(() => resetButton.current?.focus({ preventScroll: true }));
+      setPhase('open');
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body || document.activeElement === trigger.current)
+          resetButton.current?.focus({ preventScroll: true });
+      });
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      gsap.set('.parcel-lid', { opacity: 0 });
-      gsap.set('.parcel-body', { opacity: 0 });
-      gsap.set('.parcel-shadow', { opacity: 0 });
-      gsap.set('.gift-surprise__reveal', { opacity: 1, xPercent: -50, y: 0, rotation: 0 });
       finish();
       return;
     }
@@ -122,22 +136,65 @@ export function GiftSurprise() {
       .to('.parcel-object', { scaleX: 1, scaleY: 1, duration: 0.48, ease: 'power3.out' }, 0.18)
       .to(
         '.parcel-lid',
-        { y: -185, x: 48, rotation: -19, opacity: 0, duration: 0.7, ease: 'power3.inOut' },
-        0.7,
+        { y: -185, x: 48, rotation: -19, opacity: 0, duration: 0.56, ease: 'power3.inOut' },
+        0.48,
       )
       .to(
         '.parcel-body',
-        { y: 105, rotation: 5, opacity: 0, duration: 0.58, ease: 'power2.in' },
-        0.95,
+        { y: 105, rotation: 5, opacity: 0, duration: 0.45, ease: 'power2.in' },
+        0.61,
       )
-      .to('.parcel-shadow', { opacity: 0, duration: 0.45 }, 0.95)
+      .to('.parcel-shadow', { opacity: 0, duration: 0.36 }, 0.61)
       .fromTo(
         '.gift-surprise__reveal',
-        { xPercent: -50, y: 55, rotation: 0, opacity: 0 },
-        { xPercent: -50, y: 0, rotation: 0, opacity: 1, duration: 0.8, ease: 'power3.out' },
-        0.95,
+        { xPercent: -50, y: 36, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
+        0.75,
       )
-      .to({}, { duration: 0.1 }, 2.35);
+      // Keep the last layer and the reset control on the same clock.
+      .from(
+        '.surprise-layer--hamper',
+        {
+          opacity: 0,
+          x: 32,
+          y: 46,
+          scale: 0.88,
+          rotationY: -8,
+          duration: 0.64,
+          ease: 'power3.out',
+        },
+        0.75,
+      )
+      .from(
+        '.surprise-layer--bouquet',
+        {
+          opacity: 0,
+          x: -26,
+          y: 26,
+          scale: 0.9,
+          rotation: -7,
+          duration: 0.62,
+          ease: 'power3.out',
+        },
+        0.86,
+      )
+      .from(
+        '.surprise-layer--teddy',
+        {
+          opacity: 0,
+          y: 36,
+          scale: 0.85,
+          rotation: 5,
+          duration: 0.6,
+          ease: 'back.out(1.35)',
+        },
+        0.99,
+      )
+      .from(
+        '.gift-surprise__reveal h2',
+        { opacity: 0, y: 8, duration: 0.32, ease: 'power2.out' },
+        1.2,
+      );
     paperMotion.current?.revert();
     paperMotion.current = createScope({ root: scope }).add(() => {
       ribbon.current = createTimeline({ defaults: { ease: 'inOut(3)' } })
@@ -171,51 +228,59 @@ export function GiftSurprise() {
           '.parcel-lid',
           '.parcel-body',
           '.gift-surprise__reveal',
+          '.gift-surprise__reveal h2',
+          '.surprise-layer',
           '.parcel-bow',
           '.parcel-shadow',
           '.present-prompt',
         ],
         { clearProps: 'transform,opacity' },
       );
-      setOpened(false);
-      setBusy(false);
-      setClosing(false);
-      requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+      setPhase('closed');
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body)
+          trigger.current?.focus({ preventScroll: true });
+      });
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       finish();
       return;
     }
-    setBusy(true);
-    setClosing(true);
-    paperMotion.current?.add(() => {
-      createTimeline({ defaults: { duration: 420, ease: 'in(3)' } }).add(
-        '.surprise-still-life',
-        { y: 55, scale: 0.9, opacity: 0 },
-        0,
-      );
-    });
+    setPhase('closing');
+    // Back can restore the open artwork without any prior inline transforms.
+    gsap.set('.parcel-body', { y: 105, rotation: 5, opacity: 0 });
+    gsap.set('.parcel-lid', { y: -185, x: 48, rotation: -19, opacity: 0 });
+    gsap.set('.parcel-shadow', { opacity: 0 });
     ribbon.current?.reverse();
     animation.current = gsap
       .timeline({ onComplete: finish })
-      .to('.gift-surprise__reveal', { opacity: 0, y: 85, duration: 0.4, ease: 'power2.in' }, 0.16)
+      .to(
+        '.gift-surprise__reveal',
+        { opacity: 0, y: 62, scale: 0.92, duration: 0.29, ease: 'power2.in' },
+        0,
+      )
       .to(
         '.parcel-body',
         { y: 0, rotation: 0, opacity: 1, duration: 0.45, ease: 'power3.out' },
-        0.4,
+        0.18,
       )
       .to(
         '.parcel-lid',
-        { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.55, ease: 'back.out(1.2)' },
-        0.5,
+        { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.48, ease: 'back.out(1.2)' },
+        0.23,
       )
-      .to('.parcel-object', { rotation: -4, scale: 1, duration: 0.4 }, 0.5)
-      .to('.parcel-shadow', { opacity: 1, duration: 0.4 }, 0.55);
+      .to(
+        '.parcel-object',
+        { rotation: -4, scale: 1, y: 0, rotationX: 0, rotationY: 0, duration: 0.32 },
+        0.23,
+      )
+      .to('.parcel-shadow', { opacity: 1, scaleX: 1, duration: 0.35 }, 0.25);
   };
   return (
     <div
       ref={scope}
       className={'gift-surprise ' + (opened ? 'is-open' : '')}
+      data-phase={phase}
       data-testid="gift-surprise"
       aria-busy={busy}
     >
@@ -270,7 +335,7 @@ export function GiftSurprise() {
         aria-hidden={!opened || closing}
         inert={!opened || closing}
       >
-        <HeroSurpriseArt active={opened || busy} />
+        <HeroSurpriseArt state={opened ? 'settled' : busy ? 'revealing' : undefined} />
         <h2>A find worth giving.</h2>
         {opened && (
           <button
@@ -301,7 +366,7 @@ export function GiftSurprise() {
       <noscript>
         <style>{'.present-trigger{display:none!important}'}</style>
         <div className="gift-surprise__no-script">
-          <HeroSurpriseArt active={false} />
+          <HeroSurpriseArt />
           <p>A find worth giving.</p>
         </div>
       </noscript>

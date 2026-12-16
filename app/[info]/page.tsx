@@ -35,7 +35,15 @@ async function InfoPage({ params }: { params: Promise<{ info: string }> }) {
         <Icon name="back" size={17} />
         Back to Parizz
       </Link>
-      <h1>{titles[info]}</h1>
+      <h1>
+        {info === 'about' ? (
+          <>
+            Gifts worth <span className="ink-stroke">finding</span>
+          </>
+        ) : (
+          titles[info]
+        )}
+      </h1>
       {info === 'about' ? (
         <>
           <p>

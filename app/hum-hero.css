@@ -304,6 +304,41 @@
 .is-open .present-trigger {
   pointer-events: none;
 }
+.gift-surprise[data-phase='open'] :is(.present-trigger, .parcel-shadow) {
+  visibility: hidden;
+}
+.gift-surprise__reveal[hidden] {
+  display: none;
+}
+/* One short shake, then a rest. The bow follows through around its knot. */
+@keyframes parcel-shake {
+  0%, 16%, 28%, 100% { rotate: 0deg; }
+  18% { rotate: -1.25deg; }
+  21% { rotate: 1.65deg; }
+  24% { rotate: -0.85deg; }
+  26% { rotate: 0.4deg; }
+}
+@keyframes bow-wiggle {
+  0%, 16%, 32%, 100% { rotate: 0deg; }
+  19% { rotate: -9deg; }
+  22% { rotate: 10deg; }
+  25% { rotate: -6deg; }
+  28% { rotate: 3deg; }
+  30% { rotate: -1deg; }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .gift-surprise:not(.is-open) .parcel-object {
+    animation: parcel-shake 5s ease-in-out infinite paused;
+  }
+  .gift-surprise:not(.is-open) .parcel-bow {
+    transform-origin: 50% 85%;
+    animation: bow-wiggle 5s ease-in-out infinite paused;
+  }
+  .hum-hero:has(.hum-scenery--hero[data-motion='running'])
+    .gift-surprise[data-phase='closed'] :is(.parcel-object, .parcel-bow) {
+    animation-play-state: running;
+  }
+}
 .parcel-object {
   position: absolute;
   left: 50%;
@@ -470,6 +505,7 @@
   pointer-events: none;
 }
 .is-open .gift-surprise__reveal {
+  transform: translateX(-50%);
   pointer-events: auto;
 }
 .gift-surprise__reveal h2 {
@@ -682,6 +718,45 @@
     margin-top: var(--space-xl);
   }
 }
+@media (min-width: 720px) and (max-width: 960px) {
+  .hum-hero {
+    align-content: center;
+    min-height: clamp(560px, calc(100svh - 140px), 760px);
+    padding-block: 12px 148px;
+  }
+  .hum-hero__inner {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+  .hum-hero__copy h1 {
+    font-size: 5.85vw;
+  }
+  .hum-hero__copy > p {
+    font-size: 1.05rem;
+    max-width: 30ch;
+  }
+  .parcel-object {
+    font-size: min(1rem, 1.74vw);
+  }
+  .present-prompt {
+    bottom: 26px;
+    font-weight: 600;
+  }
+}
+@media (min-width: 601px) and (max-width: 719px) {
+  .hum-hero {
+    padding-top: var(--space-lg);
+  }
+  .hum-hero__inner {
+    gap: var(--space-xs);
+  }
+  .hum-hero__actions {
+    margin-top: var(--space-lg);
+  }
+  .hum-hero__copy h1 {
+    font-size: 3rem;
+  }
+}
 @media (max-width: 768px) {
   .hum-mast {
     padding-bottom: 72px;
@@ -700,12 +775,15 @@
     gap: var(--space-xs) var(--space-md);
   }
   .hum-hero {
-    min-height: calc(100svh - 72px);
+    min-height: calc(100svh - 138px);
     padding-top: var(--space-lg);
-    padding-bottom: var(--space-4xl);
+    padding-bottom: 120px;
+  }
+  .hum-hero__inner {
+    gap: var(--space-xs);
   }
   .hum-hero__copy h1 {
-    font-size: 2.6rem;
+    font-size: min(2.6rem, 10.75vw);
     line-height: 1.08;
   }
   .hum-hero__copy > p {
@@ -723,7 +801,7 @@
     font-size: var(--text-sm);
   }
   .gift-surprise {
-    height: 380px;
+    height: 350px;
   }
   .parcel-object {
     font-size: clamp(0.72rem, 3.4vw, 0.9rem);
@@ -731,12 +809,14 @@
   }
   .present-prompt {
     font-size: var(--text-sm);
+    font-weight: 600;
     bottom: var(--space-xs);
   }
   .gift-surprise__reveal {
+    top: 12px;
     width: 94%;
   }
-.gift-surprise__reveal h2 {
+  .gift-surprise__reveal h2 {
     font-size: 1.15rem;
   }
   .hum-ground {

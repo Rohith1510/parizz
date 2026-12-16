@@ -1,0 +1,220 @@
+.account-page {
+  max-width: 960px;
+  padding-block: 40px 24px;
+}
+.account-page h1 {
+  margin-bottom: var(--space-lg);
+}
+.account-bar,
+.profile-identity,
+.account-saved,
+.account-find-heading,
+.account-find,
+.account-finds li,
+.account-actions,
+.find-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.account-bar,
+.account-find-heading {
+  justify-content: space-between;
+}
+.account-bar {
+  background: var(--grain), var(--color-card);
+  padding: var(--space-lg);
+  gap: var(--space-lg);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  box-shadow: 0 3px 0 var(--color-edge);
+  margin-bottom: var(--space-xl);
+}
+.profile-identity,
+.account-find,
+.account-find > div,
+.profile-form {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profile-initials {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  aspect-ratio: 1;
+  font-size: 1.35rem;
+  font-weight: 600;
+  background: var(--grain), var(--color-accent);
+  border-radius: 50% 48% 46% 52%;
+  box-shadow: 0 3px 0 var(--color-accent-deep);
+  rotate: -4deg;
+}
+.profile-identity strong {
+  display: block;
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+.profile-identity .text-button,
+.account-actions .text-button,
+.profile-form .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+}
+.profile-identity [role='status'] {
+  font-size: var(--text-sm);
+  color: var(--color-mint-deep);
+}
+.profile-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+.profile-form label {
+  flex: 1 1 100%;
+}
+.profile-form .field-error {
+  width: 100%;
+}
+.account-saved {
+  gap: var(--space-xs);
+  flex-shrink: 0;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.account-saved strong,
+.account-find-heading h2 span {
+  background: var(--grain), var(--color-paper-3);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-size: var(--text-sm);
+  vertical-align: middle;
+  letter-spacing: normal;
+}
+.account-find-heading {
+  padding-bottom: var(--space-md);
+}
+.account-find-heading h2 {
+  font-size: 1.4rem;
+}
+.account-finds {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--color-rule);
+}
+.account-finds li {
+  padding-block: var(--space-md);
+  border-bottom: 1px solid var(--color-rule);
+}
+.account-find {
+  flex: 1;
+  text-decoration: none;
+}
+.account-find img {
+  object-fit: cover;
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-stock);
+  box-shadow: var(--shadow-card);
+  flex-shrink: 0;
+}
+.account-find h3 {
+  font-size: 1.08rem;
+  max-width: none;
+  line-height: 1.35;
+}
+.account-find:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+.account-find p {
+  margin-top: 3px;
+  font-size: var(--text-sm);
+}
+.find-meta {
+  gap: var(--space-xs);
+  margin-top: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  flex-wrap: wrap;
+}
+.find-meta span {
+  text-transform: capitalize;
+  color: var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+  padding: 3px 9px;
+}
+.find-meta [data-status='published'] {
+  background: var(--color-mint-paper);
+}
+.find-meta [data-status='hidden'] {
+  background: var(--color-error-paper);
+}
+.account-actions {
+  justify-content: flex-end;
+  margin-top: var(--space-lg);
+}
+.account-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-md);
+  text-align: center;
+  background: var(--grain), var(--color-hill-2);
+  padding: var(--space-xl) var(--space-md);
+  border-radius: var(--radius-card);
+}
+@media (max-width: 640px) {
+  .account-page {
+    padding-block: var(--space-lg);
+  }
+  .account-bar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-md) 10px;
+    margin-bottom: 32px;
+  }
+  .profile-initials {
+    width: 54px;
+    font-size: 1.1rem;
+  }
+  .account-saved {
+    border-top: 1px solid var(--color-rule);
+    padding-top: 8px;
+  }
+  .account-saved svg:last-child {
+    margin-left: auto;
+  }
+  .account-find-heading .btn,
+  .account-edit span {
+    display: none;
+  }
+  .account-edit.btn {
+    padding: 0;
+    width: 44px;
+    flex-shrink: 0;
+  }
+  .account-finds li,
+  .account-find {
+    gap: 10px;
+  }
+  .account-find h3 {
+    font-size: 1rem;
+  }
+  .account-find img {
+    width: clamp(62px, 19vw, 80px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .account-find p {
+    font-size: 0.8125rem;
+  }
+}

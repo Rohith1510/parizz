@@ -12,7 +12,9 @@ export default function PreviewForm() {
         Form preview. Sign in to publish. <Link href="/share">Share a real find</Link>
       </p>
       <div className="page-intro">
-        <h1>Share a find.</h1>
+        <h1>
+          Share a <span className="ink-stroke">find.</span>
+        </h1>
         <p>Something worth passing on.</p>
       </div>
       <GiftForm preview />

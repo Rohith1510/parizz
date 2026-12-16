@@ -11,12 +11,13 @@ export function DiscoveryHero() {
         <div className="hum-hero__copy">
           <h1>
             Good gifts.
-            <br /> Great little finds.
+            <br /> Great little <span className="ink-stroke">finds.</span>
           </h1>
           <p>Find gifts you wouldn’t spot in your usual shops.</p>
           <div className="hum-hero__actions">
             <Link className="btn primary" href="/discover">
               Explore the finds
+              <Icon name="forward" size={20} />
             </Link>
           </div>
         </div>

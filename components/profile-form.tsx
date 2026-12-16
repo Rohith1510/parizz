@@ -1,18 +1,69 @@
 'use client';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { updateProfile } from '@/lib/auth-actions';
+import { Icon } from './icon';
 export function ProfileForm({ name }: { name: string }) {
+  const [editing, setEditing] = useState(false);
+  const editButton = useRef<HTMLButtonElement>(null);
   const [value, setValue] = useState(name),
     [message, setMessage] = useState(''),
     [pending, start] = useTransition();
+  const close = () => {
+    setEditing(false);
+    requestAnimationFrame(() => editButton.current?.focus({ preventScroll: true }));
+  };
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0])
+    .join('')
+    .toUpperCase();
+  if (!editing)
+    return (
+      <div className="profile-identity">
+        <span className="profile-initials" aria-hidden="true">
+          {initials}
+        </span>
+        <div>
+          <strong>{name}</strong>
+          <button
+            type="button"
+            className="text-button"
+            ref={editButton}
+            onClick={() => {
+              setMessage('');
+              setValue(name);
+              setEditing(true);
+            }}
+          >
+            <Icon name="pencil" size={15} />
+            Edit name
+          </button>
+          {message && <p role="status">{message}</p>}
+        </div>
+      </div>
+    );
   return (
     <form
       className="profile-form"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !pending) {
+          setMessage('');
+          close();
+        }
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const result = await updateProfile(value);
-          setMessage(result.error || 'Your name is updated.');
+          try {
+            const result = await updateProfile(value);
+            if (result.error) return setMessage(result.error);
+            setMessage('Name updated.');
+            close();
+          } catch {
+            setMessage('Couldn’t save your name. Please try again.');
+          }
         });
       }}
     >
@@ -20,6 +71,9 @@ export function ProfileForm({ name }: { name: string }) {
         Your public name
         <input
           id="display-name"
+          autoFocus
+          autoComplete="nickname"
+          disabled={pending}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           minLength={2}
@@ -27,10 +81,25 @@ export function ProfileForm({ name }: { name: string }) {
           required
         />
       </label>
-      <button className="btn secondary small" disabled={pending}>
-        {pending ? 'Updating…' : 'Update name'}
+      <button className="btn primary small" disabled={pending || value.trim() === name}>
+        {pending ? 'Saving…' : 'Save name'}
       </button>
-      <span role="status">{message}</span>
+      <button
+        type="button"
+        className="text-button"
+        disabled={pending}
+        onClick={() => {
+          setMessage('');
+          close();
+        }}
+      >
+        Cancel
+      </button>
+      {message && (
+        <span role="alert" className="field-error">
+          {message}
+        </span>
+      )}
     </form>
   );
 }

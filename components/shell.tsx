@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { currentUser } from '@/lib/supabase/server';
+import { NavLink } from './nav-link';
 import { Icon } from './icon';
 import { HumScenery } from './hum-scenery';
 export async function Header() {
@@ -12,21 +13,17 @@ export async function Header() {
           parizz<span className="brand-period">.</span>
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <Link href="/discover">Discover</Link>
-          <Link href="/saved">
+          <NavLink href="/discover">Discover</NavLink>
+          <NavLink href="/saved">
             <Icon name="heart" size={17} />
             Saved
-          </Link>
+          </NavLink>
         </nav>
         <div className="header-actions">
-          <Link
-            href={user ? '/account' : '/sign-in'}
-            className="account-link"
-            aria-label={user ? 'Your account' : 'Sign in'}
-          >
+          <NavLink href={user ? '/account' : '/sign-in'} className="account-link">
             <Icon name="user" />
             <span>{user ? 'Your account' : 'Sign in'}</span>
-          </Link>
+          </NavLink>
           <Link className="btn primary small" href="/share">
             <Icon name="plus" size={18} />
             <span>Share a find</span>
@@ -85,18 +82,18 @@ export function Footer() {
         </div>
       </footer>
       <nav className="mobile-nav" aria-label="Mobile navigation">
-        <Link href="/discover">
+        <NavLink href="/discover">
           <Icon name="search" />
           <span>Discover</span>
-        </Link>
-        <Link href="/saved">
+        </NavLink>
+        <NavLink href="/saved">
           <Icon name="heart" />
           <span>Saved</span>
-        </Link>
-        <Link href="/account">
+        </NavLink>
+        <NavLink href="/account">
           <Icon name="user" />
           <span>You</span>
-        </Link>
+        </NavLink>
       </nav>
     </>
   );

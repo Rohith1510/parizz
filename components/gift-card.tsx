@@ -6,6 +6,8 @@ import { giftCategories } from '@/lib/gift-categories';
 import { hasCommercialRelationship } from '@/lib/gift-feedback';
 import { photoUrl } from '@/lib/photos';
 import { SaveButton } from './gift-controls';
+import { shopIconFor } from '@/lib/shop-links';
+import { Icon } from './icon';
 export function GiftCard({
   gift,
   priority = false,
@@ -17,10 +19,11 @@ export function GiftCard({
 }) {
   const href = (gift.preview ? '/preview/' : '/gifts/') + gift.id;
   const photoCount = 1 + (gift.additional_photo_paths?.length || 0);
+  const shopIcon = shopIconFor(gift.source_url);
   return (
     <article className="gift-card">
       <div className="gift-photo-wrap">
-        <Link href={href} className="gift-photo" aria-label={gift.title}>
+        <div className="gift-photo">
           <Image
             className={gift.photo_path === '/photos/cup.webp' ? 'photo-focal-cup' : undefined}
             src={photoUrl(gift.photo_path)}
@@ -29,7 +32,20 @@ export function GiftCard({
             sizes="(max-width: 600px) 50vw, (max-width: 1000px) 33vw, 25vw"
             loading={priority ? 'eager' : 'lazy'}
           />
-        </Link>
+        </div>
+        {(photoCount > 1 || gift.video_path) && (
+          <span className="media-count">
+            <Icon name="photos" size={15} />
+            {photoCount}
+            <span className="visually-hidden">{photoCount === 1 ? ' photo' : ' photos'}</span>
+            {gift.video_path && (
+              <>
+                <Icon name="play" size={14} />
+                <span className="visually-hidden"> and video</span>
+              </>
+            )}
+          </span>
+        )}
         <span className={'photo-tag ' + (gift.contribution_type === 'made' ? 'maker-tag' : '')}>
           {gift.preview
             ? 'Illustrative example'
@@ -41,6 +57,7 @@ export function GiftCard({
       </div>
       <div className="gift-card-copy">
         <p className="source-line">
+          {shopIcon && <Image src={shopIcon} alt="" width={16} height={16} unoptimized />}
           {gift.source_name}
           {hasCommercialRelationship(gift.commercial_disclosure) && (
             <span className="disclosure-label">Commercial relationship</span>
@@ -54,12 +71,6 @@ export function GiftCard({
           {gift.contribution_type === 'made' ? 'Made by ' : 'Shared by '}
           {gift.profiles?.display_name || 'Gift explorer'}
         </p>
-        {(Boolean(gift.additional_photo_paths?.length) || gift.video_path) && (
-          <p className="field-hint">
-            {photoCount} {photoCount === 1 ? 'photo' : 'photos'}
-            {gift.video_path ? ' · Video' : ''}
-          </p>
-        )}
         {relevance && (
           <p className="relevance">
             Tagged {giftCategories(gift.interests).slice(0, 2).map(label).join(', ')}

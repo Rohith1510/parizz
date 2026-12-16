@@ -19,6 +19,7 @@ type Name =
   | 'eye'
   | 'eye-off'
   | 'play'
+  | 'photos'
   | 'pause'
   | 'volume'
   | 'volume-off';
@@ -78,6 +79,12 @@ export function Icon({
     ),
     check: <path d="m5 12 4 4L19 6" />,
     play: <path d="m8 5 11 7-11 7Z" fill="currentColor" />,
+    photos: (
+      <>
+        <rect x="7" y="3" width="14" height="14" rx="3" />
+        <path d="M3 7v11a3 3 0 0 0 3 3h11M7 13l4-4 4 4 2-2 4 4" />
+      </>
+    ),
     pause: (
       <>
         <path d="M8 5v14M16 5v14" strokeWidth="4" />

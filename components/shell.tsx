@@ -57,7 +57,7 @@ export function Footer() {
             <p className="hum-mast__line">Good finds deserve to be shared.</p>
             <nav className="hum-mast__links" aria-label="Footer">
               <Link href="/discover">Discover</Link>
-              <Link href="/about">How Parizz works</Link>
+              <Link href="/#how-it-works">How Parizz works</Link>
               <Link href="/share">Share a find</Link>
             </nav>
             <p className="hum-mast__legal">© 2026 Parizz</p>
@@ -82,6 +82,10 @@ export function Footer() {
         </div>
       </footer>
       <nav className="mobile-nav" aria-label="Mobile navigation">
+        <NavLink href="/">
+          <Icon name="home" />
+          <span>Home</span>
+        </NavLink>
         <NavLink href="/discover">
           <Icon name="search" />
           <span>Discover</span>

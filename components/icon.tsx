@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 type Name =
+  | 'home'
   | 'search'
   | 'heart'
   | 'plus'
@@ -33,6 +34,7 @@ export function Icon({
   style?: CSSProperties;
 }) {
   const paths: Record<Name, React.ReactNode> = {
+    home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" />,
     search: (
       <>
         <circle cx="10.5" cy="10.5" r="6.5" />

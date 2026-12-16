@@ -1,3 +1,5 @@
+import { InkLid } from './ink-parcel';
+
 /** Decorative ink drawing. The steps alongside it carry the full explanation. */
 export function GiftSketch() {
   return (
@@ -84,18 +86,7 @@ export function GiftSketch() {
       </g>
       <g className="sketch-lid">
         <g transform="rotate(-10 190 94)">
-          <path fill="var(--color-accent-deep)" d="m53 89 25-19q110 2 227-1l25 17Z" />
-          <path fill="var(--color-accent)" d="M53 89q112-5 277-3l-1 38q-135-3-272 3Z" />
-          <path fill="var(--color-accent-deep)" d="m291 86 39 0-1 38-39-1Z" />
-          <path fill="var(--color-accent-2)" d="m151 70 43 1 12 15 1 38-45 1-1-38Z" />
-          <path d="M67 99q30-3 71-2m32 1 1 11" stroke="var(--color-card)" />
-          <path
-            fill="var(--color-accent-2)"
-            fillRule="evenodd"
-            d="M176 75C69 79 83-5 132 14q26 8 44 61Zm-16-13c-46-2-59-44-29-32q14 7 29 32ZM178 74C205-10 291 9 255 50q-22 24-77 24Zm18-13c31-1 65-37 35-30q-21 7-35 30Z"
-          />
-          <path fill="var(--color-accent-2)" d="M161 77q-1-23 17-23 20 1 17 24-11 6-34-1Z" />
-          <path d="M170 66q1-6 10-5m44-38 7-2" stroke="var(--color-card)" strokeWidth="3" />
+          <InkLid />
         </g>
       </g>
       <g className="sketch-glints" strokeWidth="3">

@@ -1,53 +1,102 @@
-﻿.surprise-artwork {
+/* Hallmark · theme: Hum (by request) · signature: four light-up keycaps on a sketched keyring */
+.surprise-artwork {
   position: relative;
-  width: 100%;
-  height: 300px;
-  perspective: 900px;
+  width: min(100%, 400px);
+  aspect-ratio: 5 / 4;
+  margin-inline: auto;
+  color: var(--color-ink);
 }
-.surprise-still-life {
-  position: relative;
+.surprise-artwork > svg {
   width: 100%;
-  height: 100%;
-  transform-origin: 50% 75%;
-  perspective: 900px;
+  display: block;
 }
 .surprise-layer {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.keychain {
   position: absolute;
-  transform-origin: 50% 90%;
-  backface-visibility: hidden;
+  width: 64%;
+  bottom: 6.5%;
+  left: 24%;
+  display: flex;
+  align-items: end;
+  rotate: -6deg;
+  isolation: isolate;
 }
-.surprise-layer--bouquet {
-  z-index: 1;
-  left: -5%;
-  top: -4%;
-  width: 62%;
-  height: 100%;
+.keychain::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 50% -1% 2%;
+  background: var(--color-ink);
+  border-radius: 10px;
+  box-shadow: 0 4px 0 var(--color-shadow);
 }
-.surprise-layer--hamper {
-  z-index: 2;
-  right: -7%;
-  bottom: 6%;
-  width: 80%;
-  height: 77%;
+.key-ring {
+  position: absolute;
+  width: 37%;
+  right: 95%;
+  top: 32%;
+  z-index: -2;
 }
-.surprise-layer--teddy {
-  z-index: 3;
-  left: 22%;
-  bottom: -4%;
-  width: 40%;
-  height: 58%;
+.switch-key {
+  display: grid;
+  width: 25%;
+  min-height: 44px;
+  align-items: end;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-.surprise-still-life img {
-  display: block;
+.switch-key svg {
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+  overflow: visible;
 }
-.surprise-artwork[data-state='revealing'] .surprise-layer {
-  will-change: transform, opacity;
+.switch-key--green {
+  --cap: var(--color-key-green);
+}
+.switch-key--yellow {
+  --cap: var(--color-accent);
+}
+.switch-key--pink {
+  --cap: var(--color-key-pink);
+}
+.switch-key--blue {
+  --cap: var(--color-key-blue);
+}
+.switch-key:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  background: var(--color-card);
+}
+.key-light {
+  filter: drop-shadow(0 0 5px white) drop-shadow(0 0 6px var(--cap));
+}
+.switch-key:active .key-light {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .key-cap {
+    transition: transform 160ms var(--ease-snap);
+  }
+  @media (hover: hover) {
+    .switch-key:hover .key-cap {
+      transform: translateY(-3px);
+    }
+  }
+  .switch-key:active .key-cap {
+    transform: translateY(9px);
+    transition-duration: 50ms;
+  }
 }
 @media (max-width: 600px) {
   .surprise-artwork {
-    height: 245px;
+    max-width: 310px;
   }
 }

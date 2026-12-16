@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { HowParizzWorks } from './how-parizz-works';
+import { HowParizzWorks } from '@/components/how-parizz-works';
 import { Icon } from '@/components/icon';
 import { PageBoundary } from '@/components/page-boundary';
 import { notFound } from 'next/navigation';

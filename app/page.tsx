@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { PageBoundary } from '@/components/page-boundary';
-import { parseFilters, filterUrl } from '@/lib/domain';
+import { parseFilters, filterUrl, type Filters } from '@/lib/domain';
 import { discover } from '@/lib/gifts/queries';
 import { DiscoveryHero, EmptyState } from '@/components/discovery';
 import { GiftCard } from '@/components/gift-card';
+import { HowParizzWorks } from '@/components/how-parizz-works';
 import { Icon } from '@/components/icon';
 export default function Page(props: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -27,7 +29,6 @@ async function Home({ searchParams }: Parameters<typeof Page>[0]) {
     filters.cursor
   )
     redirect(filterUrl(filters, '/discover'));
-  const result = await discover(filters);
   return (
     <div className="page discovery-page hum-discovery-page">
       <DiscoveryHero />
@@ -39,30 +40,36 @@ async function Home({ searchParams }: Parameters<typeof Page>[0]) {
               <p>A little inspiration from the community.</p>
             </div>
           </div>
-          {result.gifts.length ? (
-            <div className="gift-grid">
-              {result.gifts.slice(0, 3).map((gift) => (
-                <GiftCard key={gift.id} gift={gift} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState error={result.error} />
-          )}
+          <Suspense
+            fallback={
+              <div className="gift-grid" role="status" aria-label="Loading community gifts">
+                <div className="loading-photo" />
+                <div className="loading-photo" />
+                <div className="loading-photo" />
+              </div>
+            }
+          >
+            <CommunityGifts filters={filters} />
+          </Suspense>
           <Link href="/discover" className="btn primary small browse-gifts">
             Browse all gifts
             <Icon name="forward" size={18} />
           </Link>
         </section>
-        <section className="community-band">
-          <div>
-            <h2>Found something too good to keep?</h2>
-            <p>A thoughtful gift. A tiny shop. Your own lovely creation.</p>
-          </div>
-          <Link className="btn secondary" href="/share">
-            Pass it along
-          </Link>
-        </section>
+        <HowParizzWorks embedded />
       </div>
+    </div>
+  );
+}
+
+async function CommunityGifts({ filters }: { filters: Filters }) {
+  const result = await discover(filters);
+  if (!result.gifts.length) return <EmptyState error={result.error} />;
+  return (
+    <div className="gift-grid">
+      {result.gifts.slice(0, 3).map((gift) => (
+        <GiftCard key={gift.id} gift={gift} />
+      ))}
     </div>
   );
 }

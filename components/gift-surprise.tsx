@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { createScope, createTimeline } from 'animejs';
+import { InkParcel } from './ink-parcel';
 import { HeroSurpriseArt } from './hero-surprise-art';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -153,13 +154,13 @@ export function GiftSurprise() {
       )
       // Keep the last layer and the reset control on the same clock.
       .from(
-        '.surprise-layer--hamper',
+        '.surprise-layer--box',
         {
           opacity: 0,
           x: 32,
           y: 46,
           scale: 0.88,
-          rotationY: -8,
+          rotation: -3,
           duration: 0.64,
           ease: 'power3.out',
         },
@@ -189,6 +190,11 @@ export function GiftSurprise() {
           ease: 'back.out(1.35)',
         },
         0.99,
+      )
+      .from(
+        '.surprise-layer--keys',
+        { opacity: 0, y: 24, scale: 0.9, duration: 0.44, ease: 'back.out(1.45)' },
+        1.14,
       )
       .from(
         '.gift-surprise__reveal h2',
@@ -284,10 +290,11 @@ export function GiftSurprise() {
       data-testid="gift-surprise"
       aria-busy={busy}
     >
-      <div className="parcel-shadow" aria-hidden="true" />
+      <div className="parcel-shadow" aria-hidden="true" hidden={phase === 'open'} />
       <button
         ref={trigger}
         className="present-trigger"
+        hidden={phase === 'open'}
         type="button"
         onClick={() => contextSafe(open)()}
         onPointerMove={move}
@@ -299,22 +306,7 @@ export function GiftSurprise() {
         aria-hidden={opened}
         tabIndex={opened ? -1 : 0}
       >
-        <span className="parcel-object" aria-hidden="true">
-          <span className="parcel-body">
-            <i className="parcel-body__side" />
-            <i className="parcel-body__ribbon" />
-            <i className="parcel-tag">for you</i>
-          </span>
-          <span className="parcel-lid">
-            <i className="parcel-lid__top" />
-            <i className="parcel-lid__ribbon" />
-            <span className="parcel-bow">
-              <i className="parcel-bow__left" />
-              <i className="parcel-bow__right" />
-              <i className="parcel-bow__knot" />
-            </span>
-          </span>
-        </span>
+        <InkParcel />
         <span className="present-prompt">
           <svg width="42" height="36" viewBox="0 0 42 36" fill="none" aria-hidden="true">
             <path
@@ -336,7 +328,7 @@ export function GiftSurprise() {
         inert={!opened || closing}
       >
         <HeroSurpriseArt state={opened ? 'settled' : busy ? 'revealing' : undefined} />
-        <h2>A find worth giving.</h2>
+        <h2>Try the keys.</h2>
         {opened && (
           <button
             ref={resetButton}
@@ -360,12 +352,12 @@ export function GiftSurprise() {
       </div>
       <p className="visually-hidden" role="status">
         {opened
-          ? 'Your surprise is open: a bouquet, curated hamper and teddy bear. Wrap it again whenever you like.'
+          ? 'Your surprise is open: a teddy bear, flowers and a keyboard keychain. Press the coloured keys to light them up.'
           : ''}
       </p>
       <noscript>
         <style>{'.present-trigger{display:none!important}'}</style>
-        <div className="gift-surprise__no-script">
+        <div className="gift-surprise__no-script" inert>
           <HeroSurpriseArt />
           <p>A find worth giving.</p>
         </div>

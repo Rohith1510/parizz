@@ -1,3 +1,14 @@
+/* Hallmark · theme: Hum (by request) · signature: hand-inked gift with four numbered notes */
+.about-home {
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--color-rule);
+}
+.about-home
+  .about-diagram:not([data-drawn])
+  :is(.sketch-lid, .sketch-contents, .sketch-glints, .sketch-arrow path, .step-trail path) {
+  animation: none;
+}
 .about-page {
   max-width: 1312px;
   padding-top: var(--space-lg);
@@ -6,11 +17,12 @@
   text-align: center;
   margin: var(--space-xs) auto var(--space-lg);
 }
-.about-intro :is(h1, p) {
+.about-intro :is(h1, h2, p) {
   margin-inline: auto;
   max-width: none;
 }
-.about-intro h1 {
+.about-intro :is(h1, h2) {
+  text-wrap: balance;
   font-size: clamp(2rem, 4.2vw, 3.8rem);
   letter-spacing: -0.04em;
 }
@@ -48,14 +60,14 @@
   --marker: var(--color-hill-2);
 }
 .about-steps li:nth-child(3) {
-  --marker: #ffd2d9;
+  --marker: var(--color-marker-pink);
 }
 .about-steps li:nth-child(4) {
-  --marker: #ffe29d;
+  --marker: var(--color-marker-peach);
 }
-.about-steps h2 {
+.about-steps :is(h2, h3) {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
   font-size: clamp(1.125rem, 1.8vw, 1.42rem);
   letter-spacing: -0.025em;
@@ -142,7 +154,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 18px 0;
+  padding: 16px 0;
   font-weight: 600;
   cursor: pointer;
   list-style: none;
@@ -251,7 +263,7 @@
   }
   .about-steps {
     display: grid;
-    gap: 26px;
+    gap: 28px;
     padding: 0;
     margin-top: var(--space-sm);
   }
@@ -259,12 +271,12 @@
     width: 100%;
     padding: 0;
   }
-  .about-steps h2 {
+  .about-steps :is(h2, h3) {
     font-size: 1.2rem;
-    gap: 14px;
+    gap: 16px;
   }
   .about-steps p {
-    margin: 7px 0 0 40px;
+    margin: 8px 0 0 40px;
   }
   .step-trail {
     display: block;

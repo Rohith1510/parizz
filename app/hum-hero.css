@@ -6,13 +6,8 @@
 :root {
   --color-hum-soil: oklch(66% 0.145 150);
   --color-hum-mint-mid: oklch(70% 0.16 152);
-  --color-hum-ribbon: var(--color-accent-2);
-  --color-hum-ribbon-edge: oklch(36% 0.13 255);
   --color-hum-pear-edge: oklch(45% 0.1 90 / 0.7);
-  --color-hum-inset: oklch(99% 0.006 95 / 0.45);
   --color-hum-shade: oklch(20% 0.014 255 / 0.16);
-  --shadow-hum-paper: drop-shadow(0 0 0.6px var(--color-hum-shade))
-    drop-shadow(2px 4px 2px var(--color-shadow)) drop-shadow(8px 15px 18px var(--color-shadow));
   --shadow-hum-low: drop-shadow(0 0 0.6px var(--color-hum-shade))
     drop-shadow(1px 2px 1.5px var(--color-shadow));
   --hum-flower-size: clamp(28px, 2vw + 2.4svh, 64px);
@@ -37,6 +32,7 @@
   align-items: center;
 }
 .hum-hero__copy h1 {
+  text-wrap: balance;
   font-size: clamp(2.75rem, 5.5vw, 5.25rem);
   line-height: 1.05;
   letter-spacing: -0.04em;
@@ -294,7 +290,7 @@
 }
 .present-trigger:disabled {
   opacity: 1;
-  color: var(--color-muted);
+  color: var(--color-ink-2);
   cursor: not-allowed;
 }
 .present-trigger:focus-visible {
@@ -303,9 +299,6 @@
 }
 .is-open .present-trigger {
   pointer-events: none;
-}
-.gift-surprise[data-phase='open'] :is(.present-trigger, .parcel-shadow) {
-  visibility: hidden;
 }
 .gift-surprise__reveal[hidden] {
   display: none;
@@ -331,7 +324,6 @@
     animation: parcel-shake 5s ease-in-out infinite paused;
   }
   .gift-surprise:not(.is-open) .parcel-bow {
-    transform-origin: 50% 85%;
     animation: bow-wiggle 5s ease-in-out infinite paused;
   }
   .hum-hero:has(.hum-scenery--hero[data-motion='running'])
@@ -350,124 +342,25 @@
   transform: perspective(700px) rotate(-4deg);
   transform-style: preserve-3d;
   backface-visibility: hidden;
-  filter: var(--shadow-hum-paper);
 }
-.parcel-body {
-  position: absolute;
-  left: 1.25em;
-  right: 1.25em;
-  bottom: 0;
-  height: 13.75em;
-  border-radius: 0.8em 0.8em 1.25em 1.25em;
-  background: var(--grain), var(--fibre), var(--color-accent);
-  box-shadow:
-    inset 0 -0.5em 0 var(--color-accent-deep),
-    inset 0.25em 0 0 var(--color-hum-inset);
-  overflow: clip;
-}
-.parcel-body__side {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 2.5em;
-  background: var(--fibre), var(--color-accent-deep);
-  clip-path: polygon(100% 0, 100% 100%, 0 98%, 0 4%);
-  opacity: 0.55;
-}
-.parcel-body__ribbon {
-  transform-origin: 50% 0;
-  position: absolute;
-  inset: 0 auto 0 7.6em;
-  width: 3.25em;
-  background: var(--grain), var(--color-hum-ribbon);
-  box-shadow: inset -0.3em 0 0 var(--color-hum-ribbon-edge);
-}
-.parcel-tag {
-  position: absolute;
-  right: 1.4em;
-  top: 3em;
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-input);
-  background: var(--grain), var(--color-card);
-  color: var(--color-ink);
-  font: 500 1rem/1 var(--font-body);
-  rotate: 12deg;
-  box-shadow: 1px 3px 3px var(--color-shadow);
-}
-.parcel-tag::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 100%;
-  height: 3.1em;
-  width: 1px;
-  background: var(--color-muted);
-}
+.parcel-body,
 .parcel-lid {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 5.3em;
-  height: 4em;
-  border-radius: 0.75em;
-  background: var(--grain), var(--fibre), var(--color-accent);
-  box-shadow:
-    0 0.38em 0 var(--color-accent-deep),
-    inset 0 0.15em 0 var(--color-hum-inset);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
-.parcel-lid__top {
-  position: absolute;
-  left: 0.4em;
-  right: 0.4em;
-  top: -1em;
-  height: 1.4em;
-  background: var(--grain), var(--color-accent);
-  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+.parcel-object .parcel-bow {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
 }
-.parcel-lid__ribbon {
-  position: absolute;
-  inset: 0 auto 0 8.85em;
-  width: 3.25em;
-  background: var(--grain), var(--color-hum-ribbon);
-  box-shadow: inset -0.3em 0 0 var(--color-hum-ribbon-edge);
+.parcel-object :is(.parcel-bow > *, .parcel-lid__ribbon, .parcel-body__ribbon) {
+  transform-box: fill-box;
+  transform-origin: center;
 }
-.parcel-bow {
-  position: absolute;
-  left: 50%;
-  top: -3.8em;
-  width: 11em;
-  height: 4em;
-  margin-left: -5.5em;
-}
-.parcel-bow > i {
-  position: absolute;
-  display: block;
-}
-.parcel-bow__left {
-  left: 0;
-  bottom: 0;
-  width: 6em;
-  height: 4em;
-  border: 1em solid var(--color-hum-ribbon);
-  border-radius: 75% 85% 15% 85%;
-  rotate: 12deg;
-}
-.parcel-bow__right {
-  right: 0;
-  bottom: 0;
-  width: 6em;
-  height: 4em;
-  border: 1em solid var(--color-hum-ribbon);
-  border-radius: 85% 75% 85% 15%;
-  rotate: -12deg;
-}
-.parcel-bow__knot {
-  left: 4.45em;
-  bottom: -0.3em;
-  width: 2.3em;
-  height: 1.8em;
-  border-radius: 45%;
-  background: var(--grain), var(--color-hum-ribbon);
-  box-shadow: inset -0.25em -0.2em 0 var(--color-hum-ribbon-edge);
+.parcel-object .parcel-body__ribbon {
+  transform-origin: center top;
 }
 .present-prompt {
   position: absolute;
@@ -522,7 +415,7 @@
   gap: var(--space-xs);
   margin-inline: auto;
   min-height: 44px;
-  padding: 6px 8px;
+  padding: var(--space-xs);
   border-radius: 8px;
   color: var(--color-muted);
   text-decoration: none;
@@ -722,7 +615,7 @@
   .hum-hero {
     align-content: center;
     min-height: clamp(560px, calc(100svh - 140px), 760px);
-    padding-block: 12px 148px;
+    padding-block: var(--space-sm) 148px;
   }
   .hum-hero__inner {
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
@@ -814,7 +707,7 @@
   }
   .gift-surprise__reveal {
     top: 12px;
-    width: 94%;
+    width: min(400px, 100%);
   }
   .gift-surprise__reveal h2 {
     font-size: 1.15rem;

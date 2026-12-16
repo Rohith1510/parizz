@@ -40,6 +40,11 @@
   --color-hill-1: oklch(94.5% 0.03 118);
   --color-hill-2: oklch(91.5% 0.045 135);
   --color-leaf: oklch(64% 0.15 150);
+  --color-marker-pink: #ffd2d9;
+  --color-marker-peach: #ffe29d;
+  --color-key-green: #3de0ad;
+  --color-key-pink: #ff80ac;
+  --color-key-blue: #739aff;
   --font-display: 'Chillax', ui-rounded, ui-sans-serif, sans-serif;
   --font-body: var(--font-display);
   --font-outlier: 'Geist Mono', ui-monospace, monospace;

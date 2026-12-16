@@ -61,24 +61,19 @@ for (const width of [390, 768, 1440]) {
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
     const artwork = reveal.getByRole('img', {
-      name: /bouquet, curated hamper and teddy bear/,
+      name: /teddy bear and flowers.*keyboard keychain/,
     });
     await expect(artwork).toBeVisible();
-    await expect(reveal.locator('.surprise-layer')).toHaveCount(3);
-    await expect(reveal.locator('img')).toHaveCount(3);
-    await expect
-      .poll(() =>
-        reveal
-          .locator('img')
-          .evaluateAll((images) =>
-            images.every(
-              (image) =>
-                (image as HTMLImageElement).complete &&
-                (image as HTMLImageElement).naturalWidth > 0,
-            ),
-          ),
-      )
-      .toBe(true);
+    const keys = reveal.getByRole('group', { name: 'Light-up keyboard keychain' });
+    await expect(keys.getByRole('button')).toHaveCount(4);
+    for (const colour of ['green', 'yellow', 'pink', 'blue']) {
+      const key = keys.getByRole('button', { name: 'Press ' + colour + ' key' });
+      await key.hover();
+      await page.mouse.down();
+      await expect(key.locator('.key-light')).toHaveCSS('opacity', '1');
+      await page.mouse.up();
+    }
+    await expect(keys.locator('.key-light').last()).toHaveCSS('opacity', '0');
     await expect(hero.locator('.gift-confetti')).toHaveCount(0);
     await expect(reveal.locator('.surprise-artwork')).toHaveAttribute('data-state', 'settled');
     await hero.screenshot({ path: `.hallmark/screens/hero-open-${width}.png` });
@@ -100,6 +95,13 @@ test('gift opens and rewraps by keyboard with reduced motion', async ({ page }) 
   await expect(gift).toHaveAttribute('aria-busy', 'false');
   const reset = gift.getByRole('button', { name: 'Wrap it again' });
   await expect(reset).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  const blue = gift.getByRole('button', { name: 'Press blue key' });
+  await expect(blue).toBeFocused();
+  await page.keyboard.down('Space');
+  await expect(blue.locator('.key-light')).toHaveCSS('opacity', '1');
+  await page.keyboard.up('Space');
+  await expect(blue.locator('.key-light')).toHaveCSS('opacity', '0');
   await expect(gift.getByRole('link')).toHaveCount(0);
   await expect(gift.getByText('Gift inspiration · illustrative artwork')).toHaveCount(0);
   await gift.getByRole('button', { name: 'Wrap it again' }).click();
@@ -132,6 +134,6 @@ test('gift lifts and tilts toward the mouse, then unwraps after hovering', async
     )
     .toBeLessThan(0.1);
   await button.click();
-  await expect(hero.getByRole('heading', { name: 'A find worth giving.' })).toBeVisible();
+  await expect(hero.getByRole('heading', { name: 'Try the keys.' })).toBeVisible();
   await expect(hero.getByRole('button', { name: 'Wrap it again' })).toBeFocused();
 });

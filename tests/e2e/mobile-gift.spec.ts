@@ -2,6 +2,32 @@ import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+test('the footer opens the home guide from another page', async ({ page }) => {
+  await page.goto('/about');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'How Parizz works' }).tap();
+  await expect(page).toHaveURL(/\/#how-it-works$/);
+  await expect(page.locator('#home-guide-title')).toBeInViewport();
+  await page.getByRole('navigation', { name: 'Mobile navigation' }).getByText('Home').tap();
+  await expect(page.locator('.hum-hero h1')).toBeInViewport();
+});
+
+test('Home returns to the feed and the illustrated guide is reachable from the footer', async ({
+  page,
+}) => {
+  await page.goto('/discover');
+  const nav = page.getByRole('navigation', { name: 'Mobile navigation' });
+  await nav.getByRole('link', { name: 'Home' }).tap();
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('Home');
+  await expect(page.locator('main h1:visible')).toHaveCount(1);
+  const guide = page.getByRole('region', { name: 'How Parizz works' });
+  await expect(guide.getByRole('heading', { level: 3 })).toHaveCount(4);
+  await expect(page.locator('.home-finds + #how-it-works')).toBeAttached();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'How Parizz works' }).tap();
+  await expect(guide.getByRole('heading', { level: 2 })).toBeInViewport();
+  await expect(guide.locator('.about-diagram')).toHaveAttribute('data-drawn', '');
+  await expect(nav).toBeInViewport();
+});
+
 test('the bow wiggles, the box shakes without floating, then both rest', async ({ page }) => {
   await page.goto('/preview');
   const gift = page.getByTestId('gift-surprise');

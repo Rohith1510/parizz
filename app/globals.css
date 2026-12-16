@@ -754,8 +754,8 @@ legend {
   left: var(--space-sm);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs);
   border-radius: 10px;
   background: var(--grain), var(--color-card);
   font-size: var(--text-xs);
@@ -917,26 +917,6 @@ legend {
   color: var(--color-muted);
   padding-top: var(--space-xs);
 }
-.community-band {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-lg);
-  margin-top: var(--space-2xl);
-  padding: var(--space-xl);
-  border-radius: var(--radius-card);
-  background: var(--grain), var(--fibre), var(--color-blue-paper);
-}
-.community-band h2 {
-  font-size: 1.5rem;
-}
-.community-band p {
-  margin-top: var(--space-xs);
-  font-size: var(--text-sm);
-}
-.community-band .btn {
-  flex-shrink: 0;
-}
 .pagination {
   display: flex;
   align-items: center;
@@ -1075,7 +1055,7 @@ legend {
   width: fit-content;
   max-width: 100%;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-input);
   background: var(--grain), var(--color-card);
@@ -1556,11 +1536,6 @@ td a {
   .upload-area {
     aspect-ratio: 1.4;
   }
-  .community-band {
-    padding: var(--space-lg);
-    flex-direction: column;
-    align-items: flex-start;
-  }
   .sort-label {
     display: none;
   }
@@ -1836,12 +1811,6 @@ td a {
   }
   .empty-state .button-row {
     gap: var(--space-sm);
-  }
-  .community-band {
-    margin-top: var(--space-xl);
-  }
-  .community-band h2 {
-    font-size: 1.4rem;
   }
   .footer-links {
     gap: var(--space-md);

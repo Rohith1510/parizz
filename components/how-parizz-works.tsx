@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/icon';
 import { GiftSketch } from './gift-sketch';
+import { GuideDiagram } from './guide-diagram';
 import './about.css';
 
 const steps = [
@@ -40,30 +41,41 @@ function SketchArrow() {
   );
 }
 
-export function HowParizzWorks() {
+export function HowParizzWorks({ embedded = false }: { embedded?: boolean }) {
+  const headingId = embedded ? 'home-guide-title' : 'guide-title';
+  const title = (
+    <>
+      How <span className="ink-stroke">Parizz</span> works
+    </>
+  );
+  const StepHeading = embedded ? 'h3' : 'h2';
   return (
-    <article className="container page about-page">
-      <Link href="/" className="back-link">
-        <Icon name="back" size={17} />
-        Back to Parizz
-      </Link>
+    <section
+      id={embedded ? 'how-it-works' : undefined}
+      aria-labelledby={headingId}
+      className={embedded ? 'about-home' : 'container page about-page'}
+    >
+      {!embedded && (
+        <Link href="/" className="back-link">
+          <Icon name="back" size={17} />
+          Back to Parizz
+        </Link>
+      )}
       <header className="about-intro">
-        <h1>
-          How <span className="ink-stroke">Parizz</span> works
-        </h1>
+        {embedded ? <h2 id={headingId}>{title}</h2> : <h1 id={headingId}>{title}</h1>}
         <p>Unusual gifts, shared by people and makers across India.</p>
       </header>
-      <div className="about-diagram">
+      <GuideDiagram embedded={embedded}>
         <GiftSketch />
         <ol className="about-steps" role="list">
           {steps.map(([heading, copy], index) => (
             <li key={heading}>
-              <h2>
+              <StepHeading>
                 <span className="step-number" aria-hidden="true">
                   {index + 1}
                 </span>
                 <span className="step-marker">{heading}</span>
-              </h2>
+              </StepHeading>
               <p>{copy}</p>
               <SketchArrow />
               {index < steps.length - 1 && (
@@ -85,7 +97,7 @@ export function HowParizzWorks() {
             </li>
           ))}
         </ol>
-      </div>
+      </GuideDiagram>
       <div className="about-actions">
         <Link className="btn primary" href="/discover">
           Browse gifts <Icon name="forward" size={18} />
@@ -110,6 +122,6 @@ export function HowParizzWorks() {
         </dl>
         <p>Prices reflect the date shown. Parizz doesn’t take payments.</p>
       </details>
-    </article>
+    </section>
   );
 }

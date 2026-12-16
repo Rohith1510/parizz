@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { photoUrl, videoUrl } from '@/lib/photos';
+import { Icon } from './icon';
 import './gift-media.css';
 
 export function GiftGallery({
@@ -13,15 +14,54 @@ export function GiftGallery({
   video?: string | null;
   title: string;
 }) {
-  const [selected, setSelected] = useState(0);
-  const [videoError, setVideoError] = useState(false);
+  const [slide, setSlide] = useState({ index: 0, previous: -1, direction: 0 });
+  const [error, setError] = useState(false);
+  const lastPhoto = useRef(0);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const count = photos.length + (video ? 1 : 0);
-  const current = Math.min(selected, Math.max(0, count - 1));
+  const current = Math.min(slide.index, count - 1);
   const playing = Boolean(video) && current === photos.length;
+  const choose = (index: number) => {
+    const next = (index + count) % count;
+    if (next === current && !error) return;
+    setError(false);
+    setSlide({
+      index: next,
+      previous: playing || lastPhoto.current === next ? -1 : lastPhoto.current,
+      direction: index > current ? 1 : -1,
+    });
+  };
+  // Keep the last decoded photo behind the incoming one while it loads.
+  const frames =
+    slide.previous !== current && photos[slide.previous] ? [slide.previous, current] : [current];
   return (
-    <div className="gift-gallery" aria-label="Gift photos and video">
+    <div
+      className="gift-gallery"
+      role="group"
+      aria-label="Gift photos and video"
+      onKeyDown={(event) => {
+        if (
+          count < 2 ||
+          event.target instanceof HTMLVideoElement ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey
+        )
+          return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        choose(current + (event.key === 'ArrowRight' ? 1 : -1));
+      }}
+    >
       <div className="detail-photo">
-        {playing ? (
+        {error ? (
+          <p role="alert" className="gallery-error">
+            Couldn’t load this {playing ? 'video' : 'photo'}.
+            <button type="button" className="text-button" onClick={() => setError(false)}>
+              Try again
+            </button>
+          </p>
+        ) : playing ? (
           <video
             key={video}
             src={videoUrl(video!)}
@@ -30,26 +70,74 @@ export function GiftGallery({
             playsInline
             preload="metadata"
             aria-label={`${title} — contributor video`}
-            onError={() => setVideoError(true)}
+            onError={() => setError(true)}
           />
         ) : (
-          <Image
-            key={photos[current]}
-            className={photos[current] === '/photos/cup.webp' ? 'photo-focal-cup' : undefined}
-            src={photoUrl(photos[current])}
-            alt={current ? `${title} — photo ${current + 1}` : title}
-            fill
-            sizes="(max-width: 480px) calc(100vw - 40px), (max-width: 768px) 420px, (max-width: 1180px) 36vw, 420px"
-            loading={current === 0 ? 'eager' : undefined}
-            fetchPriority={current === 0 ? 'high' : undefined}
-          />
+          <div
+            className="gallery-frame"
+            onTouchStart={(event) => {
+              const finger = event.touches[0];
+              touch.current =
+                event.touches.length === 1 && count > 1
+                  ? { x: finger.clientX, y: finger.clientY }
+                  : null;
+            }}
+            onTouchCancel={() => {
+              touch.current = null;
+            }}
+            onTouchEnd={(event) => {
+              const start = touch.current;
+              touch.current = null;
+              if (!start) return;
+              const end = event.changedTouches[0];
+              const dx = end.clientX - start.x;
+              if (Math.abs(dx) > Math.max(40, Math.abs(end.clientY - start.y) * 1.5))
+                choose(current + (dx < 0 ? 1 : -1));
+            }}
+          >
+            {frames.map((index) => (
+              <Image
+                key={photos[index]}
+                className={photos[index] === '/photos/cup.webp' ? 'photo-focal-cup' : undefined}
+                src={photoUrl(photos[index])}
+                alt={index !== current ? '' : current ? `${title} — photo ${current + 1}` : title}
+                data-enter={index === current && slide.direction ? slide.direction : undefined}
+                onLoad={(event) => {
+                  event.currentTarget.dataset.ready = 'true';
+                  if (index === current) lastPhoto.current = index;
+                }}
+                onError={() => {
+                  if (index === current) setError(true);
+                }}
+                fill
+                sizes="(max-width: 480px) calc(100vw - 40px), (max-width: 768px) 420px, (max-width: 1180px) 36vw, 420px"
+                loading="eager"
+                fetchPriority={current === 0 ? 'high' : undefined}
+              />
+            ))}
+          </div>
+        )}
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              className="gallery-arrow gallery-prev"
+              aria-label="Previous media"
+              onClick={() => choose(current - 1)}
+            >
+              <Icon name="back" size={21} />
+            </button>
+            <button
+              type="button"
+              className="gallery-arrow gallery-next"
+              aria-label="Next media"
+              onClick={() => choose(current + 1)}
+            >
+              <Icon name="forward" size={21} />
+            </button>
+          </>
         )}
       </div>
-      {playing && videoError && (
-        <p role="alert" className="field-error">
-          This video could not load. Try another photo or retry later.
-        </p>
-      )}
       {count > 1 && (
         <>
           <p className="field-hint gallery-position" aria-live="polite">
@@ -62,7 +150,7 @@ export function GiftGallery({
                 type="button"
                 aria-label={`View photo ${index + 1} of ${photos.length}`}
                 aria-pressed={current === index}
-                onClick={() => setSelected(index)}
+                onClick={() => choose(index)}
               >
                 <Image src={photoUrl(path)} alt="" fill sizes="72px" />
               </button>
@@ -73,10 +161,7 @@ export function GiftGallery({
                 className="gallery-video-thumb"
                 aria-label="Watch the short video"
                 aria-pressed={playing}
-                onClick={() => {
-                  setVideoError(false);
-                  setSelected(photos.length);
-                }}
+                onClick={() => choose(photos.length)}
               >
                 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
                   <path d="m6 3 11 7-11 7Z" fill="currentColor" />

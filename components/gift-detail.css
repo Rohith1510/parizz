@@ -68,10 +68,98 @@
   border-radius: var(--radius-card);
   filter: var(--shadow-paper);
 }
-.detail-photo img {
-  border-radius: var(--radius-card);
-  object-fit: cover;
+.gallery-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
   clip-path: var(--tear-photo);
+  background: var(--color-paper-3);
+}
+.gallery-frame img {
+  object-fit: cover;
+  background: var(--color-paper-3);
+}
+.detail-photo:has(.gallery-arrow) .gallery-frame {
+  touch-action: pan-y pinch-zoom;
+}
+.detail-photo video {
+  border-radius: inherit;
+}
+.gallery-frame img[data-enter]:not([data-ready]) {
+  opacity: 0;
+}
+.gallery-frame img[data-enter='-1'] {
+  --photo-offset: -8%;
+}
+.gallery-arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: 50%;
+  color: var(--color-ink);
+  background: var(--grain), var(--color-card);
+  box-shadow:
+    0 3px 0 var(--color-edge),
+    0 4px 12px var(--color-shadow);
+}
+.gallery-prev {
+  left: 12px;
+}
+.gallery-next {
+  right: 16px;
+}
+.gallery-arrow:focus-visible {
+  outline-offset: -5px;
+}
+@media (hover: hover) {
+  .gallery-arrow:hover {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+}
+.gallery-arrow:active {
+  background-color: var(--color-accent);
+  box-shadow: 0 1px 0 var(--color-accent-deep);
+}
+.gallery-error {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  border-radius: inherit;
+  padding-inline: 64px;
+  background: var(--color-card);
+  text-align: center;
+}
+@keyframes photo-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--photo-offset, 8%));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-frame img[data-enter][data-ready] {
+    animation: photo-arrive 270ms var(--ease-snap);
+  }
+  .gallery-arrow {
+    transition:
+      transform var(--dur-micro) var(--ease-snap),
+      background-color var(--dur-micro);
+  }
+  .gallery-arrow:active {
+    transform: translateY(2px);
+  }
 }
 .detail-byline {
   display: flex;

@@ -1,7 +1,7 @@
 'use client';
 
 import * as Select from '@radix-ui/react-select';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './icon';
 import { RequiredMark } from './required-mark';
@@ -35,6 +35,17 @@ export function GiftSelect({
   compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const bindDismissSurface = useCallback((surface: HTMLDivElement | null) => {
+    if (!surface) return;
+    const dismissOnTouch = (event: TouchEvent) => {
+      if (!event.cancelable) return;
+      // A delayed compatibility click can land on the trigger after the surface is removed.
+      event.preventDefault();
+      setOpen(false);
+    };
+    surface.addEventListener('touchstart', dismissOnTouch, { passive: false });
+    return () => surface.removeEventListener('touchstart', dismissOnTouch);
+  }, []);
   const choices = allowClear ? [{ value: '__any__', label: placeholder }, ...options] : options;
   return (
     <div className="gift-control-field">
@@ -65,12 +76,12 @@ export function GiftSelect({
             <Icon name="chevron" size={18} />
           </Select.Icon>
         </Select.Trigger>
-        {/* Keep the tap on the dismissal surface through click, so it cannot reopen the trigger. */}
         {open &&
           createPortal(
             <div
               aria-hidden="true"
               className="gift-select-dismiss"
+              ref={bindDismissSurface}
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() => setOpen(false)}
             />,

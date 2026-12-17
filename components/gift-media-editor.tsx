@@ -13,6 +13,7 @@ import './gift-media.css';
 export function GiftMediaEditor({
   photos,
   video,
+  emptyPrompt,
   preview,
   disabled,
   onPhotos,
@@ -21,6 +22,7 @@ export function GiftMediaEditor({
 }: {
   photos: string[];
   video: string;
+  emptyPrompt: string;
   preview: boolean;
   disabled: boolean;
   onPhotos: (paths: string[]) => void;
@@ -189,7 +191,7 @@ export function GiftMediaEditor({
         ) : (
           <>
             <Icon name="plus" size={30} />
-            <p>Show us your find.</p>
+            <p>{emptyPrompt}</p>
           </>
         )}
         <input

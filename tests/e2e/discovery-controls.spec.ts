@@ -14,6 +14,38 @@ async function expectMenuFits(menu: Locator, width: number, height: number) {
 test.describe('Mobile discovery', () => {
   test.use({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true });
 
+  for (const path of ['/discover', '/preview/share']) {
+    test(`one tap closes a scrolled dropdown on ${path}`, async ({ page, context }) => {
+      await page.goto(path);
+      if (path === '/discover') await page.getByRole('button', { name: 'More filters' }).tap();
+      const trigger = page.locator(path === '/discover' ? '#filter-interest' : '#recipient');
+      await trigger.tap();
+      const menu = page.getByRole('listbox');
+      const viewport = menu.locator('.gift-select-options');
+      const bounds = (await viewport.boundingBox())!;
+      const triggerBounds = (await trigger.boundingBox())!;
+      const cdp = await context.newCDPSession(page);
+      const x = Math.round(bounds.x + bounds.width / 2);
+      const y = Math.round(bounds.y + bounds.height * 0.75);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (const offset of [20, 40, 60, 80]) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x, y: y - offset }],
+        });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+      await page.touchscreen.tap(
+        triggerBounds.x + triggerBounds.width / 2,
+        triggerBounds.y + triggerBounds.height / 2,
+      );
+      await expect(menu).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+      await expect(page).toHaveURL(path);
+    });
+  }
+
   test('touch dismissal closes the menu without selecting or tapping through', async ({ page }) => {
     await page.goto('/discover');
     const category = page.getByRole('combobox', { name: 'Category', exact: true });

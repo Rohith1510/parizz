@@ -98,11 +98,11 @@ test('contribution types ask reaction only for gifted and identify makers', asyn
   await expect(surprised).toHaveAttribute('aria-pressed', 'true');
   await surprised.press('Space');
   await expect(surprised).toHaveAttribute('aria-pressed', 'false');
-  await page.getByLabel('What did you find?').fill('A thoughtful gift');
+  await page.getByLabel('What did you give?').fill('A thoughtful gift');
   await page.getByRole('radio', { name: 'I made this', exact: true }).check();
   await expect(reactions).toHaveCount(0);
   await expect(page.getByText('Your post will clearly say you’re the maker.')).toBeVisible();
-  await expect(page.getByLabel('What did you find?')).toHaveValue('A thoughtful gift');
+  await expect(page.getByLabel('What did you make?')).toHaveValue('A thoughtful gift');
 });
 test('invalid upload is rejected and form input remains available', async ({ page }) => {
   await page.goto('/preview/share');
@@ -147,11 +147,17 @@ test('seller links show local logos and fill only fields the contributor has not
   await expect(source).toHaveValue('');
   await expect(title).toHaveValue('');
   await link.fill('https://flipkart.com.fake.example/painted-coffee-mug/p/itm123');
-  await expect(badge).toHaveCount(0);
+  await expect(badge).toHaveText('Independent source');
   await expect(title).toHaveValue('');
   await expect(source).toHaveValue('');
   await page.getByRole('radio', { name: 'I made this' }).check();
-  await link.fill('https://www.instagram.com/little.clay.studio/');
+  const makerLink = page.getByLabel('Where can shoppers find you?');
+  const creation = page.getByLabel('What did you make?');
+  await expect(makerLink).not.toHaveAttribute('required');
+  await makerLink.fill('https://littleclay.example/gallery');
+  await expect(badge).toHaveText('Independent maker');
+  await expect(badge.locator('.shop-mark--maker')).toBeVisible();
+  await makerLink.fill('https://www.instagram.com/little.clay.studio/');
   await expect(badge).toHaveText('Instagram');
   await expect
     .poll(() => badge.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
@@ -159,11 +165,16 @@ test('seller links show local logos and fill only fields the contributor has not
   const maker = page.getByLabel('Your maker or shop name');
   await expect(maker).toHaveValue('@little.clay.studio');
   await maker.fill('Little Clay Studio');
-  await title.fill('My hand painted mug');
-  await link.fill('https://www.flipkart.com/painted-coffee-mug/p/itm123');
+  await creation.fill('My hand painted mug');
+  await makerLink.fill('https://www.flipkart.com/painted-coffee-mug/p/itm123');
   await expect(badge).toHaveText('Flipkart');
   await expect(maker).toHaveValue('Little Clay Studio');
-  await expect(title).toHaveValue('My hand painted mug');
+  await expect(creation).toHaveValue('My hand painted mug');
+  await expect(page.getByText('How did they react?', { exact: true })).toHaveCount(0);
+  await page.getByRole('radio', { name: 'I gifted this' }).check();
+  await expect(page.getByLabel('What did you give?')).toHaveValue('My hand painted mug');
+  await expect(page.getByLabel('What did you pay? (₹)')).toBeVisible();
+  await expect(page.getByText('How did they react?', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 test('preview is isolated, share link copies a stable UUID route', async ({ page, context }) => {

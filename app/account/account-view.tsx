@@ -137,7 +137,9 @@ export function AccountView({
           </Link>
         )}
         <form action={signOut}>
-          <button className="text-button">Sign out</button>
+          <button type="submit" className="btn secondary small">
+            <Icon name="sign-out" size={18} /> Sign out
+          </button>
         </form>
       </div>
     </div>

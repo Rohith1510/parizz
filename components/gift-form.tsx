@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Gift } from '@/lib/database.types';
@@ -11,6 +10,7 @@ import {
   occasions,
   label,
   giftInput,
+  sellerUrl,
   todayInIndia,
 } from '@/lib/domain';
 import { categoryFor, giftCategories } from '@/lib/gift-categories';
@@ -21,8 +21,48 @@ import { GiftMediaEditor } from './gift-media-editor';
 import { DeleteButton } from './gift-delete';
 import { RequiredMark } from './required-mark';
 import { GiftDatePicker, GiftSelect } from './gift-form-controls';
+import { ShopMark } from './shop-mark';
 import './shop-link.css';
 import './gift-feedback.css';
+
+const contributionCopy = {
+  gifted: {
+    title: 'What did you give?',
+    source: 'Where you got it',
+    link: 'Link to the gift or shop',
+    price: 'What did you pay? (₹)',
+    date: 'Paid on',
+    note: 'Why did you choose it?',
+    notePlaceholder: 'What made it a good gift for them?',
+    recipient: 'Who did you give it to?',
+    occasion: 'What was the occasion?',
+    publish: 'Share this gift',
+  },
+  found: {
+    title: 'What did you find?',
+    source: 'Shop, maker or place name',
+    link: 'Product, website or Maps link',
+    price: 'Price in rupees',
+    date: 'Price seen on',
+    note: 'What caught your eye?',
+    notePlaceholder: 'A detail someone would love to know',
+    recipient: 'Who’s it for?',
+    occasion: 'The occasion',
+    publish: 'Share this find',
+  },
+  made: {
+    title: 'What did you make?',
+    source: 'Your maker or shop name',
+    link: 'Where can shoppers find you?',
+    price: 'Your selling price (₹)',
+    date: 'Price updated on',
+    note: 'What makes it special?',
+    notePlaceholder: 'Materials, custom options or how it’s made',
+    recipient: 'Who is it made for?',
+    occasion: 'What occasion suits it?',
+    publish: 'Share your creation',
+  },
+} satisfies Record<Gift['contribution_type'], Record<string, string>>;
 
 export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boolean }) {
   const router = useRouter();
@@ -61,13 +101,16 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
   const update = (field: string, value: string) => setValues((v) => ({ ...v, [field]: value }));
   const shop = detectShopLink(values.source_url);
   const maps = isGoogleMapsLink(values.source_url);
+  const maker = values.contribution_type === 'made';
+  const copy = contributionCopy[values.contribution_type];
+  const sourceLabel =
+    shop?.name ?? (maps ? 'Google Maps' : maker ? 'Independent maker' : 'Independent source');
+  const showSourceBadge = shop || maps || sellerUrl.safeParse(values.source_url).success;
   const selectedCategories = giftCategories(values.interests);
   const title = values.title ?? shop?.title ?? '';
   const previousReaction =
     values.reaction && !giftReactions.some(({ value }) => value === values.reaction);
-  const shopName =
-    values.source_name ??
-    (shop?.profile || (values.contribution_type === 'made' ? '' : shop?.name) || '');
+  const shopName = values.source_name ?? (shop?.profile || (maker ? '' : shop?.name) || '');
   return (
     <form
       className="gift-form"
@@ -142,14 +185,19 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
             </label>
           ))}
         </div>
-        {values.contribution_type === 'made' && (
-          <p className="field-hint">Your post will clearly say you’re the maker.</p>
-        )}
+        {maker && <p className="field-hint">Your post will clearly say you’re the maker.</p>}
       </fieldset>
       <div className="form-columns">
         <GiftMediaEditor
           photos={[values.photo_path, ...values.additional_photo_paths].filter(Boolean)}
           video={values.video_path}
+          emptyPrompt={
+            maker
+              ? 'Show what you made.'
+              : values.contribution_type === 'gifted'
+                ? 'Show what you gave.'
+                : 'Show us your find.'
+          }
           preview={preview}
           disabled={pending || deleting}
           onPhotos={(photos) =>
@@ -165,7 +213,7 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
         <section className="form-fields">
           <label htmlFor="title">
             <span>
-              What did you find? <RequiredMark />
+              {copy.title} <RequiredMark />
             </span>
             <input
               id="title"
@@ -180,17 +228,11 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
           </label>
           <div className="shop-link-field">
             <div className="shop-link-label">
-              <label htmlFor="source_url">Product, website or Maps link</label>
-              {(shop || maps) && (
+              <label htmlFor="source_url">{copy.link}</label>
+              {showSourceBadge && (
                 <span className="shop-link-badge" id="shop-link-brand" role="status">
-                  <Image
-                    src={shop?.icon ?? '/shop-icons/google-maps.png'}
-                    width={18}
-                    height={18}
-                    alt=""
-                    unoptimized
-                  />
-                  {shop?.name ?? 'Google Maps'}
+                  <ShopMark url={values.source_url} maker={maker} size={18} />
+                  {sourceLabel}
                 </span>
               )}
             </div>
@@ -200,17 +242,23 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
               name="source_url"
               value={values.source_url}
               onChange={(e) => update('source_url', e.target.value)}
-              aria-describedby={shop || maps ? 'shop-link-brand' : undefined}
+              aria-describedby={
+                [showSourceBadge && 'shop-link-brand', maker && 'maker-link-hint']
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
               placeholder="https://…"
               maxLength={2048}
             />
+            {maker && (
+              <p className="field-hint" id="maker-link-hint">
+                Use a public shop, contact or Maps link. Leave it blank if you don’t have one.
+              </p>
+            )}
           </div>
           <label htmlFor="source_name">
             <span>
-              {values.contribution_type === 'made'
-                ? 'Your maker or shop name'
-                : 'Shop, maker or place name'}{' '}
-              <RequiredMark />
+              {copy.source} <RequiredMark />
             </span>
             <input
               id="source_name"
@@ -225,7 +273,7 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
           </label>
           <div className="form-row">
             <label htmlFor="price">
-              Price in rupees
+              {copy.price}
               <input
                 type="text"
                 inputMode="decimal"
@@ -248,13 +296,7 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
             {values.price !== '' && (
               <GiftDatePicker
                 id="price_recorded_at"
-                title={
-                  values.contribution_type === 'made'
-                    ? 'Price updated on'
-                    : values.contribution_type === 'gifted'
-                      ? 'Paid on'
-                      : 'Price seen on'
-                }
+                title={copy.date}
                 value={values.price_recorded_at}
                 onChange={(date) => update('price_recorded_at', date)}
                 disabled={pending}
@@ -262,14 +304,14 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
             )}
           </div>
           <label htmlFor="description">
-            A note about the gift
+            {copy.note}
             <textarea
               id="description"
               name="description"
               rows={2}
               value={values.description}
               onChange={(e) => update('description', e.target.value)}
-              placeholder="A detail someone would love to know"
+              placeholder={copy.notePlaceholder}
               maxLength={1500}
             />
           </label>
@@ -306,7 +348,7 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
       <div className="form-row">
         <GiftSelect
           id="recipient"
-          title="Who’s it for?"
+          title={copy.recipient}
           value={values.recipient}
           placeholder="Anyone"
           options={recipients.map((value) => ({ value, label: label(value) }))}
@@ -315,7 +357,7 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
         />
         <GiftSelect
           id="occasion"
-          title="The occasion"
+          title={copy.occasion}
           value={values.occasion}
           placeholder="Any occasion"
           options={occasions.map((value) => ({ value, label: label(value) }))}
@@ -398,7 +440,7 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
               ? 'Save changes'
               : preview
                 ? 'Preview publishing'
-                : 'Share this find'}
+                : copy.publish}
         </button>
         {gift ? (
           <DeleteButton

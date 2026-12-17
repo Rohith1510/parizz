@@ -6,7 +6,7 @@ import { giftCategories } from '@/lib/gift-categories';
 import { hasCommercialRelationship } from '@/lib/gift-feedback';
 import { photoUrl } from '@/lib/photos';
 import { SaveButton } from './gift-controls';
-import { shopIconFor } from '@/lib/shop-links';
+import { ShopMark } from './shop-mark';
 import { Icon } from './icon';
 export function GiftCard({
   gift,
@@ -19,7 +19,6 @@ export function GiftCard({
 }) {
   const href = (gift.preview ? '/preview/' : '/gifts/') + gift.id;
   const photoCount = 1 + (gift.additional_photo_paths?.length || 0);
-  const shopIcon = shopIconFor(gift.source_url);
   return (
     <article className="gift-card">
       <div className="gift-photo-wrap">
@@ -57,7 +56,7 @@ export function GiftCard({
       </div>
       <div className="gift-card-copy">
         <p className="source-line">
-          {shopIcon && <Image src={shopIcon} alt="" width={16} height={16} unoptimized />}
+          <ShopMark url={gift.source_url} maker={gift.contribution_type === 'made'} />
           {gift.source_name}
           {hasCommercialRelationship(gift.commercial_disclosure) && (
             <span className="disclosure-label">Commercial relationship</span>

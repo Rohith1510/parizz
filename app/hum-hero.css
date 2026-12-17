@@ -14,6 +14,7 @@
 }
 .page.hum-discovery-page {
   padding-top: 0;
+  padding-bottom: var(--space-lg);
 }
 .hum-hero {
   position: relative;
@@ -435,7 +436,7 @@
 
 /* The same information row, enormous cut-paper lettering, and soil edge as Hum's footer. */
 .hum-mast {
-  padding-top: var(--space-3xl);
+  padding-top: var(--space-xl);
   position: relative;
   isolation: isolate;
 }
@@ -660,9 +661,7 @@
     --hum-flower-size: 28px;
   }
   .hum-mast__links {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-xs) var(--space-md);
+    gap: 0 var(--space-sm);
   }
   .hum-mast__policies {
     gap: var(--space-xs) var(--space-md);
@@ -734,10 +733,11 @@
     --plant-size-factor: 0.9 !important;
   }
   .hum-mast {
-    padding-top: var(--space-2xl);
+    padding-top: var(--space-lg);
   }
-  .hum-mast__links {
-    gap: var(--space-md) var(--space-lg);
+  .hum-mast__row {
+    row-gap: var(--space-2xs);
+    padding-top: var(--space-md);
   }
   .hum-mast__links a {
     font-size: var(--text-sm);

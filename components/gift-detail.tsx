@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import type { GiftWithAuthor } from '@/lib/database.types';
 import { GiftGallery } from './gift-gallery';
 import { formatPrice, dateLabel } from '@/lib/domain';
 import { hasCommercialRelationship } from '@/lib/gift-feedback';
-import { shopIconFor, isGoogleMapsLink } from '@/lib/shop-links';
+import { isGoogleMapsLink } from '@/lib/shop-links';
+import { ShopMark } from './shop-mark';
 import { GiftStory } from './gift-story';
 import { SaveButton, ShareButton, ReportForm } from './gift-controls';
 import { Icon } from './icon';
@@ -12,7 +12,6 @@ import { GiftDetailToolbar } from './gift-detail-toolbar';
 import './gift-detail.css';
 export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owner?: boolean }) {
   const maps = isGoogleMapsLink(gift.source_url);
-  const shopIcon = shopIconFor(gift.source_url);
   const commercial = hasCommercialRelationship(gift.commercial_disclosure);
   return (
     <div className="container page detail-page">
@@ -49,7 +48,11 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
             <div>
               <dt>{gift.contribution_type === 'made' ? 'Maker' : 'Found at'}</dt>
               <dd className="gift-source">
-                {shopIcon && <Image src={shopIcon} alt="" width={20} height={20} unoptimized />}
+                <ShopMark
+                  url={gift.source_url}
+                  maker={gift.contribution_type === 'made'}
+                  size={20}
+                />
                 {gift.source_name}
               </dd>
             </div>
@@ -95,6 +98,9 @@ export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owne
           </div>
           {!gift.preview && gift.source_url && !maps && (
             <p className="seller-note">Check availability and current prices with the seller.</p>
+          )}
+          {!gift.preview && !gift.source_url && (
+            <p className="seller-note">No shop or contact link was shared for this gift.</p>
           )}
           <GiftStory gift={gift} />
           {!gift.preview && !commercial && (

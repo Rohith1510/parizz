@@ -12,6 +12,7 @@
 .about-page {
   max-width: 1312px;
   padding-top: var(--space-lg);
+  padding-bottom: var(--space-lg);
 }
 .about-intro {
   text-align: center;

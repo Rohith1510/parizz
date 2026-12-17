@@ -28,3 +28,17 @@
 .shop-link-badge img {
   object-fit: contain;
 }
+.shop-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: var(--space-3xs);
+  border-radius: 6px;
+  border: 1px solid var(--color-rule);
+  background: var(--grain), var(--color-paper-2);
+  color: var(--color-ink);
+}
+.shop-mark--maker {
+  background: var(--grain), var(--color-accent);
+  border-color: var(--color-accent-deep);
+}

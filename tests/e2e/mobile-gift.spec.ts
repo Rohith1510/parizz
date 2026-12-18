@@ -7,7 +7,8 @@ test('the footer opens the home guide from another page', async ({ page }) => {
   await page.getByRole('contentinfo').getByRole('link', { name: 'How Parizz works' }).tap();
   await expect(page).toHaveURL(/\/#how-it-works$/);
   await expect(page.locator('#home-guide-title')).toBeInViewport();
-  await page.getByRole('navigation', { name: 'Mobile navigation' }).getByText('Home').tap();
+  await expect(page.locator('.mobile-nav')).toHaveCount(0);
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Parizz home' }).tap();
   await expect(page.locator('.hum-hero h1')).toBeInViewport();
 });
 
@@ -17,7 +18,8 @@ test('Home returns to the feed and the illustrated guide is reachable from the f
   await page.goto('/discover');
   const nav = page.getByRole('navigation', { name: 'Mobile navigation' });
   await nav.getByRole('link', { name: 'Home' }).tap();
-  await expect(nav.locator('[aria-current="page"]')).toHaveText('Home');
+  await expect(page).toHaveURL('/');
+  await expect(nav).toHaveCount(0);
   await expect(page.locator('main h1:visible')).toHaveCount(1);
   const guide = page.getByRole('region', { name: 'How Parizz works' });
   await expect(guide.getByRole('heading', { level: 3 })).toHaveCount(4);
@@ -25,7 +27,31 @@ test('Home returns to the feed and the illustrated guide is reachable from the f
   await page.getByRole('contentinfo').getByRole('link', { name: 'How Parizz works' }).tap();
   await expect(guide.getByRole('heading', { level: 2 })).toBeInViewport();
   await expect(guide.locator('.about-diagram')).toHaveAttribute('data-drawn', '');
-  await expect(nav).toBeInViewport();
+  await expect(nav).toHaveCount(0);
+});
+
+test('the home menu dismisses and the bottom bar returns while browsing', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Menu', exact: true });
+  const menu = page.getByRole('navigation', { name: 'Home navigation' });
+  await expect(page.locator('.mobile-nav')).toHaveCount(0);
+  await expect(page.locator('.hum-mast')).toHaveCSS('padding-bottom', '0px');
+  await toggle.tap();
+  await expect(menu.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/account');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await toggle.tap();
+  await page.touchscreen.tap(20, 365);
+  await expect(menu).toBeHidden();
+  await toggle.tap();
+  await menu.getByRole('link', { name: 'Discover' }).tap();
+  await expect(page.locator('.mobile-nav [aria-current]')).toHaveText('Discover');
+  await expect(toggle).toHaveCount(0);
+  await page.goBack();
+  await expect(toggle).toBeVisible();
+  await expect(menu).toBeHidden();
+  await page.goto('/preview/share');
+  await expect(page.locator('.mobile-nav')).toHaveCount(0);
 });
 
 test('the bow wiggles, the box shakes without floating, then both rest', async ({ page }) => {
@@ -71,8 +97,10 @@ for (const interrupt of [false, true]) {
     await open.tap();
     if (interrupt) await expect(gift).toHaveAttribute('data-phase', 'opening');
     else await expect(wrap).toBeVisible();
-    await page.locator('.mobile-nav a[href="/saved"]').tap();
+    await page.getByRole('button', { name: 'Menu', exact: true }).tap();
+    await page.getByRole('navigation', { name: 'Home navigation' }).getByText('Saved').tap();
     await expect(page).toHaveURL(/\/saved$/);
+    await expect(page.locator('.mobile-nav [aria-current]')).toHaveText('Saved');
     await expect(gift).toBeHidden();
     await page.goBack();
     await expect(gift).toHaveAttribute('data-phase', 'open');

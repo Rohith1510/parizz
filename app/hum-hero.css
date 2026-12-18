@@ -652,8 +652,11 @@
   }
 }
 @media (max-width: 768px) {
-  .hum-mast {
-    padding-bottom: 72px;
+  .hum-mast:has(~ .mobile-nav) {
+    padding-bottom: calc(64px + max(var(--space-xs), env(safe-area-inset-bottom)));
+  }
+  body:has(.home-menu) .hum-hero {
+    min-height: calc(100svh - 76px);
   }
 }
 @media (max-width: 600px) {
@@ -670,6 +673,9 @@
     min-height: calc(100svh - 138px);
     padding-top: var(--space-lg);
     padding-bottom: 120px;
+  }
+  body:has(.home-menu) .hum-hero {
+    min-height: calc(100svh - 72px);
   }
   .hum-hero__inner {
     gap: var(--space-xs);

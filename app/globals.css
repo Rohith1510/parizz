@@ -475,7 +475,8 @@ legend {
   display: inline-flex;
   align-items: center;
 }
-.mobile-nav {
+.mobile-nav,
+.home-menu {
   display: none;
 }
 .discovery-page {
@@ -1496,6 +1497,49 @@ td a {
   .header-inner {
     min-height: 76px;
   }
+  .header-inner:has(.home-menu),
+  .header-actions:has(.home-menu) {
+    gap: var(--space-xs);
+  }
+  .header-actions:has(.home-menu) .account-link {
+    display: none;
+  }
+  .home-menu {
+    display: block;
+  }
+  .home-menu button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-ink);
+    border-radius: var(--radius-input);
+  }
+  .home-menu:has(:popover-open) button,
+  .home-menu a:is(:hover, :focus-visible) {
+    background: var(--grain), var(--color-paper-2);
+  }
+  .home-menu nav {
+    position: absolute;
+    inset: 68px var(--gutter) auto auto;
+    margin: 0;
+    min-width: 176px;
+    padding: var(--space-xs);
+    background: var(--grain), var(--color-card);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-stock);
+    box-shadow: 0 3px var(--color-edge), var(--shadow-card);
+  }
+  .home-menu a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: 48px;
+    padding-inline: var(--space-sm);
+    border-radius: var(--radius-input);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
   .wordmark {
     font-size: 2rem;
   }
@@ -1546,6 +1590,18 @@ td a {
   .admin-page .section-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+@media (max-width: 389px) {
+  .header-inner:has(.home-menu) .wordmark {
+    font-size: 1.55rem;
+  }
+  .header-inner:has(.home-menu) .brand-logo {
+    width: 31px;
+    margin-right: var(--space-2xs);
+  }
+  .header-actions:has(.home-menu) .btn svg {
+    display: none;
   }
 }
 @media (max-width: 350px) {

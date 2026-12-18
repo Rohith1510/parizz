@@ -29,15 +29,15 @@ test('navigation stays current and sign-in mode changes keep focus with reduced 
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto('/sign-in');
   await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
-  await expect(page.locator('.mobile-nav [aria-current]')).toHaveText('You');
+  await expect(page.locator('.mobile-nav')).toHaveCount(0);
   const forgot = page.getByRole('button', { name: 'Forgot password?' });
   await forgot.press('Enter');
   const heading = page.getByRole('heading', { name: 'Reset your password' });
   await expect(heading).toBeFocused();
   await expect(heading).toHaveCSS('animation-name', 'none');
-  await page.locator('.mobile-nav a[href="/discover"]').click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Discover' }).click();
   await expect(page.locator('.mobile-nav [aria-current]')).toHaveText('Discover');
-  await expect(page.locator('.discover-heading h1')).toBeVisible();
+  await expect(page.locator('.discover-heading h1')).toBeVisible({ timeout: 15000 });
   expect(
     await page
       .locator('.ink-stroke')

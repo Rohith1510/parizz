@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
+import { HomeMenu, MobileBar } from './mobile-navigation';
 import { currentUser } from '@/lib/supabase/server';
 import { NavLink } from './nav-link';
 import { Icon } from './icon';
@@ -31,6 +33,9 @@ function Navigation({ signedIn }: { signedIn: boolean }) {
             <Icon name="plus" size={18} />
             <span>Share a find</span>
           </Link>
+          <Suspense fallback={null}>
+            <HomeMenu />
+          </Suspense>
         </div>
       </div>
     </header>
@@ -74,24 +79,9 @@ export function Footer() {
           <HumScenery footer />
         </div>
       </footer>
-      <nav className="mobile-nav" aria-label="Mobile navigation">
-        <NavLink href="/">
-          <Icon name="home" />
-          <span>Home</span>
-        </NavLink>
-        <NavLink href="/discover">
-          <Icon name="search" />
-          <span>Discover</span>
-        </NavLink>
-        <NavLink href="/saved">
-          <Icon name="heart" />
-          <span>Saved</span>
-        </NavLink>
-        <NavLink href="/account">
-          <Icon name="user" />
-          <span>You</span>
-        </NavLink>
-      </nav>
+      <Suspense fallback={null}>
+        <MobileBar />
+      </Suspense>
     </>
   );
 }

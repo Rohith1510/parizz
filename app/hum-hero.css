@@ -762,6 +762,59 @@
     margin-top: -32px;
   }
 }
+/* Tall tablets and phones requesting a desktop-width viewport. */
+@media (min-width: 601px) and (max-aspect-ratio: 9/10) {
+  .hum-hero {
+    --parcel-unit: clamp(0.875rem, min(2.15vw, 1.6svh), 1.4rem);
+    --hum-flower-size: clamp(28px, 4.25vw, 44px);
+    min-height: min(calc(100svh - 88px), 1320px);
+    padding-block: clamp(32px, 5vw, 72px) clamp(164px, 21vw, 252px);
+    align-content: center;
+  }
+  .hum-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: clamp(20px, 3.5vw, 48px);
+  }
+  .hum-hero__copy {
+    text-align: center;
+  }
+  .hum-hero__copy h1 {
+    font-size: clamp(3rem, 8.6vw, 5.5rem);
+    white-space: normal;
+  }
+  .hum-hero__copy > p {
+    margin: var(--space-md) auto 0;
+    max-width: none;
+    font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+  }
+  .hum-hero__actions {
+    justify-content: center;
+    margin-top: var(--space-lg);
+  }
+  .gift-surprise {
+    justify-self: center;
+    height: calc(20.625 * var(--parcel-unit) + 108px);
+  }
+  .parcel-object {
+    font-size: var(--parcel-unit);
+  }
+  .present-prompt {
+    bottom: var(--space-md);
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    font-weight: 600;
+  }
+  .gift-surprise__reveal {
+    top: 0;
+    width: calc(25 * var(--parcel-unit));
+  }
+  .hum-hero .surprise-artwork {
+    width: 100%;
+  }
+  .hum-hero .hum-ground {
+    height: clamp(108px, 14vw, 164px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .gift-surprise *,
   .gift-surprise *::before,

@@ -1,11 +1,22 @@
 import Link from 'next/link';
 import type { GiftWithAuthor } from '@/lib/database.types';
 import { contributionLabels, filterUrl, label } from '@/lib/domain';
+import { collections } from '@/lib/gifts/collections';
 import { giftCategories } from '@/lib/gift-categories';
 import { giftReactions } from '@/lib/gift-feedback';
 import './gift-feedback.css';
 
-export function GiftStory({ gift }: { gift: GiftWithAuthor }) {
+export function GiftStory({
+  gift,
+}: {
+  gift: Omit<GiftWithAuthor, 'submission_key' | 'content_version'>;
+}) {
+  const occasionGuide = collections.find(
+    (guide) =>
+      'occasion' in guide.filters &&
+      guide.filters.occasion === gift.occasion &&
+      !('budget' in guide.filters),
+  );
   const reaction = giftReactions.find(({ value }) => value === gift.reaction);
   const maker = gift.contribution_type === 'made';
   const name = gift.profiles?.display_name || 'Gift explorer';
@@ -46,7 +57,15 @@ export function GiftStory({ gift }: { gift: GiftWithAuthor }) {
           {gift.occasion && (
             <div>
               <dt>Occasion</dt>
-              <dd>{gift.occasion === 'secret-santa' ? 'Secret Santa' : label(gift.occasion)}</dd>
+              <dd>
+                {occasionGuide ? (
+                  <Link prefetch={false} href={'/collections/' + occasionGuide.slug}>
+                    {gift.occasion === 'secret-santa' ? 'Secret Santa' : label(gift.occasion)}
+                  </Link>
+                ) : (
+                  label(gift.occasion)
+                )}
+              </dd>
             </div>
           )}
           {gift.reaction && (

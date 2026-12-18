@@ -8,7 +8,15 @@ import { FilterBar } from '@/components/filters';
 import { Budgets, EmptyState, Pagination } from '@/components/discovery';
 import { GiftCard } from '@/components/gift-card';
 import { Icon } from '@/components/icon';
-export const metadata: Metadata = { title: 'Find their gift' };
+export async function generateMetadata({
+  searchParams,
+}: Parameters<typeof FinderPage>[0]): Promise<Metadata> {
+  return {
+    title: 'Find their gift',
+    alternates: { canonical: '/finder' },
+    robots: { index: !Object.keys(await searchParams).length },
+  };
+}
 export default function Page(props: Parameters<typeof FinderPage>[0]) {
   return (
     <PageBoundary>

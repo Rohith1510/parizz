@@ -18,7 +18,7 @@ export async function generateMetadata({
   params: Promise<{ info: string }>;
 }): Promise<Metadata> {
   const { info } = await params;
-  return { title: titles[info] || 'Page not found' };
+  return { title: titles[info] || 'Page not found', alternates: { canonical: '/' + info } };
 }
 export default function Page(props: Parameters<typeof InfoPage>[0]) {
   return (

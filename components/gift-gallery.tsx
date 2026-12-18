@@ -111,8 +111,8 @@ export function GiftGallery({
                 }}
                 fill
                 sizes="(max-width: 480px) calc(100vw - 40px), (max-width: 768px) 420px, (max-width: 1180px) 36vw, 420px"
-                loading="eager"
-                fetchPriority={current === 0 ? 'high' : undefined}
+                preload={current === 0 && index === 0}
+                loading={current === 0 && index === 0 ? undefined : 'eager'}
               />
             ))}
           </div>

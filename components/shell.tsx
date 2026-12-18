@@ -5,6 +5,9 @@ import { Icon } from './icon';
 import { HumScenery } from './hum-scenery';
 export async function Header() {
   const user = await currentUser();
+  return <Navigation signedIn={Boolean(user)} />;
+}
+function Navigation({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="site-header">
       <div className="container header-inner">
@@ -20,11 +23,11 @@ export async function Header() {
           </NavLink>
         </nav>
         <div className="header-actions">
-          <NavLink href={user ? '/account' : '/sign-in'} className="account-link">
+          <NavLink href={signedIn ? '/account' : '/sign-in'} className="account-link">
             <Icon name="user" />
-            <span>{user ? 'Your account' : 'Sign in'}</span>
+            <span>{signedIn ? 'Your account' : 'Sign in'}</span>
           </NavLink>
-          <Link className="btn primary small" href="/share">
+          <Link className="btn primary small" prefetch={false} href="/share">
             <Icon name="plus" size={18} />
             <span>Share a find</span>
           </Link>
@@ -34,19 +37,7 @@ export async function Header() {
   );
 }
 export function HeaderFallback() {
-  return (
-    <header className="site-header">
-      <div className="container header-inner">
-        <Link href="/" className="wordmark" aria-label="Parizz home">
-          <span className="brand-logo" aria-hidden="true" />
-          parizz.
-        </Link>
-        <Link className="btn primary small" href="/share">
-          Share a find
-        </Link>
-      </div>
-    </header>
-  );
+  return <Navigation signedIn={false} />;
 }
 export function Footer() {
   return (
@@ -58,7 +49,9 @@ export function Footer() {
             <nav className="hum-mast__links" aria-label="Footer">
               <Link href="/discover">Discover</Link>
               <Link href="/#how-it-works">How Parizz works</Link>
-              <Link href="/share">Share a find</Link>
+              <Link prefetch={false} href="/share">
+                Share a find
+              </Link>
             </nav>
             <p className="hum-mast__legal">© 2026 Parizz</p>
           </div>

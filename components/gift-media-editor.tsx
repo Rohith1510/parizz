@@ -10,6 +10,33 @@ import { RequiredMark } from './required-mark';
 import { MediaPreview } from './media-preview';
 import './gift-media.css';
 
+// Leave headroom for multipart headers within the hosting function's ingress limit.
+async function uploadablePhoto(file: File): Promise<Blob> {
+  if (file.size <= 4_000_000) return file;
+  const bitmap = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Choose a smaller photo and try again.');
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(
+        (blob) =>
+          blob && blob.size <= 4_000_000
+            ? resolve(blob)
+            : reject(new Error('Choose a smaller photo and try again.')),
+        'image/webp',
+        0.88,
+      ),
+    );
+  } finally {
+    bitmap.close();
+  }
+}
+
 export function GiftMediaEditor({
   photos,
   video,
@@ -100,7 +127,7 @@ export function GiftMediaEditor({
       for (const [index, file] of images.entries()) {
         setStatus(`Uploading photo ${index + 1} of ${images.length}…`);
         const body = new FormData();
-        body.append('photo', file);
+        body.append('photo', await uploadablePhoto(file), file.name);
         const response = await fetch('/api/photos', {
           method: 'POST',
           body,

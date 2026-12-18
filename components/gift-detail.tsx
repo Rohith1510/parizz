@@ -10,7 +10,13 @@ import { SaveButton, ShareButton, ReportForm } from './gift-controls';
 import { Icon } from './icon';
 import { GiftDetailToolbar } from './gift-detail-toolbar';
 import './gift-detail.css';
-export function GiftDetail({ gift, owner = false }: { gift: GiftWithAuthor; owner?: boolean }) {
+export function GiftDetail({
+  gift,
+  owner = false,
+}: {
+  gift: Omit<GiftWithAuthor, 'submission_key' | 'content_version'>;
+  owner?: boolean;
+}) {
   const maps = isGoogleMapsLink(gift.source_url);
   const commercial = hasCommercialRelationship(gift.commercial_disclosure);
   return (

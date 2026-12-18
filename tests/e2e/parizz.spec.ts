@@ -226,7 +226,7 @@ test('mobile filters keep the feed in view and apply a choice immediately', asyn
   await page.goto('/discover?budget=2000');
   await expect(page.locator('.pill').first()).toBeVisible();
   const pills = await page
-    .locator('.pill')
+    .locator('.pill-row .pill')
     .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().right));
   expect(Math.max(...pills)).toBeLessThanOrEqual(390);
   const feed = page.locator('#finds');

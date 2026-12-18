@@ -227,8 +227,8 @@ test('required labels use stars and optional fields have no Optional label or st
   const disclosure = page.getByRole('combobox', { name: 'Commercial disclosure' });
   await expect(disclosure).toHaveAttribute('aria-required', 'true');
   await expect(disclosure).toHaveText('Choose a disclosure');
-  await page.getByLabel('What did you find?').fill('A thoughtful gift');
-  await page.getByLabel('Shop, maker or place name').fill('Little Clay Studio');
+  await page.getByLabel('What did you give?').fill('A thoughtful gift');
+  await page.getByLabel('Where you got it').fill('Little Clay Studio');
   await page
     .getByLabel('Photos and video', { exact: true })
     .setInputFiles('public/photos/cup.webp');

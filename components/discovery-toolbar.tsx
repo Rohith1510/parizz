@@ -28,11 +28,6 @@ export function DiscoveryToolbar({
       // Only slide away once gifts can fill the space behind the entire bar.
       hideAfter = intro.getBoundingClientRect().bottom + window.scrollY + bar.offsetHeight;
     };
-    measure();
-    const resize = new ResizeObserver(measure);
-    resize.observe(intro);
-    resize.observe(bar);
-
     // Ignore small direction changes in trackpad and touch momentum.
     const onScroll = () => {
       const y = Math.max(0, window.scrollY);
@@ -45,7 +40,13 @@ export function DiscoveryToolbar({
       }
       lastY = y;
     };
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(intro);
+    resize.observe(bar);
     window.addEventListener('scroll', onScroll, { passive: true });
+    // The initial streamed page can be scrolled before this component hydrates.
+    if (lastY >= hideAfter) bar.dataset.direction = 'down';
     return () => {
       window.removeEventListener('scroll', onScroll);
       resize.disconnect();

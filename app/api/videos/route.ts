@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     if (!path.startsWith(user.id + '/')) throw new AppError('Use your own video.', 403);
     const { data: lease } = await db
       .from('photo_uploads')
-      .select('*')
+      .select('created_at,bucket')
       .eq('path', path)
       .eq('user_id', user.id)
       .maybeSingle();

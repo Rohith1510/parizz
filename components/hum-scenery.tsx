@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { waapi, createScope, stagger } from 'animejs';
 
 type Flower = {
   x: number;
@@ -85,52 +84,48 @@ export function HumScenery({ footer = false }: { footer?: boolean }) {
     const element = root.current;
     if (!element) return;
     let visible = false;
-    let syncMotion = () => {};
-    const scope = createScope({
-      root,
-      mediaQueries: { reduced: '(prefers-reduced-motion: reduce)' },
-    }).add((self) => {
-      const reduced = !self || self.matches.reduced;
-      const motions: ReturnType<typeof waapi.animate>[] = [];
-      let playing = false;
-      if (!reduced) {
-        const breeze = { alternate: true, loop: true, ease: 'ease-in-out', autoplay: false };
-        // Whole transform strings use native compositor animation, with no per-frame JS writes.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motions: Animation[] = [];
+    function start(
+      selector: string,
+      from: string,
+      to: string,
+      duration: number,
+      staggered = false,
+    ) {
+      element!.querySelectorAll(selector).forEach((node, i) => {
+        const animation = node.animate([{ transform: from }, { transform: to }], {
+          duration: duration + (staggered ? (i % 4) * 220 : 0),
+          delay: staggered ? i * 75 : 0,
+          direction: 'alternate',
+          iterations: Infinity,
+          easing: 'ease-in-out',
+        });
+        animation.pause();
+        motions.push(animation);
+      });
+    }
+    function syncMotion() {
+      const running = !reduced.matches && visible && !document.hidden;
+      if (running && !motions.length) {
         if (!footer)
-          motions.push(
-            waapi.animate('.hum-plot--middle .hum-plant, .hum-plot--front .hum-plant', {
-              ...breeze,
-              transform: ['rotate(-6deg)', 'rotate(6deg)'],
-              duration: (_: unknown, i = 0) => 2800 + (i % 4) * 220,
-              delay: stagger(75),
-            }),
+          start(
+            '.hum-plot--middle .hum-plant, .hum-plot--front .hum-plant',
+            'rotate(-6deg)',
+            'rotate(6deg)',
+            2800,
+            true,
           );
-        // Keep the horizon anchored to the page during even a one-pixel vertical scroll.
-        motions.push(
-          waapi.animate('.hum-soil--mint', {
-            ...breeze,
-            transform: ['translateX(-24px)', 'translateX(24px)'],
-            duration: 3800,
-          }),
-          waapi.animate('.hum-soil--green', {
-            ...breeze,
-            transform: ['translateX(18px)', 'translateX(-18px)'],
-            duration: 3100,
-          }),
-        );
+        start('.hum-soil--mint', 'translateX(-24px)', 'translateX(24px)', 3800);
+        start('.hum-soil--green', 'translateX(18px)', 'translateX(-18px)', 3100);
       }
-      // Let the compositor carry the breeze through slow scroll gestures.
-      syncMotion = () => {
-        const running = !reduced && visible && !document.hidden;
-        if (playing !== running) {
-          playing = running;
-          motions.forEach((motion) => (running ? motion.resume() : motion.pause()));
-        }
-        const state = reduced ? 'reduced' : running ? 'running' : 'offscreen';
-        if (element.dataset.motion !== state) element.dataset.motion = state;
-      };
-      syncMotion();
-    });
+      motions.forEach((animation) =>
+        running ? animation.play() : reduced.matches ? animation.cancel() : animation.pause(),
+      );
+      element!.dataset.motion = reduced.matches ? 'reduced' : running ? 'running' : 'offscreen';
+    }
+    reduced.addEventListener('change', syncMotion);
+    syncMotion();
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       syncMotion();
@@ -141,7 +136,8 @@ export function HumScenery({ footer = false }: { footer?: boolean }) {
     return () => {
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
-      scope.revert();
+      reduced.removeEventListener('change', syncMotion);
+      motions.forEach((animation) => animation.cancel());
     };
   }, [footer]);
   return (

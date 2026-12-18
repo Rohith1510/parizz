@@ -37,6 +37,27 @@ export type GiftWithAuthor = Gift & {
   saved?: boolean;
   preview?: boolean;
 };
+export type GiftCardData = Pick<
+  GiftWithAuthor,
+  | 'id'
+  | 'title'
+  | 'source_name'
+  | 'source_url'
+  | 'photo_path'
+  | 'additional_photo_paths'
+  | 'video_path'
+  | 'price_paise'
+  | 'price_context'
+  | 'contribution_type'
+  | 'commercial_disclosure'
+  | 'interests'
+  | 'recipient'
+  | 'created_at'
+  | 'curated_rank'
+  | 'profiles'
+  | 'saved'
+  | 'preview'
+>;
 type Table<Row, Generated extends keyof Row = never> = {
   Row: Row;
   Insert: Partial<Omit<Row, Generated>>;

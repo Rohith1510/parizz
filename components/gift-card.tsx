@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { GiftWithAuthor } from '@/lib/database.types';
+import type { GiftCardData } from '@/lib/database.types';
 import { formatPrice, contributionLabels, label } from '@/lib/domain';
 import { giftCategories } from '@/lib/gift-categories';
 import { hasCommercialRelationship } from '@/lib/gift-feedback';
@@ -13,7 +13,7 @@ export function GiftCard({
   priority = false,
   relevance = false,
 }: {
-  gift: GiftWithAuthor;
+  gift: GiftCardData;
   priority?: boolean;
   relevance?: boolean;
 }) {
@@ -63,7 +63,9 @@ export function GiftCard({
           )}
         </p>
         <h3>
-          <Link href={href}>{gift.title}</Link>
+          <Link href={href} prefetch={false}>
+            {gift.title}
+          </Link>
         </h3>
         <p className="gift-price">{formatPrice(gift)}</p>
         <p className="byline">

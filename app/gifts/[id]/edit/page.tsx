@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
 import { getGift } from '@/lib/gifts/queries';
 import { GiftForm } from '@/components/gift-form';
+export const metadata = { robots: { index: false, follow: false } };
 export default function Page(props: Parameters<typeof EditPage>[0]) {
   return (
     <PageBoundary>

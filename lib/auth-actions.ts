@@ -1,7 +1,7 @@
 'use server';
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { serverClient, currentUser } from '@/lib/supabase/server';
 import { safeNext } from '@/lib/domain';
 import { limit } from '@/lib/http';
@@ -128,6 +128,7 @@ export async function updateProfile(name: string) {
     .update({ display_name: parsed.data })
     .eq('id', user.id);
   if (error) return { error: 'Couldn’t update your name.' };
+  updateTag('public-catalog');
   revalidatePath('/account');
   return { success: true };
 }

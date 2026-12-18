@@ -12,7 +12,7 @@ type NavLinkProps = {
 
 export function NavLink(props: NavLinkProps) {
   return (
-    <Suspense fallback={<Link {...props} />}>
+    <Suspense fallback={<Link prefetch={false} {...props} />}>
       <CurrentLink {...props} />
     </Suspense>
   );
@@ -25,6 +25,7 @@ function CurrentLink({ href, children, className }: NavLinkProps) {
     (href === '/discover' && segment === 'gifts') || (href === '/account' && segment === 'sign-in');
   return (
     <Link
+      prefetch={false}
       href={href}
       className={className}
       aria-current={current ? 'page' : parent ? 'location' : undefined}

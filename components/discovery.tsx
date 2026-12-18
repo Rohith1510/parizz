@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { type Filters, filterUrl, encodeCursor } from '@/lib/domain';
-import type { GiftWithAuthor } from '@/lib/database.types';
+import type { GiftCardData } from '@/lib/database.types';
 import { Icon } from './icon';
 import { HumScenery } from './hum-scenery';
 import { GiftSurprise } from './gift-surprise';
@@ -61,6 +61,7 @@ export function Budgets({ filters, base = '/discover' }: { filters: Filters; bas
       <div className="pill-row" aria-label="Budget">
         <Link
           className={'pill ' + (!filters.budget ? 'selected' : '')}
+          prefetch={false}
           href={filterUrl({ ...filters, budget: '', page: 1, cursor: '' }, base)}
           aria-current={!filters.budget ? 'page' : undefined}
         >
@@ -70,6 +71,7 @@ export function Budgets({ filters, base = '/discover' }: { filters: Filters; bas
           <Link
             aria-label={'Under ₹' + Number(v).toLocaleString('en-IN')}
             className={'pill ' + (filters.budget === v ? 'selected' : '')}
+            prefetch={false}
             href={filterUrl({ ...filters, budget: v, page: 1, cursor: '' }, base)}
             key={v}
             aria-current={filters.budget === v ? 'page' : undefined}
@@ -135,7 +137,7 @@ export function Pagination({
   page: number;
   filters: Filters;
   base?: string;
-  gifts?: GiftWithAuthor[];
+  gifts?: GiftCardData[];
   hasNext?: boolean;
   hasPrevious?: boolean;
 }) {

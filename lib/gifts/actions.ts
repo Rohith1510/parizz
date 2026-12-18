@@ -1,6 +1,6 @@
 'use server';
 import { z } from 'zod';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { giftInput, safeNext } from '@/lib/domain';
 import { currentUser, serverClient } from '@/lib/supabase/server';
 import { adminClient } from '@/lib/supabase/admin';
@@ -49,6 +49,11 @@ export async function publishGift(raw: unknown, id?: string) {
   if (gift.video_path) media.push({ path: gift.video_path, bucket: 'gift-videos' });
   if (media.some(({ path }) => !path.startsWith(user.id + '/')))
     return { error: 'Please upload your own photos and video.' };
+  try {
+    await limit('edit:' + user.id, 30, 3600);
+  } catch {
+    return { error: 'Please try again later.' };
+  }
   const present = await Promise.all(
     media.map(async ({ path, bucket }) => {
       const name = path.split('/')[1];
@@ -60,11 +65,6 @@ export async function publishGift(raw: unknown, id?: string) {
   );
   if (present.some((exists) => !exists))
     return { error: 'A photo or video is missing. Keep this form open and upload it again.' };
-  try {
-    await limit('edit:' + user.id, 30, 3600);
-  } catch {
-    return { error: 'Please try again later.' };
-  }
   const { submission_key, ...mutable } = gift;
   const { additional_photo_paths, video_path, ...legacyFields } = mutable;
   // Keep older, single-photo installations usable until the additive migration is applied.
@@ -100,6 +100,7 @@ export async function publishGift(raw: unknown, id?: string) {
           : 'We couldn’t publish yet. Your details and uploaded media are saved in this form. Please retry.',
     };
   }
+  updateTag('public-catalog');
   revalidatePath('/');
   revalidatePath('/discover');
   revalidatePath('/account');
@@ -162,6 +163,7 @@ export async function deleteGift(id: string) {
     .eq('author_id', user.id)
     .select('id');
   if (error || !data?.length) return { error: 'Couldn’t delete this find.' };
+  updateTag('public-catalog');
   revalidatePath('/');
   revalidatePath('/account');
   revalidatePath('/saved');

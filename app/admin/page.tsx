@@ -31,7 +31,8 @@ async function AdminPage({
       </div>
     );
   const filters = parseFilters(await searchParams);
-  const [reports, gifts, audit] = await Promise.all([
+  const since = activityWindowStart();
+  const [reports, gifts, audit, accounts, saves] = await Promise.all([
     db
       .from('reports')
       .select('id,gift_id,reason,created_at')
@@ -49,6 +50,11 @@ async function AdminPage({
       .select('id,action,created_at')
       .order('created_at', { ascending: false })
       .limit(15),
+    db.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', since),
+    db
+      .from('saved_gifts')
+      .select('gift_id', { count: 'exact', head: true })
+      .gte('created_at', since),
   ]);
   return (
     <div className="container page admin-page">
@@ -164,6 +170,17 @@ async function AdminPage({
             <dd>Connected. Authorization and database queries are active.</dd>
           </div>
         </dl>
+        <h3>Community activity in the last 30 days</h3>
+        <dl className="integration-status">
+          <div>
+            <dt>New accounts still registered</dt>
+            <dd>{accounts.count ?? 'Unavailable'}</dd>
+          </div>
+          <div>
+            <dt>Gifts saved and still kept</dt>
+            <dd>{saves.count ?? 'Unavailable'}</dd>
+          </div>
+        </dl>
         <h3>Administrative audit</h3>
         {audit.data?.length ? (
           <ul className="audit-list">
@@ -180,4 +197,9 @@ async function AdminPage({
       </section>
     </div>
   );
+}
+
+// Request-time window on this authenticated page.
+function activityWindowStart() {
+  return new Date(Date.now() - 30 * 86400000).toISOString();
 }

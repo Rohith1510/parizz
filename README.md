@@ -14,6 +14,8 @@ Open http://localhost:3000. The homepage keeps the animated gift and a short com
 
 To enable real accounts and publishing, complete [Supabase and deployment setup](docs/setup.md). All environment variables are documented in [.env.example](.env.example).
 
+The [launch readiness report](docs/launch-readiness.md) covers caching, crawlability, benchmarks, and the staging checklist.
+
 ## Included
 
 - Public discovery with shareable search/filter URLs, deterministic pagination, UUID gift detail routes, and seller redirects.
@@ -22,7 +24,7 @@ To enable real accounts and publishing, complete [Supabase and deployment setup]
 - Share 1–5 photos and an optional short video, choose a cover, and review an interactive gallery. Common video formats are automatically prepared as browser-compatible MP4, bounded to 30 seconds/20 MiB and validated before publication. Apply the [media migration](supabase/migrations/202612030001_gift_media.sql) and [video-format migration](supabase/migrations/202612130001_video_input_formats.sql); see [media setup](docs/setup.md#multiple-photos-and-short-video), including the native converter's hosting requirements.
 - The sign-in page pairs the form with an Anime.js paper gift that blooms into flowers. It plays once, supports keyboard replay and shows a still illustration for reduced motion. The illustration stays out of the compact mobile form.
 - Hero opening has a short anticipation squeeze, Anime.js ribbon untying and gifts fanning outward. Rewrapping gathers the pieces, reseats the lid and ties the ribbon again. Both directions preserve keyboard focus; reduced motion switches immediately between states.
-- Anime.js uses native WAAPI transform animations for visible plant sway and paper-layer drift in the hero and footer. Whole plants move together, with lighter shadow treatments to improve scrolling. Each section has a pause/play control. Scenery stops offscreen and in hidden tabs, and stays static with reduced motion. Animation scopes are cleaned up on navigation.
+- Native Web Animations move the hero plants and paper layers. The breeze pauses offscreen and in hidden tabs, and stays static with reduced motion. Animations are cleaned up on navigation.
 - Database RLS, protected moderation columns, indexes, durable photo cleanup, distributed quotas, and idempotent submissions.
 - Protected report review, hide/restore tools, operational status, and an administrative audit trail.
 

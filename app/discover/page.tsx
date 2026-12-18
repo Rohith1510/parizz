@@ -1,9 +1,19 @@
 import type { Metadata } from 'next';
-export const metadata: Metadata = {
-  title: 'Discover thoughtful gifts',
-  description:
-    'Browse unusual gifts by budget, interests, recipient and occasion. Discover finds shared by people and small makers across India.',
-};
+export async function generateMetadata({
+  searchParams,
+}: Parameters<typeof DiscoverPage>[0]): Promise<Metadata> {
+  return {
+    alternates: { canonical: '/discover' },
+    robots: {
+      index: !Object.keys(await searchParams).some((key) =>
+        ['q', 'occasion', 'interest', 'recipient', 'budget', 'page', 'cursor'].includes(key),
+      ),
+    },
+    title: 'Discover thoughtful gifts',
+    description:
+      'Browse unusual gifts by budget, interests, recipient and occasion. Discover finds shared by people and small makers across India.',
+  };
+}
 import { PageBoundary } from '@/components/page-boundary';
 import { parseFilters } from '@/lib/domain';
 import { discover } from '@/lib/gifts/queries';

@@ -1,6 +1,6 @@
 'use server';
 import { z } from 'zod';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { serverClient } from '@/lib/supabase/server';
 export async function moderateGift(id: string, status: string) {
@@ -13,6 +13,7 @@ export async function moderateGift(id: string, status: string) {
   const { error } = await db!.rpc('moderate_gift', { p_gift: id, p_status: parsed.data.status });
   if (error) return { error: 'Couldn’t change visibility.' };
   revalidatePath('/admin');
+  updateTag('public-catalog');
   revalidatePath('/');
   revalidatePath('/gifts/' + id);
   return { success: true };

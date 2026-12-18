@@ -1419,7 +1419,7 @@ td a {
   margin-block: var(--space-lg);
 }
 .loading-state {
-  min-height: 440px;
+  min-height: max(440px, 100svh);
 }
 .loading-line {
   width: 55%;

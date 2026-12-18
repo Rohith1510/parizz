@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { connection } from 'next/server';
 import { cache } from 'react';
 import type { Database } from '@/lib/database.types';
+import { hasSessionCookie } from './session-cookie';
 import { publicConfig } from '@/lib/env';
 export const serverClient = cache(async () => {
   // Supabase initializes auth and checks token expiry using the current clock.
@@ -26,6 +27,8 @@ export const serverClient = cache(async () => {
   });
 });
 export const currentUser = cache(async () => {
+  const { url } = publicConfig();
+  if (!url || !hasSessionCookie(url, (await cookies()).getAll())) return null;
   const db = await serverClient();
   if (!db) return null;
   const { data, error } = await db.auth.getClaims();

@@ -64,7 +64,22 @@ const contributionCopy = {
   },
 } satisfies Record<Gift['contribution_type'], Record<string, string>>;
 
-export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boolean }) {
+type GiftFormProps = { gift?: Gift; preview?: boolean };
+
+export function GiftForm(props: GiftFormProps) {
+  // Next keeps /share mounted across navigations. Start a fresh draft, including
+  // the media picker and submission key, only after the server confirms creation.
+  const [lastPublishedId, setLastPublishedId] = useState('');
+  return (
+    <GiftDraft key={props.gift?.id ?? lastPublishedId} {...props} onCreated={setLastPublishedId} />
+  );
+}
+
+function GiftDraft({
+  gift,
+  preview = false,
+  onCreated,
+}: GiftFormProps & { onCreated: (id: string) => void }) {
   const router = useRouter();
   const savedDisclosure = disclosureOptions.find(
     ({ text }) => text && text === gift?.commercial_disclosure,
@@ -157,8 +172,12 @@ export function GiftForm({ gift, preview = false }: { gift?: Gift; preview?: boo
             const result = await publishGift(input, gift?.id);
             if (result.error) setError(result.error);
             else if (result.id) {
-              router.push('/gifts/' + result.id);
-              router.refresh();
+              const id = result.id;
+              start(() => {
+                if (!gift) onCreated(id);
+                router.push('/gifts/' + id);
+                router.refresh();
+              });
             }
           } catch {
             setError('Connection interrupted. Your input is still here. Please retry.');

@@ -1,3 +1,4 @@
+import { PAGE_SIZE } from '@/lib/gifts/queries';
 import Link from 'next/link';
 import { type Filters, filterUrl, encodeCursor } from '@/lib/domain';
 import type { GiftCardData } from '@/lib/database.types';
@@ -52,35 +53,6 @@ export function SearchForm({ filters, base = '/discover' }: { filters: Filters; 
         Find gifts
       </button>
     </form>
-  );
-}
-export function Budgets({ filters, base = '/discover' }: { filters: Filters; base?: string }) {
-  return (
-    <div className="budget-row">
-      <span>A little budget goes a long way</span>
-      <div className="pill-row" aria-label="Budget">
-        <Link
-          className={'pill ' + (!filters.budget ? 'selected' : '')}
-          prefetch={false}
-          href={filterUrl({ ...filters, budget: '', page: 1, cursor: '' }, base)}
-          aria-current={!filters.budget ? 'page' : undefined}
-        >
-          All prices
-        </Link>
-        {(['500', '1000', '2000'] as const).map((v) => (
-          <Link
-            aria-label={'Under ₹' + Number(v).toLocaleString('en-IN')}
-            className={'pill ' + (filters.budget === v ? 'selected' : '')}
-            prefetch={false}
-            href={filterUrl({ ...filters, budget: v, page: 1, cursor: '' }, base)}
-            key={v}
-            aria-current={filters.budget === v ? 'page' : undefined}
-          >
-            <span className="budget-under">Under&nbsp;</span>₹{Number(v).toLocaleString('en-IN')}
-          </Link>
-        ))}
-      </div>
-    </div>
   );
 }
 export function EmptyState({
@@ -141,14 +113,15 @@ export function Pagination({
   hasNext?: boolean;
   hasPrevious?: boolean;
 }) {
-  const pages = Math.ceil(count / 12);
+  const pages = Math.ceil(count / PAGE_SIZE);
   if ((gifts && !hasNext && !hasPrevious) || (!gifts && pages < 2)) return null;
+  const current = gifts && !hasPrevious ? 1 : Math.min(page, pages);
   const previous = gifts ? Boolean(hasPrevious && gifts.length) : page > 1,
     next = gifts ? Boolean(hasNext && gifts.length) : page < pages;
   const previousUrl = filterUrl(
     {
       ...filters,
-      page: Math.max(1, page - 1),
+      page: Math.max(1, current - 1),
       ...(gifts?.length ? { cursor: encodeCursor(gifts[0]), direction: 'previous' as const } : {}),
     },
     base,
@@ -156,7 +129,7 @@ export function Pagination({
   const nextUrl = filterUrl(
     {
       ...filters,
-      page: page + 1,
+      page: current + 1,
       ...(gifts?.length
         ? { cursor: encodeCursor(gifts[gifts.length - 1]), direction: 'next' as const }
         : {}),
@@ -164,25 +137,42 @@ export function Pagination({
     base,
   );
   return (
-    <nav className="pagination" aria-label="Gift pages">
+    <nav className="pagination gift-pages" aria-label="Gift pages">
       {previous ? (
-        <Link className="btn secondary small" href={previousUrl}>
-          Previous
+        <Link
+          className="btn secondary small gift-arrow"
+          prefetch={false}
+          href={previousUrl}
+          aria-label="Previous page"
+          rel="prev"
+        >
+          <Icon name="back" />
         </Link>
       ) : (
-        <span />
+        <button className="btn small secondary gift-arrow" disabled aria-label="Previous page">
+          <Icon name="back" />
+        </button>
       )}
-      <span>
-        {gifts
-          ? `${count} published ${count === 1 ? 'gift' : 'gifts'}`
-          : `Page ${page} of ${pages}`}
+      <span className="page-position" aria-current="page">
+        Page {current} of {pages}
+        <span aria-hidden="true">
+          <span style={{ width: (current / pages) * 100 + '%' }} />
+        </span>
       </span>
       {next ? (
-        <Link className="btn secondary small" href={nextUrl}>
-          Next page
+        <Link
+          className="btn primary small gift-arrow"
+          prefetch={false}
+          href={nextUrl}
+          aria-label="Next page"
+          rel="next"
+        >
+          <Icon name="forward" />
         </Link>
       ) : (
-        <span />
+        <button className="btn small secondary gift-arrow" disabled aria-label="Next page">
+          <Icon name="forward" />
+        </button>
       )}
     </nav>
   );

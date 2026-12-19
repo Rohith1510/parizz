@@ -36,6 +36,7 @@ async function readCatalog(filters: Filters, size: number) {
         type: 'websearch',
         config: 'simple',
       });
+    if (filters.minPrice) query = query.gte('price_paise', Number(filters.minPrice) * 100);
     if (filters.budget) query = query.lte('price_paise', Number(filters.budget) * 100);
     if (filters.interest) query = query.overlaps('interests', tagsForCategory(filters.interest));
     if (filters.recipient) query = query.eq('recipient', filters.recipient);
@@ -102,6 +103,8 @@ export async function discover(filters: Filters, size = PAGE_SIZE) {
 export async function readPublicGifts(filters: Filters, size = PAGE_SIZE) {
   const bounded =
     !filters.q &&
+    !filters.minPrice &&
+    ['', '500', '1000', '2000'].includes(filters.budget) &&
     !filters.cursor &&
     filters.page === 1 &&
     [filters.occasion, filters.recipient, filters.interest].filter(Boolean).length <= 1;

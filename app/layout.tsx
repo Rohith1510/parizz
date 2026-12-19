@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { Suspense } from 'react';
 import { Header, HeaderFallback, Footer } from '@/components/shell';
 import { appUrl } from '@/lib/env';
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </Suspense>
         </main>
         <Footer />
+        <Analytics />
       </body>
     </html>
   );

@@ -174,9 +174,26 @@ export function encodeCursor(gift: { curated_rank: number; created_at: string; i
     .replaceAll('/', '_')
     .replace(/=+$/, '');
 }
+// Finer steps for everyday gifts, with an open upper end for larger purchases.
+export const priceSteps = [
+  ...Array.from({ length: 21 }, (_, i) => i * 100),
+  ...Array.from({ length: 12 }, (_, i) => 2250 + i * 250),
+  6000,
+  7000,
+  8000,
+  9000,
+  10000,
+  15000,
+  20000,
+  25000,
+  50000,
+  100000,
+];
+const priceBound = z.enum(priceSteps.slice(1).map(String)).catch('');
 export const filtersSchema = z.object({
   q: z.string().trim().max(100).catch(''),
-  budget: z.enum(['500', '1000', '2000', '']).catch(''),
+  minPrice: priceBound,
+  budget: priceBound,
   recipient: z.union([z.enum(recipients), z.literal('')]).catch(''),
   interest: z.preprocess(
     (value) => (typeof value === 'string' ? (categoryFor(value) ?? '') : ''),
@@ -194,7 +211,9 @@ export const filtersSchema = z.object({
 });
 export type Filters = z.infer<typeof filtersSchema>;
 export function parseFilters(input: Record<string, string | string[] | undefined>): Filters {
-  return filtersSchema.parse(input);
+  const filters = filtersSchema.parse(input);
+  if (filters.budget && Number(filters.minPrice) >= Number(filters.budget)) filters.minPrice = '';
+  return filters;
 }
 export function filterUrl(filters: Partial<Filters>, base = '/discover') {
   const params = new URLSearchParams();

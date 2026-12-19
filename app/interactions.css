@@ -152,7 +152,6 @@
   .provider-button,
   .gift-reaction-option,
   .save-icon,
-  .pill,
   .discover-refine {
     transition:
       transform var(--dur-short) var(--ease-snap),
@@ -165,7 +164,6 @@
   :is(
     .choice:active span,
     .save-icon:active,
-    .pill:active,
     .provider-button:active,
     .discover-refine:active,
     .gift-reaction-option:active,
@@ -226,8 +224,7 @@
   }
   .provider-button:hover,
   .gallery-thumbnails button:hover,
-  .save-icon:hover:not(:disabled),
-  .pill:not(.selected):hover {
+  .save-icon:hover:not(:disabled) {
     transform: translateY(-2px);
   }
 }

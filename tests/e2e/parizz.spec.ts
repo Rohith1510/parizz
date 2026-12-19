@@ -40,15 +40,18 @@ for (const width of widths) {
   });
 }
 test('anonymous browsing uses URL filters and browser navigation', async ({ page }) => {
-  await page.goto('/discover?budget=2000');
-  await page.getByRole('link', { name: 'Under ₹500', exact: true }).click();
+  await page.goto('/discover?budget=600');
+  await page.getByRole('slider', { name: 'Maximum price' }).press('ArrowLeft');
   await expect(page).toHaveURL(/budget=500/, { timeout: 15000 });
+  await page.getByRole('slider', { name: 'Minimum price' }).press('ArrowRight');
+  await expect(page).toHaveURL(/minPrice=100.*budget=500/);
   await expect(page.getByRole('heading', { name: 'Your kind of finds', level: 2 })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Gifts worth finding' })).toHaveCount(0);
   await page.getByRole('combobox', { name: 'Who’s it for?', exact: true }).click();
   await page.getByRole('option', { name: 'Colleague', exact: true }).click();
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page).toHaveURL(/recipient=colleague/, { timeout: 15000 });
+  await expect(page).toHaveURL(/minPrice=100.*budget=500/);
   await page.getByRole('link', { name: 'Clear filters', exact: true }).click();
   await expect(page).toHaveURL('/discover');
   await page.goBack();
@@ -224,20 +227,18 @@ test('keyboard focus is visible and form fields fit a mobile viewport', async ({
 test('mobile filters keep the feed in view and apply a choice immediately', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/discover?budget=2000');
-  await expect(page.locator('.pill').first()).toBeVisible();
-  const pills = await page
-    .locator('.pill-row .pill')
-    .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().right));
-  expect(Math.max(...pills)).toBeLessThanOrEqual(390);
+  const range = page.getByRole('group', { name: 'Price range' });
+  await expect(range).toBeVisible();
+  const bounds = (await range.boundingBox())!;
   const feed = page.locator('#finds');
   const recipient = page.getByRole('combobox', { name: 'Recipient', exact: true });
   const more = page.getByRole('button', { name: 'More filters' });
   await expect(more).toHaveAttribute('aria-expanded', 'false');
   await expect(more).toHaveText('');
   await expect(more.locator('svg')).toBeVisible();
-  expect((await more.boundingBox())!.x).toBeGreaterThanOrEqual(Math.max(...pills));
+  expect((await more.boundingBox())!.x).toBeGreaterThanOrEqual(bounds.x + bounds.width);
   await expect(page.locator('#personal-filters')).toBeHidden();
-  await expect(page.getByRole('link', { name: 'Under ₹2,000', exact: true })).toBeVisible();
+  await expect(range).toContainText('₹0 – ₹2,000');
   await more.click();
   await expect(recipient).toBeVisible();
   await page.evaluate(() => document.fonts.ready);

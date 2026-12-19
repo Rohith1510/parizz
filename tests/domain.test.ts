@@ -111,6 +111,7 @@ test('shop links suggest readable product titles and Instagram handles without g
 });
 test('filters use controlled taxonomy and survive shareable URL round trips', () => {
   const filters = parseFilters({
+    minPrice: '200',
     budget: '500',
     recipient: 'friend',
     interest: 'coffee',
@@ -126,6 +127,13 @@ test('filters use controlled taxonomy and survive shareable URL round trips', ()
   );
   assert.equal(parseFilters({ interest: 'UNTRUSTED', page: '-10' }).interest, '');
   assert.equal(parseFilters({ page: '-10' }).page, 1);
+});
+test('price ranges only accept valid slider stops and preserve old budget links', () => {
+  assert.equal(filterUrl(parseFilters({ budget: '500' })), '/discover?budget=500');
+  assert.equal(filterUrl(parseFilters({ minPrice: '2500' })), '/discover?minPrice=2500');
+  assert.equal(parseFilters({ minPrice: '1500', budget: '1000' }).minPrice, '');
+  assert.equal(parseFilters({ minPrice: '0', budget: '200' }).minPrice, '');
+  assert.equal(filterUrl(parseFilters({ minPrice: '-5', budget: '1e10' })), '/discover');
 });
 test('sharing accepts an optional public link and a controlled gift category', () => {
   const gift = { ...valid, interests: ['other'] };

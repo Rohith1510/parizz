@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { previewGifts } from '@/lib/gifts/preview';
 import { parseFilters } from '@/lib/domain';
 import { giftCategories } from '@/lib/gift-categories';
-import { DiscoveryHero, Budgets, SearchForm } from '@/components/discovery';
+import { DiscoveryHero, SearchForm } from '@/components/discovery';
 import { FilterBar } from '@/components/filters';
 import { GiftCard } from '@/components/gift-card';
 export const metadata: Metadata = {
@@ -25,11 +25,18 @@ async function PreviewPage({
 }) {
   const filters = parseFilters(await searchParams);
   const filtered = Boolean(
-    filters.q || filters.budget || filters.interest || filters.recipient || filters.occasion,
+    filters.q ||
+    filters.minPrice ||
+    filters.budget ||
+    filters.interest ||
+    filters.recipient ||
+    filters.occasion,
   );
   const FeedHeading = filtered ? 'h1' : 'h2';
   const gifts = previewGifts.filter(
     (g) =>
+      (!filters.minPrice ||
+        (g.price_paise !== null && g.price_paise >= Number(filters.minPrice) * 100)) &&
       (!filters.budget ||
         (g.price_paise !== null && g.price_paise <= Number(filters.budget) * 100)) &&
       (!filters.interest || giftCategories(g.interests).includes(filters.interest)) &&
@@ -51,7 +58,6 @@ async function PreviewPage({
       {!filtered && <DiscoveryHero />}
       <div className="container discovery-content" id="gift-discovery">
         <SearchForm filters={filters} base="/preview" />
-        <Budgets filters={filters} base="/preview" />
         <FilterBar filters={filters} base="/preview" />
         <section className="feed-section">
           <div className="section-heading">

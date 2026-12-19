@@ -5,7 +5,7 @@ import { Finder } from '@/components/finder';
 import { parseFilters } from '@/lib/domain';
 import { discover } from '@/lib/gifts/queries';
 import { FilterBar } from '@/components/filters';
-import { Budgets, EmptyState, Pagination } from '@/components/discovery';
+import { EmptyState, Pagination } from '@/components/discovery';
 import { GiftCard } from '@/components/gift-card';
 import { Icon } from '@/components/icon';
 export async function generateMetadata({
@@ -32,7 +32,12 @@ async function FinderPage({
   const params = await searchParams;
   const filters = parseFilters(params);
   const showResults = Boolean(
-    params.results || filters.recipient || filters.interest || filters.budget || filters.occasion,
+    params.results ||
+    filters.recipient ||
+    filters.interest ||
+    filters.minPrice ||
+    filters.budget ||
+    filters.occasion,
   );
   if (!showResults)
     return (
@@ -58,7 +63,6 @@ async function FinderPage({
         <h1>A few things that feel like them.</h1>
         <p>Matches come from real tags and details shared with each find.</p>
       </div>
-      <Budgets filters={filters} base="/finder" />
       <FilterBar filters={filters} base="/finder" />
       <section className="feed-section">
         <div className="section-heading">

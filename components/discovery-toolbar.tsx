@@ -4,15 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icon';
 import './discovery-toolbar.css';
 
-export function DiscoveryToolbar({
-  search,
-  budgets,
-  children,
-}: {
-  search: ReactNode;
-  budgets: ReactNode;
-  children: ReactNode;
-}) {
+export function DiscoveryToolbar({ search, children }: { search: ReactNode; children: ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   const heading = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
@@ -62,7 +54,6 @@ export function DiscoveryToolbar({
         {search}
       </div>
       <div className="discover-toolbar" ref={toolbar}>
-        {budgets}
         <button
           type="button"
           className="discover-refine"

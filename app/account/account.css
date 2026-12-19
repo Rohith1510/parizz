@@ -164,6 +164,27 @@
   border-top: 1px solid var(--color-rule);
   flex-wrap: wrap;
 }
+.account-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  margin-top: var(--space-lg);
+  font-size: var(--text-sm);
+}
+.account-more > span {
+  color: var(--color-muted);
+}
+.account-more > a {
+  padding-block: var(--space-sm);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.account-more > p {
+  width: 100%;
+  text-align: center;
+}
 .account-empty {
   display: grid;
   justify-items: center;

@@ -62,11 +62,7 @@ html:has(body[data-scroll-locked] .discover-toolbar [role='combobox'][aria-expan
 body[data-scroll-locked]:has(.discover-toolbar [role='combobox'][aria-expanded='true']) {
   overflow: clip !important;
 }
-.discover-toolbar .budget-row {
-  padding: 0 0 var(--space-sm);
-}
 .discover-refine,
-.discover-toolbar .budget-row > span,
 .discover-toolbar .filter-intro {
   display: none;
 }
@@ -100,9 +96,6 @@ body[data-scroll-locked]:has(.discover-toolbar [role='combobox'][aria-expanded='
   .discover-toolbar .gift-control-trigger[data-state='open'] {
     border-color: var(--color-ink);
   }
-  .discover-toolbar .pill-row {
-    gap: var(--space-xs);
-  }
   .discover-toolbar .active-filters {
     margin-top: var(--space-sm);
     align-items: center;
@@ -114,12 +107,9 @@ body[data-scroll-locked]:has(.discover-toolbar [role='combobox'][aria-expanded='
 @media (min-width: 1160px) {
   .discover-toolbar {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 1.85fr);
     column-gap: var(--space-lg);
     align-items: center;
-  }
-  .discover-toolbar .budget-row {
-    padding: 0;
   }
   .discover-toolbar .filter-area {
     display: contents;
@@ -132,11 +122,6 @@ body[data-scroll-locked]:has(.discover-toolbar [role='combobox'][aria-expanded='
   }
   .discover-toolbar .active-filters {
     grid-column: 1 / -1;
-  }
-}
-@media (min-width: 1160px) and (max-width: 1239px) {
-  .discover-toolbar .pill {
-    padding-inline: var(--space-control);
   }
 }
 @media (max-width: 720px) {
@@ -163,17 +148,8 @@ body[data-scroll-locked]:has(.discover-toolbar [role='combobox'][aria-expanded='
     align-items: center;
     column-gap: var(--space-xs);
   }
-  .discover-toolbar .budget-row {
-    padding: 0;
-  }
-  .discover-toolbar .pill-row {
-    gap: var(--space-2xs);
-  }
-  .discover-toolbar .pill {
-    padding-inline: var(--space-2xs);
-    font-size: clamp(0.75rem, 3.6vw, var(--text-sm));
-  }
   .discover-refine {
+    grid-area: 1 / 2;
     display: grid;
     place-items: center;
     width: 44px;
@@ -191,7 +167,7 @@ body[data-scroll-locked]:has(.discover-toolbar [role='combobox'][aria-expanded='
     grid-column: 1 / -1;
     min-width: 0;
   }
-  .discover-refine[aria-expanded='false'] + .filter-area .filter-bar {
+  .discover-refine[aria-expanded='false'] ~ .filter-area .filter-bar {
     display: none;
   }
   .discover-toolbar .filter-bar {

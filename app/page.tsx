@@ -5,6 +5,7 @@ import { parseFilters, filterUrl } from '@/lib/domain';
 import { discover } from '@/lib/gifts/queries';
 import { DiscoveryHero, EmptyState } from '@/components/discovery';
 import { GiftCard } from '@/components/gift-card';
+import { HomeCarousel } from '@/components/home-carousel';
 import { HowParizzWorks } from '@/components/how-parizz-works';
 import { Icon } from '@/components/icon';
 import { StructuredData } from '@/components/structured-data';
@@ -49,7 +50,8 @@ export default function Page(props: {
           </div>
           <Suspense
             fallback={
-              <div className="gift-grid" role="status" aria-label="Loading community gifts">
+              <div className="home-track" role="status" aria-label="Loading community gifts">
+                <div className="loading-photo" />
                 <div className="loading-photo" />
                 <div className="loading-photo" />
                 <div className="loading-photo" />
@@ -73,6 +75,7 @@ async function CommunityGifts({ searchParams }: Parameters<typeof Page>[0]) {
   const filters = parseFilters(await searchParams);
   if (
     filters.q ||
+    filters.minPrice ||
     filters.budget ||
     filters.interest ||
     filters.recipient ||
@@ -81,13 +84,13 @@ async function CommunityGifts({ searchParams }: Parameters<typeof Page>[0]) {
     filters.cursor
   )
     redirect(filterUrl(filters, '/discover'));
-  const result = await discover(filters, 3);
+  const result = await discover(filters, 8);
   if (!result.gifts.length) return <EmptyState error={result.error} />;
   return (
-    <div className="gift-grid">
-      {result.gifts.slice(0, 3).map((gift) => (
+    <HomeCarousel>
+      {result.gifts.map((gift) => (
         <GiftCard key={gift.id} gift={gift} />
       ))}
-    </div>
+    </HomeCarousel>
   );
 }

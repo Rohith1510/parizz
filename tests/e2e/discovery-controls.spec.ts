@@ -1,5 +1,38 @@
 import { test, expect, type Locator } from '@playwright/test';
 
+for (const width of [390, 768]) {
+  test(`price range previews a drag and applies it only on release at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/preview?minPrice=200&budget=1000');
+    const high = page.getByRole('slider', { name: 'Maximum price' });
+    const rail = page.locator('.price-rail');
+    const bounds = (await high.boundingBox())!;
+    const unit = (await rail.boundingBox())!.width / Number(await high.getAttribute('max'));
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - unit * 5, y, { steps: 6 });
+    await expect(high).toHaveAttribute('aria-valuetext', '₹500');
+    await expect(page).toHaveURL(/budget=1000/);
+    await page.mouse.up();
+    await expect(page).toHaveURL(/minPrice=200&budget=500/);
+    await expect(high).toHaveAttribute('aria-valuetext', '₹500');
+    await expect(
+      page.getByRole('heading', { name: 'A quiet morning journaling set' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'A mug with a little more character' }),
+    ).toHaveCount(0);
+    await page.getByRole('button', { name: 'Reset price range' }).click();
+    await expect(page).toHaveURL('/preview');
+    await page.goBack();
+    await expect(high).toHaveAttribute('aria-valuetext', '₹500');
+  });
+}
+
 async function expectMenuFits(menu: Locator, width: number, height: number) {
   await expect(menu).toBeVisible();
   const bounds = (await menu.boundingBox())!;

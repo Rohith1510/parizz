@@ -6,7 +6,9 @@ export async function generateMetadata({
     alternates: { canonical: '/discover' },
     robots: {
       index: !Object.keys(await searchParams).some((key) =>
-        ['q', 'occasion', 'interest', 'recipient', 'budget', 'page', 'cursor'].includes(key),
+        ['q', 'occasion', 'interest', 'recipient', 'minPrice', 'budget', 'page', 'cursor'].includes(
+          key,
+        ),
       ),
     },
     title: 'Discover thoughtful gifts',
@@ -17,7 +19,7 @@ export async function generateMetadata({
 import { PageBoundary } from '@/components/page-boundary';
 import { parseFilters } from '@/lib/domain';
 import { discover } from '@/lib/gifts/queries';
-import { SearchForm, Budgets, EmptyState, Pagination } from '@/components/discovery';
+import { SearchForm, EmptyState, Pagination } from '@/components/discovery';
 import { FilterBar } from '@/components/filters';
 import { DiscoveryToolbar } from '@/components/discovery-toolbar';
 import { GiftCard } from '@/components/gift-card';
@@ -37,6 +39,7 @@ async function DiscoverPage({
   const result = await discover(filters);
   const filtered = Boolean(
     filters.q ||
+    filters.minPrice ||
     filters.budget ||
     filters.interest ||
     filters.recipient ||
@@ -46,10 +49,7 @@ async function DiscoverPage({
   );
   return (
     <section aria-label="Find a gift" className="container page discovery-page discover-results">
-      <DiscoveryToolbar
-        search={<SearchForm filters={filters} />}
-        budgets={<Budgets filters={filters} />}
-      >
+      <DiscoveryToolbar search={<SearchForm filters={filters} />}>
         <FilterBar filters={filters} />
       </DiscoveryToolbar>
       <section className="feed-section" id="finds">

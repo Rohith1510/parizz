@@ -83,9 +83,7 @@ export function SignInForm({
               <button
                 key={provider}
                 type="button"
-                className="provider-button"
-                aria-label={'Continue with ' + providerNames[provider]}
-                title={'Continue with ' + providerNames[provider]}
+                className="btn secondary provider-button"
                 aria-busy={pending && socialProvider === provider}
                 disabled={pending || !configured}
                 onClick={() => {
@@ -105,7 +103,8 @@ export function SignInForm({
                   });
                 }}
               >
-                <ProviderIcon provider={provider} />
+                <ProviderIcon />
+                Continue with {providerNames[provider]}
               </button>
             ))}
           </div>

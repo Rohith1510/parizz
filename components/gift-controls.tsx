@@ -1,6 +1,6 @@
 'use client';
 import { GiftSelect } from './gift-select';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toggleSave, reportGift } from '@/lib/gifts/actions';
 import { Icon } from './icon';
@@ -13,53 +13,61 @@ export function SaveButton({
   saved: boolean;
   compact?: boolean;
 }) {
-  const [confirmed, setConfirmed] = useState(false),
-    [error, setError] = useState('');
+  const [displayedSaved, showSaved] = useOptimistic(saved);
+  const [error, setError] = useState('');
   const [pending, start] = useTransition();
+  const saving = useRef(false);
   const router = useRouter(),
     pathname = usePathname(),
     params = useSearchParams();
+  useEffect(() => {
+    if (!error) return;
+    const timeout = window.setTimeout(() => setError(''), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [error]);
+
+  function save() {
+    if (saving.current || pending) return;
+    saving.current = true;
+    setError('');
+    const wanted = !saved;
+    start(async () => {
+      showSaved(wanted);
+      try {
+        const result = await toggleSave(
+          giftId,
+          wanted,
+          pathname + (params.size ? '?' + params : ''),
+        );
+        if (result.signIn) router.push(result.signIn);
+        else if (result.error) setError(result.error);
+      } catch {
+        setError('Couldn’t update your saved gifts. Please retry.');
+      } finally {
+        saving.current = false;
+      }
+    });
+  }
+
   return (
     <div className={compact ? 'save-wrap' : 'save-control'}>
       <button
         type="button"
         className={[
           compact ? 'save-icon' : 'btn secondary',
-          saved && 'is-saved',
-          confirmed && saved && 'save-confirmed',
+          displayedSaved && 'is-saved',
+          pending && displayedSaved && 'save-confirmed',
         ]
           .filter(Boolean)
           .join(' ')}
-        aria-label={saved ? 'Unsave gift' : 'Save gift'}
-        aria-pressed={saved}
+        aria-label={displayedSaved ? 'Unsave gift' : 'Save gift'}
+        aria-pressed={displayedSaved}
         aria-busy={pending}
         disabled={pending}
-        onClick={() =>
-          start(async () => {
-            setError('');
-            try {
-              const result = await toggleSave(
-                giftId,
-                !saved,
-                pathname + (params.size ? '?' + params : ''),
-              );
-              if (result.signIn) {
-                router.push(result.signIn);
-                return;
-              }
-              if (result.error) setError(result.error);
-              else {
-                setConfirmed(Boolean(result.saved));
-                router.refresh();
-              }
-            } catch {
-              setError('Couldn’t save. Please retry.');
-            }
-          })
-        }
+        onClick={save}
       >
         <Icon name="heart" size={compact ? 20 : 18} />
-        {!compact && (pending ? (saved ? 'Removing…' : 'Saving…') : saved ? 'Saved' : 'Save gift')}
+        {!compact && (displayedSaved ? 'Saved' : 'Save gift')}
       </button>
       {error && (
         <p className="control-error" role="alert">

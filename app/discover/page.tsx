@@ -23,6 +23,7 @@ import { SearchForm, EmptyState, Pagination } from '@/components/discovery';
 import { FilterBar } from '@/components/filters';
 import { DiscoveryToolbar } from '@/components/discovery-toolbar';
 import { GiftCard } from '@/components/gift-card';
+import { DiscoverFeed } from '@/components/pagination-arrow';
 export default function Page(props: Parameters<typeof DiscoverPage>[0]) {
   return (
     <PageBoundary>
@@ -52,7 +53,7 @@ async function DiscoverPage({
       <DiscoveryToolbar search={<SearchForm filters={filters} />}>
         <FilterBar filters={filters} />
       </DiscoveryToolbar>
-      <section className="feed-section" id="finds">
+      <DiscoverFeed>
         <h2 className="visually-hidden">{filtered ? 'Your kind of finds' : 'Community gifts'}</h2>
         {result.count > 0 && (
           <p className="discover-count" role="status">
@@ -76,7 +77,7 @@ async function DiscoverPage({
           hasNext={result.hasNext}
           hasPrevious={result.hasPrevious}
         />
-      </section>
+      </DiscoverFeed>
     </section>
   );
 }

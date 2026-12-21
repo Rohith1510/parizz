@@ -3,14 +3,14 @@ for (const width of [390, 768, 1440]) {
   test(`password login and account creation at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/sign-in?next=%2Fshare');
-    for (const provider of ['Google', 'Facebook', 'Apple']) {
-      const button = page.getByRole('button', { name: 'Continue with ' + provider, exact: true });
-      await expect(button).toBeVisible();
-      await expect(button).toHaveAttribute('type', 'button');
-    }
+    const google = page.getByRole('button', { name: 'Continue with Google', exact: true });
+    await expect(google).toBeVisible();
+    await expect(google).toHaveAttribute('type', 'button');
     const email = page.getByLabel('Your email');
+    await expect(google).toHaveText('Continue with Google');
+    expect((await google.boundingBox())!.width).toBeCloseTo((await email.boundingBox())!.width, 0);
     const providers = page.getByRole('group', { name: 'Sign in with a social account' });
-    await expect(providers.getByRole('button')).toHaveCount(3);
+    await expect(providers.getByRole('button')).toHaveCount(1);
     expect((await providers.boundingBox())!.y).toBeLessThan((await email.boundingBox())!.y);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in');
     await expect(page.locator('.sign-in-garden')).toHaveCount(0);

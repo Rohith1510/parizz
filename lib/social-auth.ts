@@ -23,7 +23,7 @@ export async function createSocialSignIn(
   input: unknown,
 ): Promise<{ url: string } | { error: string }> {
   const parsed = socialSignInInput.safeParse(input);
-  if (!parsed.success) return { error: 'Choose Google, Facebook or Apple to continue.' };
+  if (!parsed.success) return { error: 'Choose Google to continue.' };
   const { provider, next } = parsed.data;
   const { url, key } = publicConfig();
   if (!url || !key) return { error: 'Sign-in is not configured yet.' };
@@ -42,14 +42,13 @@ export async function createSocialSignIn(
       .parse(await response.json());
     if (!settings.external[provider])
       return {
-        error: `${providerNames[provider]} sign-in is not available yet. Try another option or use email and password.`,
+        error: `${providerNames[provider]} sign-in is not available yet. Try email and password.`,
       };
     const { data, error } = await db.auth.signInWithOAuth({
       provider,
       options: {
         redirectTo: oauthCallbackUrl(next),
         skipBrowserRedirect: true,
-        ...(provider === 'facebook' ? { scopes: 'email' } : {}),
       },
     });
     if (error || !data.url) throw new Error('Could not start OAuth');

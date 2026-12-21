@@ -54,35 +54,35 @@ function socialClient() {
   return { db, jar };
 }
 
-test('social sign-in creates PKCE cookies and preserves destinations for all three providers', async () => {
+test('social sign-in creates PKCE cookies and preserves destinations for Google', async () => {
   globalThis.fetch = async (input, options) => {
     assert.equal(String(input), 'https://project.supabase.co/auth/v1/settings');
     assert.equal(new Headers(options?.headers).get('apikey'), 'public-test-key');
     assert.equal(options?.cache, 'no-store');
     assert.equal(options?.redirect, 'error');
     assert.ok(options?.signal);
-    return Response.json({ external: { google: true, facebook: true, apple: true } });
+    return Response.json({ external: { google: true } });
   };
-  for (const provider of ['google', 'facebook', 'apple']) {
-    const { db, jar } = socialClient();
-    const result = await createSocialSignIn(db, { provider, next: '/gifts/example?save=1' });
-    assert.ok('url' in result);
-    const authorize = new URL(result.url);
-    assert.equal(authorize.origin, 'https://project.supabase.co');
-    assert.equal(authorize.pathname, '/auth/v1/authorize');
-    assert.equal(authorize.searchParams.get('provider'), provider);
-    assert.equal(authorize.searchParams.get('code_challenge_method'), 's256');
-    assert.ok(authorize.searchParams.get('code_challenge'));
-    const callback = new URL(authorize.searchParams.get('redirect_to')!);
-    assert.equal(callback.origin, 'https://parizz.test');
-    assert.equal(callback.pathname, '/auth/confirm');
-    assert.equal(callback.searchParams.get('flow'), 'oauth');
-    assert.equal(callback.searchParams.get('next'), '/gifts/example?save=1');
-    assert.ok(
-      [...jar.values()].some((cookie) => cookie.name.includes('code-verifier') && cookie.value),
-    );
-    if (provider === 'facebook') assert.equal(authorize.searchParams.get('scopes'), 'email');
-  }
+  const { db, jar } = socialClient();
+  const result = await createSocialSignIn(db, {
+    provider: 'google',
+    next: '/gifts/example?save=1',
+  });
+  assert.ok('url' in result);
+  const authorize = new URL(result.url);
+  assert.equal(authorize.origin, 'https://project.supabase.co');
+  assert.equal(authorize.pathname, '/auth/v1/authorize');
+  assert.equal(authorize.searchParams.get('provider'), 'google');
+  assert.equal(authorize.searchParams.get('code_challenge_method'), 's256');
+  assert.ok(authorize.searchParams.get('code_challenge'));
+  const callback = new URL(authorize.searchParams.get('redirect_to')!);
+  assert.equal(callback.origin, 'https://parizz.test');
+  assert.equal(callback.pathname, '/auth/confirm');
+  assert.equal(callback.searchParams.get('flow'), 'oauth');
+  assert.equal(callback.searchParams.get('next'), '/gifts/example?save=1');
+  assert.ok(
+    [...jar.values()].some((cookie) => cookie.name.includes('code-verifier') && cookie.value),
+  );
   assert.equal(new URL(oauthCallbackUrl('//evil.test')).searchParams.get('next'), '/');
   assert.equal(new URL(oauthCallbackUrl('/auth/confirm')).searchParams.get('next'), '/');
 });
@@ -100,7 +100,9 @@ test('disabled and invalid social providers cannot start authorization', async (
   );
   assert.equal(requests, 1);
   assert.equal(jar.size, 0);
-  assert.ok('error' in (await createSocialSignIn(db, { provider: 'untrusted', next: '/' })));
+  for (const provider of ['facebook', 'apple', 'untrusted']) {
+    assert.ok('error' in (await createSocialSignIn(db, { provider, next: '/' })));
+  }
   assert.equal(requests, 1);
 });
 
@@ -119,7 +121,7 @@ test('unavailable or malformed auth settings return a retryable error without PK
   globalThis.fetch = async () => {
     throw new DOMException('Timed out', 'TimeoutError');
   };
-  assert.ok('error' in (await createSocialSignIn(db, { provider: 'apple', next: '/' })));
+  assert.ok('error' in (await createSocialSignIn(db, { provider: 'google', next: '/' })));
   assert.equal(jar.size, 0);
 });
 

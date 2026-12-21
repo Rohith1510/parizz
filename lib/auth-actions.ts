@@ -12,7 +12,7 @@ import { createSocialSignIn, socialSignInInput } from '@/lib/social-auth';
 
 export async function authenticateWithProvider(input: unknown) {
   const parsed = socialSignInInput.safeParse(input);
-  if (!parsed.success) return { error: 'Choose Google, Facebook or Apple to continue.' };
+  if (!parsed.success) return { error: 'Choose Google to continue.' };
   const db = await serverClient();
   if (!db) return { error: 'Sign-in is not configured yet.' };
   const identity = await requestRateIdentity();

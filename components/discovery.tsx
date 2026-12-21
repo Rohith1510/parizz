@@ -5,6 +5,7 @@ import type { GiftCardData } from '@/lib/database.types';
 import { Icon } from './icon';
 import { HumScenery } from './hum-scenery';
 import { GiftSurprise } from './gift-surprise';
+import { PaginationLink } from './pagination-arrow';
 export function DiscoveryHero() {
   return (
     <section className="hum-hero" aria-label="Gifts worth finding">
@@ -139,15 +140,7 @@ export function Pagination({
   return (
     <nav className="pagination gift-pages" aria-label="Gift pages">
       {previous ? (
-        <Link
-          className="btn secondary small gift-arrow"
-          prefetch={false}
-          href={previousUrl}
-          aria-label="Previous page"
-          rel="prev"
-        >
-          <Icon name="back" />
-        </Link>
+        <PaginationLink direction="previous" href={previousUrl} page={current - 1} />
       ) : (
         <button className="btn small secondary gift-arrow" disabled aria-label="Previous page">
           <Icon name="back" />
@@ -160,15 +153,7 @@ export function Pagination({
         </span>
       </span>
       {next ? (
-        <Link
-          className="btn primary small gift-arrow"
-          prefetch={false}
-          href={nextUrl}
-          aria-label="Next page"
-          rel="next"
-        >
-          <Icon name="forward" />
-        </Link>
+        <PaginationLink direction="next" href={nextUrl} page={current + 1} />
       ) : (
         <button className="btn small secondary gift-arrow" disabled aria-label="Next page">
           <Icon name="forward" />

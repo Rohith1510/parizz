@@ -1,6 +1,6 @@
 # Verification and demo
 
-Parizz is a conventional community gift discovery application: browse and filter published finds, use the manual three-question finder, create an email/password account or use a configured Google/Facebook/Apple account, share a photograph and story, save gifts, and visit original sellers. Stories are shown as contributors wrote them. There are no translation, microphone or external incident-workflow controls.
+Parizz is a conventional community gift discovery application: browse and filter published finds, use the manual three-question finder, create an email/password account or use a Google account, share a photograph and story, save gifts, and visit original sellers. Stories are shown as contributors wrote them. There are no translation, microphone or external incident-workflow controls.
 
 ## Checks
 
@@ -85,7 +85,7 @@ The Parizz rename on 1 December 2026 passed typecheck, lint, production build an
 
 On 1 December 2026, social sign-in passed typecheck, lint and the production build, all 25 backend/domain/security checks and five focused auth browser scenarios. Contract tests use the installed Supabase SSR SDK to verify all three authorization URLs, PKCE verifier cookies, safe callback destinations, Facebook's email scope, disabled providers and unavailable/malformed settings. Browser tests cover provider buttons at 390, 768 and 1440px, existing email/password modes, cancelled OAuth and unsafe callback destinations. The restricted Windows test process initially failed during Node's OS-user lookup; rerunning with normal local permissions passed.
 
-The configured Supabase project's public settings reported all three social providers disabled during this check. Live attempts for each produced the expected inline message and retained the entered email/password and intended destination. Sign-in screens were visually inspected at all three widths. Successful provider consent, creation of a real social account and persistent session verification remain dependent on enabling providers and supplying their credentials as described in [setup](setup.md#google-facebook-and-apple-sign-in); they have not been verified against live Google, Facebook or Apple accounts.
+The configured Supabase project's public settings reported all three social providers disabled during this check. Live attempts for each produced the expected inline message and retained the entered email/password and intended destination. Sign-in screens were visually inspected at all three widths. Successful provider consent, creation of a real social account and persistent session verification remain dependent on enabling providers and supplying their credentials as described in [setup](setup.md#google-sign-in); they have not been verified against live Google, Facebook or Apple accounts.
 
 On 30 November 2026, typecheck, lint and the production build passed. All 22 local PostgreSQL/domain/security checks and all 26 browser scenarios passed, including a focused rerun after making mobile filter clearing accessible. Representative screens were inspected at 390, 768 and 1440px. Hallmark's discovery-page validation reported no failures or warnings.
 

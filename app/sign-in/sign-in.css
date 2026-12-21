@@ -52,32 +52,19 @@
 .auth-form h1 .ink-stroke::after {
   animation: none;
 }
-.social-sign-in {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.auth-form .provider-button {
+  width: 100%;
   gap: var(--space-sm);
-}
-.provider-button {
-  display: grid;
-  place-items: center;
-  height: 58px;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-input);
-  box-shadow: 0 3px 0 var(--color-edge);
-  background: var(--fibre), var(--color-fringe);
-  color: var(--color-ink);
+  padding-inline: var(--space-sm);
 }
 .provider-button > svg {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
 }
-.provider-button:hover,
-.provider-button[aria-busy='true'] {
-  background-color: var(--color-paper-2);
-}
-.provider-button[aria-busy='true'] {
+.auth-form .provider-button[aria-busy='true'] {
   opacity: 1;
-  border-color: var(--color-accent-deep);
+  background-color: var(--color-paper-2);
 }
 .auth-divider {
   display: flex;

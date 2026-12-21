@@ -946,6 +946,22 @@ legend {
   justify-content: center;
   gap: var(--space-lg);
 }
+.gift-page-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px dotted currentColor;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gift-page-spinner {
+    border-style: solid;
+    border-right-color: transparent;
+    animation: gift-page-spin 700ms linear infinite;
+  }
+}
+@keyframes gift-page-spin {
+  to { transform: rotate(1turn); }
+}
 .page-position {
   display: grid;
   gap: 6px;

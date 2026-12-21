@@ -9,6 +9,12 @@
 .surprise-artwork > svg {
   width: 100%;
   display: block;
+  overflow: visible;
+}
+.surprise-artwork [data-reaction] path,
+.key-flower {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 .surprise-layer {
   transform-box: fill-box;

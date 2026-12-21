@@ -306,19 +306,20 @@
 }
 /* One short shake, then a rest. The bow follows through around its knot. */
 @keyframes parcel-shake {
-  0%, 16%, 28%, 100% { rotate: 0deg; }
-  18% { rotate: -1.25deg; }
-  21% { rotate: 1.65deg; }
-  24% { rotate: -0.85deg; }
-  26% { rotate: 0.4deg; }
+  0%, 14%, 32%, 100% { rotate: 0deg; }
+  18.5% { rotate: -3.5deg; }
+  21.5% { rotate: 4deg; }
+  24.5% { rotate: -2.6deg; }
+  27% { rotate: 1.6deg; }
+  29.5% { rotate: -0.65deg; }
 }
 @keyframes bow-wiggle {
-  0%, 16%, 32%, 100% { rotate: 0deg; }
-  19% { rotate: -9deg; }
-  22% { rotate: 10deg; }
-  25% { rotate: -6deg; }
-  28% { rotate: 3deg; }
-  30% { rotate: -1deg; }
+  0%, 15%, 34%, 100% { rotate: 0deg; }
+  19.5% { rotate: -12deg; }
+  22.5% { rotate: 13deg; }
+  25.5% { rotate: -8deg; }
+  28% { rotate: 5deg; }
+  31% { rotate: -2deg; }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
   .gift-surprise:not(.is-open) .parcel-object {

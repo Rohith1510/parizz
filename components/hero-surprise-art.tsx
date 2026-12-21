@@ -1,14 +1,114 @@
+import { useLayoutEffect, useRef } from 'react';
 import './hero-surprise-art.css';
+
+const keys = ['green', 'yellow', 'pink', 'blue'] as const;
+type KeyColour = (typeof keys)[number];
+
+const reactions = {
+  green: {
+    description: 'Make the flowers bloom',
+    fill: 'var(--color-key-green)',
+    path: 'M-13 12Q-18-12 14-15Q16 15-13 12ZM-13 12 5-6',
+    positions: [
+      [35, 71, -20],
+      [96, 23, 36],
+      [32, 133, -75],
+    ],
+  },
+  yellow: {
+    description: 'Make the stars sparkle',
+    fill: 'var(--color-accent)',
+    path: 'M0-20 6-7 21-5 10 5 13 20 0 13-14 20-11 5-21-5-6-7Z',
+    positions: [
+      [37, 68, -16],
+      [364, 162, 15],
+      [237, 26, 8],
+    ],
+  },
+  pink: {
+    description: 'Send up hearts',
+    fill: 'var(--color-key-pink)',
+    path: 'M0 17C-36-6-13-25 0-11 14-26 35-5 0 17Z',
+    positions: [
+      [324, 114, 16],
+      [163, 105, -18],
+      [238, 35, 9],
+    ],
+  },
+  blue: {
+    description: 'Make the teddy dance',
+    fill: 'var(--color-key-blue)',
+    path: 'M-6 4V-18Q11-16 12-4L2-7V9C2 22-20 22-18 11Q-17 4-6 4Z',
+    positions: [
+      [360, 98, 15],
+      [41, 76, -17],
+      [245, 26, 12],
+    ],
+  },
+} as const;
+
+function playReaction(art: HTMLDivElement, colour: KeyColour) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animations: Animation[] = [];
+  const symbols = art.querySelectorAll(`[data-reaction="${colour}"] path`);
+  symbols.forEach((symbol, index) => {
+    const frames: Keyframe[] = reduced
+      ? [{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }]
+      : [
+          { opacity: 0, transform: 'translateY(25px) scale(.2)' },
+          { opacity: 1, transform: 'scale(1.12)', offset: 0.28 },
+          { opacity: 1, transform: 'scale(1) translateY(-5px)', offset: 0.6 },
+          { opacity: 0, transform: 'translateY(-22px) scale(.65)' },
+        ];
+    if (!reduced && colour === 'yellow') {
+      frames.forEach((frame, i) => {
+        frame.rotate = `${i * 48}deg`;
+      });
+    }
+    animations.push(
+      symbol.animate(frames, {
+        duration: 880,
+        delay: reduced ? 0 : index * 95,
+        easing: 'ease-out',
+      }),
+    );
+  });
+  if (!reduced && colour === 'green') {
+    art.querySelectorAll('.key-flower').forEach((flower, index) => {
+      animations.push(
+        flower.animate(
+          {
+            scale: ['1', '0.84', '1.32', '0.96', '1'],
+            rotate: ['0deg', '-15deg', '26deg', '-4deg', '0deg'],
+          },
+          { duration: 700, delay: index * 105, easing: 'ease-in-out' },
+        ),
+      );
+    });
+  }
+  if (!reduced && colour === 'blue') {
+    const teddy = art.querySelector('.surprise-layer--teddy')!;
+    animations.push(
+      teddy.animate(
+        { rotate: ['0deg', '-10deg', '6deg', '-7deg', '3deg', '0deg'] },
+        { duration: 960, easing: 'ease-in-out' },
+      ),
+    );
+  }
+  return animations;
+}
 
 function Flower({ x, y, color }: { x: number; y: number; color: string }) {
   return (
     <g transform={`translate(${x} ${y})`} strokeWidth="3.4">
-      <path
-        fill={color}
-        d="M-8-12c-2-19 22-17 18 1 14-13 27 9 9 14 19 7 3 25-9 14 2 18-23 17-20-1-15 11-26-10-9-15-16-8-2-26 11-13Z"
-      />
-      <circle cy="2" r="8.5" fill="var(--color-accent)" />
-      <path d="M-4 0q1-3 4-3" stroke="white" strokeWidth="2.5" />
+      <g className="key-flower">
+        <path
+          fill={color}
+          d="M-8-12c-2-19 22-17 18 1 14-13 27 9 9 14 19 7 3 25-9 14 2 18-23 17-20-1-15 11-26-10-9-15-16-8-2-26 11-13Z"
+        />
+        <circle cy="2" r="8.5" fill="var(--color-accent)" />
+        <path d="M-4 0q1-3 4-3" stroke="white" strokeWidth="2.5" />
+      </g>
     </g>
   );
 }
@@ -96,13 +196,22 @@ function GiftDrawing() {
           <path d="m63 204-15-2m19-7-14-7M62 48 49 35m27 5-5-16m247 57 14-6m-9 18 17-3" />
         </g>
       </g>
+      <g strokeWidth="3.4" aria-hidden="true">
+        {keys.map((colour) => (
+          <g key={colour} data-reaction={colour} fill={reactions[colour].fill}>
+            {reactions[colour].positions.map(([x, y, angle]) => (
+              <g key={x} transform={`translate(${x} ${y}) rotate(${angle})`}>
+                <path d={reactions[colour].path} opacity="0" />
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
     </svg>
   );
 }
 
-const keys = ['green', 'yellow', 'pink', 'blue'] as const;
-
-function KeyboardKeychain() {
+function KeyboardKeychain({ onPress }: { onPress: (colour: KeyColour) => void }) {
   return (
     <div
       className="keychain surprise-layer surprise-layer--keys"
@@ -134,8 +243,9 @@ function KeyboardKeychain() {
           key={colour}
           type="button"
           className={`switch-key switch-key--${colour}`}
-          aria-label={`Press ${colour} key`}
+          aria-label={`Press ${colour} key. ${reactions[colour].description}.`}
           onClick={(event) => {
+            onPress(colour);
             const light = event.currentTarget.querySelector('.key-light')!;
             light.getAnimations().forEach((animation) => animation.cancel());
             light.animate([{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], {
@@ -185,10 +295,26 @@ function KeyboardKeychain() {
 }
 
 export function HeroSurpriseArt({ state }: { state?: 'revealing' | 'settled' }) {
+  const art = useRef<HTMLDivElement>(null);
+  const playing = useRef<Animation[]>([]);
+  useLayoutEffect(
+    () => () => {
+      playing.current.forEach((animation) => animation.cancel());
+      playing.current = [];
+    },
+    [state],
+  );
+
+  function reactToKey(colour: KeyColour) {
+    if (!art.current || state !== 'settled') return;
+    playing.current.forEach((animation) => animation.cancel());
+    playing.current = playReaction(art.current, colour);
+  }
+
   return (
-    <div className="surprise-artwork" data-state={state}>
+    <div ref={art} className="surprise-artwork" data-state={state}>
       <GiftDrawing />
-      <KeyboardKeychain />
+      <KeyboardKeychain onPress={reactToKey} />
     </div>
   );
 }

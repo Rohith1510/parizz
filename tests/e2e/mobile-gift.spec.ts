@@ -110,12 +110,42 @@ test('the bow wiggles, the box shakes without floating, then both rest', async (
   });
   const [start, left, right, settled, resting] = samples;
   expect(left.bow).toBeLessThan(left.box);
-  expect(left.box).toBeLessThan(0);
+  expect(left.box).toBeLessThan(-2.5);
   expect(right.bow).toBeGreaterThan(right.box);
-  expect(right.box).toBeGreaterThan(0);
+  expect(right.box).toBeGreaterThan(2.5);
   expect(samples.every((sample) => sample.lift === 'none')).toBe(true);
   expect(settled).toEqual(start);
   expect(resting).toEqual(start);
+});
+
+test('each key plays its own reaction and repeated taps restart it', async ({ page }) => {
+  await page.goto('/preview');
+  const gift = page.getByTestId('gift-surprise');
+  await gift.locator('.present-trigger').tap();
+  await expect(gift).toHaveAttribute('data-phase', 'open');
+  for (const colour of ['green', 'yellow', 'pink', 'blue', 'blue']) {
+    await gift.getByRole('button', { name: `Press ${colour} key` }).tap();
+    const active = await gift.evaluate((root) => {
+      const symbols = Array.from(root.querySelectorAll('[data-reaction]'));
+      return symbols
+        .filter((group) => {
+          const animations = group.getAnimations({ subtree: true });
+          if (!animations.length || animations.some((a) => a.playState === 'paused')) return false;
+          animations.forEach((animation) => {
+            animation.pause();
+            animation.currentTime = 375;
+          });
+          return Array.from(group.querySelectorAll('path')).every(
+            (path) => Number(getComputedStyle(path).opacity) > 0.8,
+          );
+        })
+        .map((group) => group.getAttribute('data-reaction'));
+    });
+    expect(active).toEqual([colour]);
+  }
+  await gift.getByRole('button', { name: 'Wrap it again' }).tap();
+  await expect(gift).toHaveAttribute('data-phase', 'closed');
+  await expect(gift.locator('[data-reaction="blue"] path').first()).toHaveCSS('opacity', '0');
 });
 
 for (const interrupt of [false, true]) {
@@ -159,6 +189,12 @@ test('reduced motion keeps the mobile gift still and usable', async ({ page }) =
   await expect(gift.locator('.parcel-bow')).toHaveCSS('animation-name', 'none');
   await gift.getByRole('button', { name: 'Open your surprise gift' }).tap();
   await expect(gift.locator('.parcel-object')).toBeHidden();
+  await gift.getByRole('button', { name: 'Press blue key' }).tap();
+  const note = gift.locator('[data-reaction="blue"] path').first();
+  await expect(note).toHaveCSS('opacity', '1');
+  await expect(note).toHaveCSS('transform', 'none');
+  await expect(gift.locator('.surprise-layer--teddy')).toHaveCSS('rotate', 'none');
+  await expect(note).toHaveCSS('opacity', '0');
   await gift.getByRole('button', { name: 'Wrap it again' }).tap();
   await expect(gift.locator('.parcel-object')).toBeVisible();
 });

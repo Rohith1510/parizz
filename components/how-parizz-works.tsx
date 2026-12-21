@@ -122,6 +122,17 @@ export function HowParizzWorks({ embedded = false }: { embedded?: boolean }) {
         </dl>
         <p>Prices reflect the date shown. Parizz doesn’t take payments.</p>
       </details>
+      {!embedded && (
+        <section className="prose-page" aria-labelledby="about-sign-in">
+          <h2 id="about-sign-in">Browsing and signing in</h2>
+          <p>
+            You can browse and search gift ideas without an account. Sign in with email or Google to
+            save gifts, publish finds and report posts. We use Google APIs only for sign-in. Learn
+            how we handle your account information in our{' '}
+            <Link href="/privacy">Privacy Policy</Link>.
+          </p>
+        </section>
+      )}
     </section>
   );
 }

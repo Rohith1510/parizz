@@ -64,6 +64,10 @@ async function InfoPage({ params }: { params: Promise<{ info: string }> }) {
             business contact page. Leave out private phone numbers, email addresses, home addresses
             and personal recipient details.
           </p>
+          <p>
+            Intimate images or videos shared without consent are prohibited, including
+            AI-generated or altered content. Report such posts using the report link on the find.
+          </p>
           <h2>Help keep the shelf useful.</h2>
           <p>
             No prohibited goods, harmful content, spam or misleading claims. Use the report link if

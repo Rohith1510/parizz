@@ -28,6 +28,10 @@ export function PrivacyPolicy() {
 
       <h2>What we receive from Google</h2>
       <p>
+        Parizz uses Google APIs only for account sign-in. Parizz does not offer AI-generated images
+        or videos.
+      </p>
+      <p>
         When you choose Continue with Google, Google asks permission to share your basic account
         information with Parizz through Supabase Auth. We request the OpenID, email and profile
         permissions. These give us your Google account identifier, email address, email verification

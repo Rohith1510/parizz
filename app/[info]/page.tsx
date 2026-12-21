@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { HowParizzWorks } from '@/components/how-parizz-works';
 import { Icon } from '@/components/icon';
 import { PageBoundary } from '@/components/page-boundary';
+import { PrivacyPolicy } from './privacy-policy';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 const titles: Record<string, string> = {
   about: 'How Parizz works',
   guidelines: 'A thoughtful community',
-  privacy: 'Your little bit of privacy',
+  privacy: 'Privacy Policy',
 };
 export function generateStaticParams() {
   return Object.keys(titles).map((info) => ({ info }));
@@ -18,7 +19,14 @@ export async function generateMetadata({
   params: Promise<{ info: string }>;
 }): Promise<Metadata> {
   const { info } = await params;
-  return { title: titles[info] || 'Page not found', alternates: { canonical: '/' + info } };
+  return {
+    title: titles[info] || 'Page not found',
+    alternates: { canonical: '/' + info },
+    ...(info === 'privacy' && {
+      description:
+        'How Parizz handles Google sign-in, saved gifts and public posts, and how to request a copy or deletion of your data.',
+    }),
+  };
 }
 export default function Page(props: Parameters<typeof InfoPage>[0]) {
   return (
@@ -63,25 +71,9 @@ async function InfoPage({ params }: { params: Promise<{ info: string }> }) {
             Contributors can still access and edit their hidden posts.
           </p>
         </>
-      ) : info === 'privacy' ? (
-        <>
-          <p>
-            Browsing is open. An account is needed to share finds, save gifts or report a problem.
-          </p>
-          <h2>Your account and contributions.</h2>
-          <p>
-            Supabase handles email sign-in. Your public name appears on your posts; your email does
-            not. Saved gifts belong to your account. You can edit and delete your own posts from
-            your account page.
-          </p>
-          <h2>Cookies.</h2>
-          <p>
-            Sign-in cookies keep you signed in. A short-lived security cookie helps limit repeated
-            login attempts; it is not used to track gift browsing.
-          </p>
-          <p>Seller websites have their own privacy practices.</p>
-        </>
-      ) : null}
+      ) : (
+        <PrivacyPolicy />
+      )}
     </article>
   );
 }

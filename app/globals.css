@@ -1464,6 +1464,9 @@ td a {
   line-height: 1.8;
   color: var(--color-ink-2);
 }
+.prose-page p + p {
+  margin-top: var(--space-md);
+}
 .prose-page p a,
 .prose-page li a {
   color: var(--color-accent-2);

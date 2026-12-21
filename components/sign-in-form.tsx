@@ -1,6 +1,7 @@
 ﻿'use client';
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { authenticate, authenticateWithProvider } from '@/lib/auth-actions';
 import { authProviders, providerNames, type AuthProvider } from '@/lib/auth-providers';
 import { ProviderIcon } from './provider-icon';
@@ -218,6 +219,13 @@ export function SignInForm({
           <Icon name="back" size={17} />
           Back to sign in
         </button>
+      )}
+      {(mode === 'login' || mode === 'signup') && (
+        <p className="auth-note">
+          <Link href="/privacy" className="text-link">
+            Privacy Policy
+          </Link>
+        </p>
       )}
     </form>
   );

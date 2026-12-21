@@ -62,7 +62,7 @@ export function Footer() {
           </div>
           <div className="hum-mast__policies">
             <Link href="/guidelines">Community guidelines</Link>
-            <Link href="/privacy">Privacy</Link>
+            <Link href="/privacy">Privacy Policy</Link>
           </div>
         </div>
         <div className="hum-mast__landscape">

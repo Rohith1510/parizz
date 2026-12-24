@@ -79,33 +79,6 @@ body[data-scroll-locked]:has(.discover-toolbar [role='combobox'][aria-expanded='
   color: var(--color-ink-2);
   margin-bottom: var(--space-sm);
 }
-.page-loading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-.gift-placeholder::before,
-.gift-placeholder::after {
-  content: '';
-  display: block;
-  height: 0.8rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-paper-3);
-  margin-top: var(--space-sm);
-}
-.gift-placeholder {
-  display: flex;
-  flex-direction: column;
-}
-.gift-placeholder .gift-photo {
-  order: -1;
-}
-.gift-placeholder::before {
-  width: 80%;
-}
-.gift-placeholder::after {
-  width: 40%;
-}
 @media (min-width: 601px) {
   .discover-toolbar .select-wrap {
     min-width: 0;

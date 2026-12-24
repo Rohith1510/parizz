@@ -1,11 +1,8 @@
-import { PAGE_SIZE } from '@/lib/gifts/queries';
 import Link from 'next/link';
-import { type Filters, filterUrl, encodeCursor } from '@/lib/domain';
-import type { GiftCardData } from '@/lib/database.types';
+import type { Filters } from '@/lib/domain';
 import { Icon } from './icon';
 import { HumScenery } from './hum-scenery';
 import { GiftSurprise } from './gift-surprise';
-import { PaginationLink } from './pagination-arrow';
 export function DiscoveryHero() {
   return (
     <section className="hum-hero" aria-label="Gifts worth finding">
@@ -95,70 +92,5 @@ export function EmptyState({
         )}
       </div>
     </div>
-  );
-}
-export function Pagination({
-  count,
-  page,
-  filters,
-  base = '/discover',
-  gifts,
-  hasNext,
-  hasPrevious,
-}: {
-  count: number;
-  page: number;
-  filters: Filters;
-  base?: string;
-  gifts?: GiftCardData[];
-  hasNext?: boolean;
-  hasPrevious?: boolean;
-}) {
-  const pages = Math.ceil(count / PAGE_SIZE);
-  if ((gifts && !hasNext && !hasPrevious) || (!gifts && pages < 2)) return null;
-  const current = gifts && !hasPrevious ? 1 : Math.min(page, pages);
-  const previous = gifts ? Boolean(hasPrevious && gifts.length) : page > 1,
-    next = gifts ? Boolean(hasNext && gifts.length) : page < pages;
-  const previousUrl = filterUrl(
-    {
-      ...filters,
-      page: Math.max(1, current - 1),
-      ...(gifts?.length ? { cursor: encodeCursor(gifts[0]), direction: 'previous' as const } : {}),
-    },
-    base,
-  );
-  const nextUrl = filterUrl(
-    {
-      ...filters,
-      page: current + 1,
-      ...(gifts?.length
-        ? { cursor: encodeCursor(gifts[gifts.length - 1]), direction: 'next' as const }
-        : {}),
-    },
-    base,
-  );
-  return (
-    <nav className="pagination gift-pages" aria-label="Gift pages">
-      {previous ? (
-        <PaginationLink direction="previous" href={previousUrl} page={current - 1} />
-      ) : (
-        <button className="btn small secondary gift-arrow" disabled aria-label="Previous page">
-          <Icon name="back" />
-        </button>
-      )}
-      <span className="page-position" aria-current="page">
-        Page {current} of {pages}
-        <span aria-hidden="true">
-          <span style={{ width: (current / pages) * 100 + '%' }} />
-        </span>
-      </span>
-      {next ? (
-        <PaginationLink direction="next" href={nextUrl} page={current + 1} />
-      ) : (
-        <button className="btn small secondary gift-arrow" disabled aria-label="Next page">
-          <Icon name="forward" />
-        </button>
-      )}
-    </nav>
   );
 }

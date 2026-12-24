@@ -1,0 +1,45 @@
+.gift-more {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+  font-size: var(--text-sm);
+  overflow-anchor: none;
+}
+.gift-more .btn {
+  min-width: 194px;
+}
+.gift-more .btn[aria-busy='true'] {
+  cursor: wait;
+}
+.gift-more [role='alert'] {
+  color: var(--color-error);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gift-feed .gift-card[data-appended] {
+    animation: paper-in var(--dur-short) var(--ease-snap);
+  }
+  .gift-progress > span > span {
+    transition: width var(--dur-short) var(--ease-snap);
+  }
+}
+.gift-progress {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 136px;
+  text-align: center;
+}
+.gift-progress > span {
+  background: var(--color-edge);
+  border-radius: var(--radius-pill);
+  height: 5px;
+  overflow: hidden;
+}
+.gift-progress > span > span {
+  display: block;
+  height: 100%;
+  background: var(--color-ink);
+  border-radius: inherit;
+}

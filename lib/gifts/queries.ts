@@ -4,14 +4,14 @@ import { cache } from 'react';
 import { cacheLife, cacheTag } from 'next/cache';
 import { publicCatalogClient } from '@/lib/supabase/public';
 import type { GiftCardData, GiftWithAuthor } from '@/lib/database.types';
-import { decodeCursor, type Filters } from '@/lib/domain';
+import { decodeCursor, encodeCursor, type Filters } from '@/lib/domain';
 import { tagsForCategory } from '@/lib/gift-categories';
 export const PAGE_SIZE = 12;
 const selection = '*, profiles(display_name)';
 const cardColumns =
   'id,title,source_name,source_url,photo_path,additional_photo_paths,video_path,price_paise,price_context,contribution_type,commercial_disclosure,interests,recipient,created_at,curated_rank,profiles(display_name)';
 const legacyCardColumns = cardColumns.replace('additional_photo_paths,video_path,', '');
-async function readCatalog(filters: Filters, size: number) {
+async function readCatalog(filters: Filters, size: number, withTotal = true) {
   const db = publicCatalogClient();
   if (!db)
     return {
@@ -61,7 +61,10 @@ async function readCatalog(filters: Filters, size: number) {
       .order('id', { ascending: !backward })
       .limit(size + 1);
   }
-  const [first, total] = await Promise.all([page(cardColumns), cursor ? matching(true) : null]);
+  const [first, total] = await Promise.all([
+    page(cardColumns),
+    cursor && withTotal ? matching(true) : null,
+  ]);
   const rows = first.error?.code === '42703' ? await page(legacyCardColumns) : first;
   const { data, error } = rows;
   const extra = (data?.length || 0) > size;
@@ -84,9 +87,14 @@ async function cachedCatalog(filters: Filters, size: number) {
   return readCatalog(filters, size);
 }
 
-export async function discover(filters: Filters, size = PAGE_SIZE) {
-  const [result, user] = await Promise.all([readPublicGifts(filters, size), currentUser()]);
-  if (!user || !result.gifts.length) return result;
+export async function discover(filters: Filters, size = PAGE_SIZE, { withTotal = true } = {}) {
+  const [result, user] = await Promise.all([
+    readPublicGifts(filters, size, withTotal),
+    currentUser(),
+  ]);
+  const last = result.gifts.at(-1);
+  const next = result.hasNext && last ? encodeCursor(last) : null;
+  if (!user || !last) return { ...result, next };
   const db = await serverClient();
   const { data } = await db!
     .from('saved_gifts')
@@ -97,10 +105,14 @@ export async function discover(filters: Filters, size = PAGE_SIZE) {
       result.gifts.map((gift) => gift.id),
     );
   const saved = new Set(data?.map((row) => row.gift_id));
-  return { ...result, gifts: result.gifts.map((gift) => ({ ...gift, saved: saved.has(gift.id) })) };
+  return {
+    ...result,
+    next,
+    gifts: result.gifts.map((gift) => ({ ...gift, saved: saved.has(gift.id) })),
+  };
 }
 
-export async function readPublicGifts(filters: Filters, size = PAGE_SIZE) {
+export async function readPublicGifts(filters: Filters, size = PAGE_SIZE, withTotal = true) {
   const bounded =
     !filters.q &&
     !filters.minPrice &&
@@ -109,10 +121,8 @@ export async function readPublicGifts(filters: Filters, size = PAGE_SIZE) {
     filters.page === 1 &&
     [filters.occasion, filters.recipient, filters.interest].filter(Boolean).length <= 1;
   try {
-    return await (bounded ? cachedCatalog : readCatalog)(
-      { ...filters, direction: filters.cursor ? filters.direction : 'next' },
-      size,
-    );
+    const query: Filters = { ...filters, direction: filters.cursor ? filters.direction : 'next' };
+    return await (bounded ? cachedCatalog(query, size) : readCatalog(query, size, withTotal));
   } catch {
     return {
       gifts: [] as GiftCardData[],
@@ -173,27 +183,45 @@ export const getGift = cache(async (id: string) => {
   }
   return gift;
 });
-export async function savedGifts(page = 1) {
+export async function savedGifts(page = 1, after = '') {
   const db = await serverClient();
   const user = await currentUser();
-  if (!db || !user) return { gifts: [] as GiftCardData[], count: 0, error: false };
-  const readPage = (columns: string) =>
-    db
+  if (!db || !user) return { gifts: [] as GiftCardData[], count: 0, error: true, next: null };
+  const cursor = decodeCursor(after);
+  const readPage = (columns: string) => {
+    let query = db
       .from('saved_gifts')
-      .select('gift_id,gifts!inner(' + columns + ')', { count: 'exact' })
+      .select('gift_id,created_at,gifts!inner(' + columns + ')', {
+        count: cursor ? undefined : 'exact',
+      })
       .eq('user_id', user.id)
-      .eq('gifts.moderation_status', 'published')
+      .eq('gifts.moderation_status', 'published');
+    if (cursor)
+      query = query.or(
+        `created_at.lt.${cursor.t},and(created_at.eq.${cursor.t},gift_id.gt.${cursor.i})`,
+      );
+    const from = cursor ? 0 : (page - 1) * PAGE_SIZE;
+    return query
       .order('created_at', { ascending: false })
       .order('gift_id')
-      .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+      .range(from, from + PAGE_SIZE);
+  };
   const first = await readPage(cardColumns);
   const { data, count, error } =
     first.error?.code === '42703' ? await readPage(legacyCardColumns) : first;
+  const rows = (data || []) as unknown as {
+    gift_id: string;
+    created_at: string;
+    gifts: GiftCardData;
+  }[];
+  const last = rows[PAGE_SIZE - 1];
   return {
-    gifts: (data || []).map((row) => ({
-      ...(row as unknown as { gifts: GiftCardData }).gifts,
-      saved: true,
-    })),
+    gifts: rows.slice(0, PAGE_SIZE).map((row) => ({ ...row.gifts, saved: true })),
+    // Use the save timestamp, independent of when the gift was published.
+    next:
+      rows.length > PAGE_SIZE
+        ? encodeCursor({ curated_rank: 0, created_at: last.created_at, id: last.gift_id })
+        : null,
     count: count || 0,
     error: Boolean(error),
   };

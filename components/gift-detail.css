@@ -69,12 +69,18 @@
   filter: var(--shadow-paper);
 }
 .gallery-frame {
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
   position: absolute;
   inset: 0;
   overflow: hidden;
   border-radius: inherit;
   clip-path: var(--tear-photo);
   background: var(--color-paper-3);
+}
+.gallery-frame:focus-visible {
+  outline-offset: -7px;
 }
 .gallery-frame img {
   object-fit: cover;
@@ -349,5 +355,92 @@
   .detail-actions .btn {
     width: 100%;
     padding-inline: var(--space-xs);
+  }
+}
+
+html:has(.gift-lightbox[open]) {
+  overflow: hidden;
+}
+.gift-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  border: 0;
+  background: var(--grain), var(--fibre), var(--color-paper);
+  color: var(--color-ink);
+  overscroll-behavior: contain;
+}
+.gift-lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gift-lightbox-heading,
+.gift-lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.gift-lightbox-heading {
+  justify-content: space-between;
+  padding-bottom: var(--space-md);
+}
+.gift-lightbox-heading strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gift-lightbox-heading button {
+  flex-shrink: 0;
+}
+.gift-lightbox-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  touch-action: pan-y pinch-zoom;
+}
+.gift-lightbox-stage img {
+  filter: drop-shadow(0 6px 12px var(--color-shadow));
+  object-fit: contain;
+  opacity: 0;
+}
+.gift-lightbox-stage img[data-ready='true'] {
+  opacity: 1;
+}
+.gift-lightbox-controls {
+  justify-content: center;
+  padding-top: var(--space-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gift-lightbox-stage img[data-ready='true'] {
+    animation: paper-in var(--dur-short) var(--ease-snap);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .gift-lightbox[open] {
+    grid-template-columns: minmax(0, 1fr) 110px;
+    grid-template-rows: 1fr;
+  }
+  .gift-lightbox-heading {
+    grid-area: 1 / 2;
+    align-self: start;
+    justify-content: center;
+  }
+  .gift-lightbox-heading strong {
+    display: none;
+  }
+  .gift-lightbox-controls {
+    grid-area: 1 / 2;
+    align-self: end;
+    flex-direction: column;
   }
 }

@@ -12,15 +12,19 @@ export function GiftCard({
   gift,
   priority = false,
   relevance = false,
+  appended = false,
+  onSavedChange,
 }: {
   gift: GiftCardData;
   priority?: boolean;
   relevance?: boolean;
+  appended?: boolean;
+  onSavedChange?: (id: string, saved: boolean) => void;
 }) {
   const href = (gift.preview ? '/preview/' : '/gifts/') + gift.id;
   const photoCount = 1 + (gift.additional_photo_paths?.length || 0);
   return (
-    <article className="gift-card">
+    <article className="gift-card" data-appended={appended || undefined}>
       <div className="gift-photo-wrap">
         <div className="gift-photo">
           <Image
@@ -52,7 +56,14 @@ export function GiftCard({
               ? 'From the maker'
               : contributionLabels[gift.contribution_type]}
         </span>
-        {!gift.preview && <SaveButton giftId={gift.id} saved={gift.saved || false} compact />}
+        {!gift.preview && (
+          <SaveButton
+            giftId={gift.id}
+            saved={gift.saved || false}
+            compact
+            onSavedChange={onSavedChange}
+          />
+        )}
       </div>
       <div className="gift-card-copy">
         <p className="source-line">

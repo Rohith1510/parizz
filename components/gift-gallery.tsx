@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { photoUrl, videoUrl } from '@/lib/photos';
 import { Icon } from './icon';
@@ -15,14 +15,16 @@ export function GiftGallery({
   title: string;
 }) {
   const [slide, setSlide] = useState({ index: 0, previous: -1, direction: 0 });
+  const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState(false);
   const lastPhoto = useRef(0);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const count = photos.length + (video ? 1 : 0);
   const current = Math.min(slide.index, count - 1);
   const playing = Boolean(video) && current === photos.length;
+  const limit = expanded ? photos.length : count;
   const choose = (index: number) => {
-    const next = (index + count) % count;
+    const next = (index + limit) % limit;
     if (next === current && !error) return;
     setError(false);
     setSlide({
@@ -30,6 +32,25 @@ export function GiftGallery({
       previous: playing || lastPhoto.current === next ? -1 : lastPhoto.current,
       direction: index > current ? 1 : -1,
     });
+  };
+  const swipe = {
+    onTouchStart: (event: React.TouchEvent) => {
+      const finger = event.touches[0];
+      touch.current =
+        event.touches.length === 1 && limit > 1 ? { x: finger.clientX, y: finger.clientY } : null;
+    },
+    onTouchCancel: () => {
+      touch.current = null;
+    },
+    onTouchEnd: (event: React.TouchEvent) => {
+      const start = touch.current;
+      touch.current = null;
+      if (!start) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - start.x;
+      if (Math.abs(dx) > Math.max(40, Math.abs(end.clientY - start.y) * 1.5))
+        choose(current + (dx < 0 ? 1 : -1));
+    },
   };
   // Keep the last decoded photo behind the incoming one while it loads.
   const frames =
@@ -41,7 +62,7 @@ export function GiftGallery({
       aria-label="Gift photos and video"
       onKeyDown={(event) => {
         if (
-          count < 2 ||
+          limit < 2 ||
           event.target instanceof HTMLVideoElement ||
           event.altKey ||
           event.ctrlKey ||
@@ -73,27 +94,13 @@ export function GiftGallery({
             onError={() => setError(true)}
           />
         ) : (
-          <div
+          <button
+            type="button"
             className="gallery-frame"
-            onTouchStart={(event) => {
-              const finger = event.touches[0];
-              touch.current =
-                event.touches.length === 1 && count > 1
-                  ? { x: finger.clientX, y: finger.clientY }
-                  : null;
-            }}
-            onTouchCancel={() => {
-              touch.current = null;
-            }}
-            onTouchEnd={(event) => {
-              const start = touch.current;
-              touch.current = null;
-              if (!start) return;
-              const end = event.changedTouches[0];
-              const dx = end.clientX - start.x;
-              if (Math.abs(dx) > Math.max(40, Math.abs(end.clientY - start.y) * 1.5))
-                choose(current + (dx < 0 ? 1 : -1));
-            }}
+            aria-haspopup="dialog"
+            aria-label={`View photo ${current + 1} full screen`}
+            onClick={() => setExpanded(true)}
+            {...swipe}
           >
             {frames.map((index) => (
               <Image
@@ -115,7 +122,7 @@ export function GiftGallery({
                 loading={current === 0 && index === 0 ? undefined : 'eager'}
               />
             ))}
-          </div>
+          </button>
         )}
         {count > 1 && (
           <>
@@ -172,6 +179,110 @@ export function GiftGallery({
           </div>
         </>
       )}
+      {expanded && (
+        <PhotoViewer title={title} onClose={() => setExpanded(false)}>
+          <div className="gift-lightbox-stage" {...swipe}>
+            <FullPhoto
+              key={photos[current]}
+              path={photos[current]}
+              alt={`${title} — photo ${current + 1}`}
+            />
+          </div>
+          {photos.length > 1 && (
+            <div className="gift-lightbox-controls">
+              <button
+                type="button"
+                className="btn small secondary gift-arrow"
+                aria-label="Previous photo"
+                onClick={() => choose(current - 1)}
+              >
+                <Icon name="back" />
+              </button>
+              <span aria-live="polite">
+                Photo {current + 1} of {photos.length}
+              </span>
+              <button
+                type="button"
+                className="btn small primary gift-arrow"
+                aria-label="Next photo"
+                onClick={() => choose(current + 1)}
+              >
+                <Icon name="forward" />
+              </button>
+            </div>
+          )}
+        </PhotoViewer>
+      )}
     </div>
+  );
+}
+
+function PhotoViewer({
+  title,
+  children,
+  onClose,
+}: {
+  title: string;
+  children: React.ReactNode;
+  onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => element.close();
+  }, []);
+  return (
+    <dialog
+      className="gift-lightbox"
+      ref={dialog}
+      aria-label={title}
+      onClose={(event) => {
+        if (!event.currentTarget.open) onClose();
+      }}
+    >
+      <div className="gift-lightbox-heading">
+        <strong>{title}</strong>
+        <button
+          type="button"
+          className="btn small secondary gift-arrow"
+          aria-label="Close photo"
+          onClick={() => dialog.current?.close()}
+        >
+          <Icon name="close" size={22} />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+
+function FullPhoto({ path, alt }: { path: string; alt: string }) {
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  if (state === 'error')
+    return (
+      <p role="alert" className="gallery-error">
+        Couldn’t load this photo.
+        <button type="button" className="text-button" onClick={() => setState('loading')}>
+          Try again
+        </button>
+      </p>
+    );
+  return (
+    <>
+      {state === 'loading' && (
+        <span className="gift-page-spinner" role="status" aria-label="Loading photo" />
+      )}
+      <Image
+        src={photoUrl(path)}
+        alt={alt}
+        fill
+        unoptimized
+        loading="eager"
+        data-ready={state === 'ready'}
+        onLoad={() => setState('ready')}
+        onError={() => setState('error')}
+      />
+    </>
   );
 }

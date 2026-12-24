@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { PageBoundary } from '@/components/page-boundary';
 import Link from 'next/link';
 import { Finder } from '@/components/finder';
-import { parseFilters } from '@/lib/domain';
+import { parseFilters, filterUrl } from '@/lib/domain';
 import { discover } from '@/lib/gifts/queries';
 import { FilterBar } from '@/components/filters';
-import { EmptyState, Pagination } from '@/components/discovery';
-import { GiftCard } from '@/components/gift-card';
+import { EmptyState } from '@/components/discovery';
+import { GiftFeed } from '@/components/gift-feed';
 import { Icon } from '@/components/icon';
 export async function generateMetadata({
   searchParams,
@@ -72,23 +72,10 @@ async function FinderPage({
           </h2>
         </div>
         {result.gifts.length ? (
-          <div className="gift-grid">
-            {result.gifts.map((g) => (
-              <GiftCard gift={g} key={g.id} relevance />
-            ))}
-          </div>
+          <GiftFeed key={filterUrl(filters)} initial={result} filters={filters} source="finder" />
         ) : (
           <EmptyState filtered error={result.error} base="/finder" />
         )}
-        <Pagination
-          count={result.count}
-          page={filters.page}
-          filters={filters}
-          base="/finder"
-          gifts={result.gifts}
-          hasNext={result.hasNext}
-          hasPrevious={result.hasPrevious}
-        />
       </section>
     </div>
   );

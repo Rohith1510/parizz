@@ -3,9 +3,8 @@ import { PageBoundary } from '@/components/page-boundary';
 import Link from 'next/link';
 import { currentUser } from '@/lib/supabase/server';
 import { savedGifts } from '@/lib/gifts/queries';
-import { GiftCard } from '@/components/gift-card';
+import { GiftFeed } from '@/components/gift-feed';
 import { parseFilters } from '@/lib/domain';
-import { Pagination } from '@/components/discovery';
 import { Icon } from '@/components/icon';
 export const metadata: Metadata = { title: 'Your saved gifts', robots: { index: false } };
 export default function Page(props: Parameters<typeof SavedPage>[0]) {
@@ -50,14 +49,7 @@ async function SavedPage({
           </Link>
         </div>
       ) : result?.gifts.length ? (
-        <>
-          <div className="gift-grid">
-            {result.gifts.map((gift) => (
-              <GiftCard key={gift.id} gift={gift} />
-            ))}
-          </div>
-          <Pagination count={result.count} page={filters.page} filters={filters} base="/saved" />
-        </>
+        <GiftFeed key={user.id + filters.page} initial={result} filters={filters} source="saved" />
       ) : (
         <div className="empty-state">
           <div className="empty-symbol">

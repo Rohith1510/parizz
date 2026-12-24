@@ -17,13 +17,12 @@ export async function generateMetadata({
   };
 }
 import { PageBoundary } from '@/components/page-boundary';
-import { parseFilters } from '@/lib/domain';
+import { parseFilters, filterUrl } from '@/lib/domain';
 import { discover } from '@/lib/gifts/queries';
-import { SearchForm, EmptyState, Pagination } from '@/components/discovery';
+import { SearchForm, EmptyState } from '@/components/discovery';
 import { FilterBar } from '@/components/filters';
 import { DiscoveryToolbar } from '@/components/discovery-toolbar';
-import { GiftCard } from '@/components/gift-card';
-import { DiscoverFeed } from '@/components/pagination-arrow';
+import { GiftFeed } from '@/components/gift-feed';
 export default function Page(props: Parameters<typeof DiscoverPage>[0]) {
   return (
     <PageBoundary>
@@ -53,7 +52,7 @@ async function DiscoverPage({
       <DiscoveryToolbar search={<SearchForm filters={filters} />}>
         <FilterBar filters={filters} />
       </DiscoveryToolbar>
-      <DiscoverFeed>
+      <section className="feed-section" id="finds">
         <h2 className="visually-hidden">{filtered ? 'Your kind of finds' : 'Community gifts'}</h2>
         {result.count > 0 && (
           <p className="discover-count" role="status">
@@ -61,23 +60,11 @@ async function DiscoverPage({
           </p>
         )}
         {result.gifts.length ? (
-          <div className="gift-grid">
-            {result.gifts.map((gift, i) => (
-              <GiftCard gift={gift} key={gift.id} priority={i < 2} />
-            ))}
-          </div>
+          <GiftFeed key={filterUrl(filters)} initial={result} filters={filters} source="discover" />
         ) : (
           <EmptyState filtered={filtered} error={result.error} />
         )}
-        <Pagination
-          count={result.count}
-          page={filters.page}
-          filters={filters}
-          gifts={result.gifts}
-          hasNext={result.hasNext}
-          hasPrevious={result.hasPrevious}
-        />
-      </DiscoverFeed>
+      </section>
     </section>
   );
 }

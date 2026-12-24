@@ -8,10 +8,12 @@ export function SaveButton({
   giftId,
   saved,
   compact = false,
+  onSavedChange,
 }: {
   giftId: string;
   saved: boolean;
   compact?: boolean;
+  onSavedChange?: (id: string, saved: boolean) => void;
 }) {
   const [displayedSaved, showSaved] = useOptimistic(saved);
   const [error, setError] = useState('');
@@ -41,6 +43,7 @@ export function SaveButton({
         );
         if (result.signIn) router.push(result.signIn);
         else if (result.error) setError(result.error);
+        else onSavedChange?.(giftId, wanted);
       } catch {
         setError('Couldn’t update your saved gifts. Please retry.');
       } finally {

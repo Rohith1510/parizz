@@ -1120,6 +1120,20 @@ legend {
   display: grid;
   gap: var(--space-lg);
 }
+.share-name {
+  display: grid;
+  gap: var(--space-sm);
+  max-width: 460px;
+  padding: var(--space-lg);
+  background: var(--grain), var(--color-card);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  box-shadow: 0 3px 0 var(--color-edge);
+}
+.share-name .btn {
+  justify-self: start;
+  margin-top: var(--space-xs);
+}
 .form-required-note {
   margin-bottom: calc(-1 * var(--space-sm));
 }

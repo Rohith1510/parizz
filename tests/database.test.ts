@@ -11,7 +11,7 @@ test('Parizz migrations, RLS, storage, publication invariants in PostgreSQL', as
   await db.exec(`
  create role anon; create role authenticated; create role service_role bypassrls;
  create schema auth; create schema storage;
- create table auth.users(id uuid primary key);
+ create table auth.users(id uuid primary key, raw_user_meta_data jsonb, raw_app_meta_data jsonb);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
  grant usage on schema auth,storage,public to anon,authenticated,service_role;
  grant execute on function auth.uid() to anon,authenticated,service_role;
@@ -620,5 +620,53 @@ test('Parizz migrations, RLS, storage, publication invariants in PostgreSQL', as
       );
     },
   );
+  await t.test('signup names are opt-in for Google and existing names are preserved', async () => {
+    await db.query("update public.profiles set display_name='My nickname' where id=$1", [alice]);
+    await db.exec(
+      await readFile(
+        new URL('../supabase/migrations/202612250001_signup_names.sql', import.meta.url),
+        'utf8',
+      ),
+    );
+    const profile = async (id: string) =>
+      (await db.query('select display_name,name_pending from public.profiles where id=$1', [id]))
+        .rows[0];
+    assert.deepEqual(await profile(alice), { display_name: 'My nickname', name_pending: false });
+    assert.deepEqual(await profile(bob), { display_name: 'Gift explorer', name_pending: false });
+    async function signup(provider: string, metadata: object) {
+      const id = crypto.randomUUID();
+      await db.query(
+        'insert into auth.users(id,raw_app_meta_data,raw_user_meta_data) values($1,$2,$3)',
+        [id, JSON.stringify({ provider }), JSON.stringify(metadata)],
+      );
+      return id;
+    }
+    const email = await signup('email', { display_name: '  Asha  ' });
+    assert.deepEqual(await profile(email), { display_name: 'Asha', name_pending: false });
+    const pending = { display_name: 'Gift explorer', name_pending: true };
+    for (const invalid of [' ', 'a'.repeat(61), 'me@example.com', { name: 'wrong type' }]) {
+      assert.deepEqual(await profile(await signup('email', { display_name: invalid })), pending);
+    }
+    const google = await signup('google', {
+      full_name: 'Private name',
+      display_name: 'Private name',
+    });
+    assert.deepEqual(await profile(google), pending);
+    const confirm = (user: string) =>
+      as('authenticated', user, () =>
+        db.query(
+          "update public.profiles set display_name='Chosen', name_pending=false where id=$1 and name_pending returning id",
+          [google],
+        ),
+      );
+    assert.equal((await confirm(alice)).rows.length, 0);
+    assert.equal((await confirm(google)).rows.length, 1);
+    assert.equal((await confirm(google)).rows.length, 0);
+    await db.query('update auth.users set raw_user_meta_data=$1 where id=$2', [
+      JSON.stringify({ full_name: 'New name' }),
+      google,
+    ]);
+    assert.deepEqual(await profile(google), { display_name: 'Chosen', name_pending: false });
+  });
   await db.close();
 });

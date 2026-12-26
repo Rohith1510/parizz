@@ -23,6 +23,8 @@ The SSR client uses the public project key and request cookies. `proxy.ts` refre
 
 ## Email and password sign-in
 
+Apply [the signup names migration](../supabase/migrations/202612250001_signup_names.sql) before deploying the updated forms. It preserves existing names and creates new profiles using the name chosen during email registration, including when confirmation is required. New Google users can confirm or edit their suggested name in Account or before sharing their first find. Signing in again never replaces a saved name.
+
 Enable the Email provider in Supabase Auth. Parizz uses email and password for sign-in and account creation, with an eye icon for password visibility and a password reset flow. Passwords are sent only to Supabase Auth through Server Actions; they are never stored in Parizz tables or analytics.
 
 For immediate account creation without email delivery, open Authentication → Sign In / Providers → Email and turn **Confirm email off**. Email addresses are then unverified. This dashboard setting cannot be changed by the public application. Keep email/password signups enabled. If you previously enabled custom SMTP with empty credentials, disable that incomplete SMTP configuration.

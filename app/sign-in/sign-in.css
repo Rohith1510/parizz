@@ -99,7 +99,7 @@
   margin-bottom: 6px;
 }
 .auth-form .field-hint {
-  margin-top: -12px;
+  margin-top: -8px;
 }
 @media (max-width: 540px) {
   .auth-page {

@@ -16,6 +16,18 @@ import {
 } from '../lib/gift-feedback';
 import { encodeCursor, decodeCursor } from '../lib/domain';
 import { sign, unsign, rateIdentityFrom } from '../lib/rate-limit-identity';
+import { displayName, googleName } from '../lib/display-name';
+
+test('public names are trimmed and Google suggestions never fall back to an email', () => {
+  assert.equal(displayName.parse('  Priya S  '), 'Priya S');
+  for (const invalid of [undefined, '   ', 'X', 'x'.repeat(61), 'me@example.com', 'a\nb']) {
+    assert.equal(displayName.safeParse(invalid).success, false);
+  }
+  assert.equal(googleName({ full_name: '  மாலர்  ', name: 'Other' }), 'மாலர்');
+  assert.equal(googleName({ full_name: 'me@example.com', name: 'Asha' }), 'Asha');
+  assert.equal(googleName({ email: 'me@example.com' }), '');
+  assert.equal(googleName(undefined), '');
+});
 const id = '00000000-0000-4000-8000-000000000001';
 const valid = {
   submission_key: id,

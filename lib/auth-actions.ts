@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath, updateTag } from 'next/cache';
 import { serverClient, currentUser } from '@/lib/supabase/server';
 import { safeNext } from '@/lib/domain';
+import { displayName, nameError } from '@/lib/display-name';
 import { limit } from '@/lib/http';
 import { createHash } from 'node:crypto';
 import { requestRateIdentity } from '@/lib/rate-limit-identity';
@@ -27,6 +28,7 @@ export async function authenticateWithProvider(input: unknown) {
 
 export async function authenticate(input: {
   mode: 'login' | 'signup' | 'forgot' | 'reset';
+  name?: string;
   email: string;
   password: string;
   next: string;
@@ -41,6 +43,8 @@ export async function authenticate(input: {
     .safeParse(input);
   if (!parsed.success) return { error: 'Check your email and password and try again.' };
   const { mode, email, password, next } = parsed.data;
+  const name = mode === 'signup' ? displayName.safeParse(input.name) : null;
+  if (name && !name.success) return { error: nameError };
   if (mode !== 'forgot' && password.length < (mode === 'login' ? 1 : 8))
     return {
       error:
@@ -85,6 +89,7 @@ export async function authenticate(input: {
       email,
       password,
       options: {
+        data: { display_name: name?.data },
         emailRedirectTo: appUrl() + '/auth/confirm?next=' + encodeURIComponent(destination),
       },
     });
@@ -117,18 +122,22 @@ export async function signOut() {
   revalidatePath('/', 'layout');
   redirect('/');
 }
-export async function updateProfile(name: string) {
-  const parsed = z.string().trim().min(2).max(60).safeParse(name);
-  if (!parsed.success) return { error: 'Use a name between 2 and 60 characters.' };
+export async function updateProfile(name: string, firstNameSetup = false) {
+  const parsed = displayName.safeParse(name);
+  if (!parsed.success) return { error: nameError };
   const user = await currentUser(),
     db = await serverClient();
   if (!user || !db) return { error: 'Please sign in again.' };
-  const { error } = await db
+  let query = db
     .from('profiles')
-    .update({ display_name: parsed.data })
+    .update({ display_name: parsed.data, name_pending: false })
     .eq('id', user.id);
+  // A stale first-time form must not overwrite a name saved in another tab.
+  if (firstNameSetup) query = query.eq('name_pending', true);
+  const { error } = await query;
   if (error) return { error: 'Couldn’t update your name.' };
   updateTag('public-catalog');
   revalidatePath('/account');
+  revalidatePath('/share');
   return { success: true };
 }

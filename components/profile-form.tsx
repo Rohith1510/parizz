@@ -2,10 +2,19 @@
 import { useRef, useState, useTransition } from 'react';
 import { updateProfile } from '@/lib/auth-actions';
 import { Icon } from './icon';
-export function ProfileForm({ name }: { name: string }) {
+export function ProfileForm({
+  name,
+  suggestion,
+  sharing = false,
+}: {
+  name: string;
+  suggestion?: string;
+  sharing?: boolean;
+}) {
+  const setup = suggestion !== undefined;
   const [editing, setEditing] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
-  const [value, setValue] = useState(name),
+  const [value, setValue] = useState(suggestion ?? name),
     [message, setMessage] = useState(''),
     [pending, start] = useTransition();
   const close = () => {
@@ -19,7 +28,7 @@ export function ProfileForm({ name }: { name: string }) {
     .map((word) => Array.from(word)[0])
     .join('')
     .toUpperCase();
-  if (!editing)
+  if (!editing && !setup)
     return (
       <div className="profile-identity">
         <span className="profile-initials" aria-hidden="true">
@@ -46,9 +55,9 @@ export function ProfileForm({ name }: { name: string }) {
     );
   return (
     <form
-      className="profile-form"
+      className={sharing ? 'profile-form share-name' : 'profile-form'}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && !pending) {
+        if (e.key === 'Escape' && !pending && !setup) {
           setMessage('');
           close();
         }
@@ -57,7 +66,7 @@ export function ProfileForm({ name }: { name: string }) {
         e.preventDefault();
         start(async () => {
           try {
-            const result = await updateProfile(value);
+            const result = await updateProfile(value, setup);
             if (result.error) return setMessage(result.error);
             setMessage('Name updated.');
             close();
@@ -71,8 +80,10 @@ export function ProfileForm({ name }: { name: string }) {
         Your public name
         <input
           id="display-name"
-          autoFocus
+          autoFocus={!setup}
           autoComplete="nickname"
+          placeholder="Name or nickname"
+          aria-describedby={setup ? 'name-hint' : undefined}
           disabled={pending}
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -81,20 +92,27 @@ export function ProfileForm({ name }: { name: string }) {
           required
         />
       </label>
-      <button className="btn primary small" disabled={pending || value.trim() === name}>
-        {pending ? 'Saving…' : 'Save name'}
+      {setup && (
+        <p id="name-hint" className="field-hint">
+          This name will appear on your public finds. A nickname is fine.
+        </p>
+      )}
+      <button className="btn primary small" disabled={pending || (!setup && value.trim() === name)}>
+        {pending ? 'Saving…' : sharing ? 'Save and continue' : 'Save name'}
       </button>
-      <button
-        type="button"
-        className="text-button"
-        disabled={pending}
-        onClick={() => {
-          setMessage('');
-          close();
-        }}
-      >
-        Cancel
-      </button>
+      {!setup && (
+        <button
+          type="button"
+          className="text-button"
+          disabled={pending}
+          onClick={() => {
+            setMessage('');
+            close();
+          }}
+        >
+          Cancel
+        </button>
+      )}
       {message && (
         <span role="alert" className="field-error">
           {message}

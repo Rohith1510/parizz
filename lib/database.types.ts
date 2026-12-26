@@ -29,6 +29,7 @@ export type Gift = {
 export type Profile = {
   id: string;
   display_name: string;
+  name_pending: boolean;
   avatar_path: string | null;
   created_at: string;
 };

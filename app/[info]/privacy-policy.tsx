@@ -6,7 +6,7 @@ export function PrivacyPolicy() {
   return (
     <>
       <p>
-        Last updated <time dateTime="2026-12-21">21 December 2026</time>
+        Last updated <time dateTime="2026-12-25">25 December 2026</time>
       </p>
       <p>
         Parizz helps people discover and share gift ideas at parizz.in. You can browse and search
@@ -28,8 +28,8 @@ export function PrivacyPolicy() {
 
       <h2>What we receive from Google</h2>
       <p>
-        Parizz uses Google APIs only for account sign-in. Parizz does not offer AI-generated images
-        or videos.
+        Parizz uses Google sign-in to create and access accounts. Parizz does not offer
+        AI-generated images or videos.
       </p>
       <p>
         When you choose Continue with Google, Google asks permission to share your basic account
@@ -40,20 +40,23 @@ export function PrivacyPolicy() {
       <p>
         Supabase Auth stores these details with your sign-in identity. We use the identifier and
         verified email to create or recognise your account and connect you to your saved gifts and
-        posts. Your Google name and picture can be part of that private sign-in record. Parizz uses
-        a separate public display name, initially “Gift explorer”.
+        posts. For new Google accounts, we suggest your Google name when you open your profile
+        or share your first find. You can replace it with a nickname. Only the name you save
+        becomes public. Your Google profile picture stays private.
       </p>
       <p>
         Google handles your Google password. Parizz never receives it or requests access to Gmail
-        messages, contacts, calendars or Drive files. We use Google account data only for account
-        access and security. We do not sell it, use it for advertising or share it with sellers.
+        messages, contacts, calendars or Drive files. We use Google account data for account
+        setup, access and security. We do not sell it, use it for advertising or share private
+        sign-in details with sellers.
       </p>
 
       <h2>What you share on Parizz</h2>
       <p>
         <strong>Email accounts.</strong> If you choose email and password, Parizz passes those
         credentials to Supabase Auth to register or authenticate you. We use your email for account
-        confirmation and password recovery.
+        confirmation and password recovery. When you register, we also ask for a name or nickname
+        for your public profile and posts.
       </p>
       <p>
         <strong>Saved gifts and reports.</strong> We store the gift, your account ID and the time

@@ -19,6 +19,7 @@ export function SignInForm({
   initialError?: string;
 }) {
   const [mode, setMode] = useState<Mode>(initialMode);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
@@ -45,7 +46,13 @@ export function SignInForm({
         setMessage('');
         start(async () => {
           try {
-            const result = await authenticate({ mode, email, password, next });
+            const result = await authenticate({
+              mode,
+              name: mode === 'signup' ? name : undefined,
+              email,
+              password,
+              next,
+            });
             if (result.error) setError(result.error);
             else if (result.message) setMessage(result.message);
             else if (result.destination) {
@@ -112,6 +119,29 @@ export function SignInForm({
           <div className="auth-divider">
             <span>or use email</span>
           </div>
+        </>
+      )}
+      {mode === 'signup' && (
+        <>
+          <label htmlFor="signup-name">
+            Your name
+            <input
+              id="signup-name"
+              name="name"
+              autoComplete="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              minLength={2}
+              maxLength={60}
+              placeholder="Name or nickname"
+              required
+              disabled={pending}
+              aria-describedby="signup-name-hint"
+            />
+          </label>
+          <p className="field-hint" id="signup-name-hint">
+            This name will appear on your public finds.
+          </p>
         </>
       )}
       <label htmlFor="email">

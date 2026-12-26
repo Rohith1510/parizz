@@ -7,6 +7,7 @@ import './account.css';
 
 export function AccountView({
   name,
+  suggestion,
   posts,
   total,
   saved,
@@ -14,6 +15,7 @@ export function AccountView({
   adminOnly,
 }: {
   name: string | null;
+  suggestion?: string;
   posts: Find[] | null;
   total: number | null;
   saved: number | null;
@@ -30,7 +32,11 @@ export function AccountView({
       )}
       <div className="account-bar">
         {name ? (
-          <ProfileForm name={name} />
+          <ProfileForm
+            key={suggestion === undefined ? 'profile' : 'setup'}
+            name={name}
+            suggestion={suggestion}
+          />
         ) : (
           <p role="alert">Couldn’t load your name. Refresh to try again.</p>
         )}
